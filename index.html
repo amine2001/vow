@@ -645,6 +645,52 @@ body.light .hbar{background:#f2f2f7}
 @media(max-width:800px){.coach{height:calc(100vh - 150px);margin-bottom:0}.csugg{grid-template-columns:1fr}.ccomp .hint{display:none}}
 
 /* Mobile tab bar */
+/* Coach IA : bulle */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cw-fab{position:fixed;right:24px;bottom:24px;z-index:47;width:60px;height:60px;border-radius:50%;border:0;padding:0;background:#0E0F12;color:#C6F432;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.22),inset 0 0 0 1px rgba(242,242,238,.12);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.cw-fab:hover{transform:scale(1.06)}
+.cw-fab svg{grid-area:1/1;width:26px;height:26px;transition:transform .3s ease,opacity .2s ease}
+.cw-fab .cw-close{opacity:0;transform:rotate(-90deg);color:#fff}
+.cw.open .cw-fab .cw-flame{opacity:0;transform:rotate(90deg) scale(.6)}
+.cw.open .cw-fab .cw-close{opacity:1;transform:none}
+.cw-dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#C6F432;border:2px solid #0E0F12}
+.cw-panel{position:fixed;right:24px;bottom:100px;z-index:46;width:380px;height:min(580px,calc(100vh - 140px));background:var(--bg2);border:1px solid var(--sep);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transform:scale(.4) translateY(40px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .35s cubic-bezier(.34,1.3,.64,1),opacity .2s ease,visibility 0s linear .35s}
+.cw.open .cw-panel{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .35s cubic-bezier(.34,1.3,.64,1),opacity .2s ease,visibility 0s}
+.cw-head{display:flex;align-items:center;gap:12px;padding:14px 12px 14px 18px;border-bottom:1px solid var(--sep)}
+.cw-av{width:40px;height:40px;border-radius:50%;background:#0E0F12;color:#C6F432;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(242,242,238,.12)}
+.cw-av svg{width:20px;height:20px}
+.cw-id{flex:1;min-width:0}
+.cw-id b{display:block;font-size:16px;font-family:var(--head)}
+.cw-id small{color:var(--text2);font-size:13px;display:flex;align-items:center;gap:6px}
+.cw-id small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.cw-ib{width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--text2);display:grid;place-items:center;flex:none;padding:0}
+.cw-ib:hover{background:var(--fill2);color:var(--text)}
+.cw-x{display:none}
+.cw-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.cw-m{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.45;overflow-wrap:anywhere;animation:cwpop .3s cubic-bezier(.34,1.4,.64,1) both}
+.cw-m.bot{background:var(--fill2);border-bottom-left-radius:6px;align-self:flex-start}
+.cw-m.me{background:#0E0F12;color:#fff;border-bottom-right-radius:6px;align-self:flex-end;white-space:pre-wrap}
+body:not(.light) .cw-m.me{background:var(--cta);color:var(--oncta)}
+.cw-m p{margin:0 0 8px}.cw-m p:last-child{margin:0}.cw-m ul,.cw-m ol{margin:4px 0 8px;padding-left:20px}
+@keyframes cwpop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.cw-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
+.cw-chip{border:1px solid var(--sep);background:var(--bg2);border-radius:999px;padding:8px 12px;font-size:13px;color:var(--text)}
+.cw-chip:hover{border-color:var(--text)}
+.cw-chip.urgent{background:#0E0F12;color:#fff;border-color:#0E0F12}
+body:not(.light) .cw-chip.urgent{background:var(--cta);color:var(--oncta);border-color:var(--cta)}
+.cw-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--sep)}
+.cw-form input{flex:1;border:1px solid var(--sep);border-radius:999px;padding:12px 16px;background:var(--bg);font-size:15px}
+.cw-form input:focus{box-shadow:none;border-color:var(--accent);background:var(--bg)}
+.cw-send{width:44px;height:44px;border-radius:50%;border:0;background:#0E0F12;color:#C6F432;display:grid;place-items:center;flex:none;padding:0}
+body:not(.light) .cw-send{background:var(--cta);color:var(--oncta)}
+.cw-send:disabled{opacity:.45;cursor:default}
+@media(max-width:800px){.cw-fab{bottom:calc(76px + env(safe-area-inset-bottom))}.cw-panel{bottom:calc(152px + env(safe-area-inset-bottom));height:min(580px,calc(100vh - 230px))}}
+@media(max-width:600px){
+  .cw-panel{right:0;bottom:0;width:100%;height:100%;border:0;border-radius:0;z-index:48;transform-origin:bottom center;transform:translateY(100%);opacity:1}
+  .cw.open .cw-fab{display:none}
+  .cw-x{display:grid}
+  .cw-form input{font-size:16px}
+}
 .tabbar{display:none}
 @media(max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g-side{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){
@@ -1017,7 +1063,6 @@ const NAV = [
   ['money','Argent','wallet','#30D158'],
   ['journal','Journal','book','#BF5AF2'],
   ['focus','Focus','timer','#40C8E0'],
-  ['coach','Coach IA','sparkles','#0A84FF'],
   ['settings','Réglages','gear','#8E8E93'],
 ];
 const TABS = ['today','progress','learn','money'];
@@ -1026,9 +1071,9 @@ const PROG = [['goals','objectifs','Objectifs'],['habits','habitudes','Habitudes
 const isProg = v => PROG.some(t => t[0]===v);
 let progLast = 'goals';
 /* URLs (hash, so a reload works with a plain file server). Old URLs redirect. */
-const ROUTES = { today:'aujourdhui', dashboard:'statistiques', learn:'formations', money:'argent', journal:'journal', focus:'focus', coach:'coach', settings:'reglages',
+const ROUTES = { today:'aujourdhui', dashboard:'statistiques', learn:'formations', money:'argent', journal:'journal', focus:'focus', settings:'reglages',
   goals:'progresser/objectifs', habits:'progresser/habitudes', nofap:'progresser/discipline' };
-const ROUTE_ALIASES = { '':'today', 'progresser':'goals', 'goals':'goals', 'objectifs':'goals', 'habits':'habits', 'habitudes':'habits', 'nofap':'nofap', 'discipline':'nofap', 'dashboard':'dashboard', 'stats':'dashboard', 'settings':'settings', 'money':'money', 'learn':'learn', 'today':'today' };
+const ROUTE_ALIASES = { '':'today', 'progresser':'goals', 'goals':'goals', 'objectifs':'goals', 'habits':'habits', 'habitudes':'habits', 'nofap':'nofap', 'discipline':'nofap', 'dashboard':'dashboard', 'stats':'dashboard', 'settings':'settings', 'money':'money', 'learn':'learn', 'today':'today', 'coach':'coach' };
 function viewFromHash(){
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, '')).replace(/\/+$/, '').toLowerCase();
   const hit = Object.entries(ROUTES).find(([, r]) => r === h);
@@ -1048,7 +1093,9 @@ function renderShell(){
     </aside>
     <main class="main" id="main"></main>
     <nav class="tabbar">${TABS.map(k=>{const n=NAV.find(x=>x[0]===k);return `<button data-v="${k}">${ic(n[2],24)}${n[1]}</button>`}).join('')}<button id="tabMore">${ic('more',24)}Plus</button></nav>
+    ${coachShell()}
   </div>`;
+  coachBind();
   $$('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
   $('#sideTg').onclick = toggleSide; sideTgSync();
   $('#tabMore').onclick = () => {
@@ -1067,6 +1114,7 @@ function renderSide(){
   $('#cnt-learn').textContent = S.programs.filter(p=>p.status==='active').length || '';
 }
 function render(){
+  if(view==='coach'){ view = 'today'; setTimeout(() => coachOpen(true), 60); }
   if(isProg(view)) progLast = view;
   const navKey = isProg(view) ? 'progress' : view;
   $$('[data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v===navKey); b.setAttribute('aria-current', b.dataset.v===navKey ? 'page' : 'false'); });
@@ -1125,11 +1173,11 @@ function toggleSide(){ const c = document.body.classList.toggle('sidec'); ls.set
 document.body.classList.toggle('sidec', ls.get('side') === 'c');
 document.addEventListener('keydown', e => {
   if((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key==='b' || e.key==='B') && $('#sideTg')){ e.preventDefault(); return toggleSide(); }
-  if(e.key==='Escape'){ if(window._askDone) return window._askDone(false); if($('#overlay').classList.contains('on')) return closeModal(); }
+  if(e.key==='Escape'){ if(window._askDone) return window._askDone(false); if($('#overlay').classList.contains('on')) return closeModal(); if(coachIsOpen) return coachOpen(false); }
   const tag = (document.activeElement?.tagName||'').toLowerCase();
   if(!user || !$('#main') || e.ctrlKey || e.metaKey || e.altKey || ['input','textarea','select'].includes(tag) || $('#overlay').classList.contains('on') || window._askDone) return;
   if(/^[1-9]$/.test(e.key)){ e.preventDefault(); go(NAV[+e.key-1][0]); }
-  else if(e.key==='n' || e.key==='N'){ e.preventDefault(); ({ today:()=>taskForm(null, selDay), goals:()=>goalForm(), habits:()=>habitForm(), learn:()=>{ const p = S.programs.find(x=>x.id===learnSel); p ? courseForm(p) : programForm(); }, money:()=>$('#mAmt')?.focus(), journal:()=>$('#jc')?.focus(), coach:()=>$('#cin')?.focus() }[view] || (()=>taskForm(null, localDate())))(); }
+  else if(e.key==='n' || e.key==='N'){ e.preventDefault(); ({ today:()=>taskForm(null, selDay), goals:()=>goalForm(), habits:()=>habitForm(), learn:()=>{ const p = S.programs.find(x=>x.id===learnSel); p ? courseForm(p) : programForm(); }, money:()=>$('#mAmt')?.focus(), journal:()=>$('#jc')?.focus() }[view] || (()=>taskForm(null, localDate())))(); }
 });
 
 const iconPicker = (name, cur) => { const sel = ICONS.includes(cur) ? cur : 'check'; const list = [sel, ...ICONS.filter(n => n!==sel)];
@@ -2510,55 +2558,85 @@ function coachSuggestions(){
   if(!S.habits.length) s.push(['repeat', 'Crée-moi une routine du matin en 3 habitudes']);
   return s.slice(0, 4);
 }
-VIEWS.coach = () => {
-  const name = S.profile.settings?.coach_name || 'Olivia', me = esc(dispName());
-  const hasKey = !!ls.get('groq_key');
-  const hour = new Date().getHours(), hello = hour<5 ? 'Bonne nuit' : hour<12 ? 'Bonjour' : hour<18 ? 'Bon après-midi' : 'Bonsoir';
-  const acts = a => a && a.length ? `<div class="cacts">${a.map(x => `<span>${ic('check',12,2.8)}${esc(x)}</span>`).join('')}</div>` : '';
-  const msg = (m, a) => m.role==='user' ? `<div class="cm user">${esc(m.content)}</div>` : `<div class="cm bot"><span class="cav">${ic('sparkles',14)}</span><div class="cb">${md(coachClean(m.content))}${acts(a)}</div></div>`;
-  const empty = !hasKey
-    ? `<div class="cempty"><span class="cav-lg">${ic('sparkles',20)}</span><h2>Connecte ton coach</h2><p>Le coach utilise l'IA gratuite de Groq. Il te faut une clé (2 minutes) :<br>console.groq.com → API Keys → Create API Key, puis colle-la dans Réglages.</p><div class="row" style="justify-content:center;gap:10px"><a class="btn gray" href="https://console.groq.com/keys" target="_blank" rel="noopener">${ic('external',15)}Créer une clé</a><button class="btn" data-go="settings">Ouvrir Réglages</button></div></div>`
-    : `<div class="cempty"><span class="cav-lg">${ic('sparkles',20)}</span><h2>${hello}${me ? ', ' + me : ''}.</h2><p>Je connais tes tâches, habitudes, objectifs, formations, budget et journal.<br>Je peux aussi agir pour toi.</p><div class="csugg">${coachSuggestions().map(([i,t]) => `<button type="button" data-sugg="${esc(t)}">${ic(i,17)}<span>${esc(t)}</span></button>`).join('')}</div></div>`;
-
-  $('#main').innerHTML = `<div class="coach">
-    <div class="chead"><span class="cav-lg sm">${ic('sparkles',16)}</span><div style="flex:1"><b>${esc(name)}</b><small>Coach IA</small></div>${S.chat.length ? `<button class="btn sm gray icon" id="cnew" title="Nouvelle conversation" aria-label="Nouvelle conversation">${ic('pencil',16)}</button>` : ''}</div>
-    <div class="cmsgs" id="msgs">${S.chat.length ? S.chat.map(m => msg(m)).join('') : empty}</div>
-    <form class="ccomp" id="cform"><div class="box"><textarea id="cin" rows="1" placeholder="Demande quelque chose à ${esc(name)}…" ${hasKey ? '' : 'disabled'}></textarea><button class="send" id="csend" aria-label="Envoyer" ${hasKey ? '' : 'disabled'}>${ic('send',18,2.4)}</button></div><div class="hint">Entrée pour envoyer · Maj + Entrée pour aller à la ligne</div></form>
-  </div>`;
-
-  bindCommon();
-  const box = $('#msgs'); box.scrollTop = box.scrollHeight;
-  let lastText = '';
-  const send = async text => {
-    text = (text || '').trim(); if(!text || !hasKey) return;
-    lastText = text;
-    if($('.cempty')) box.innerHTML = '';
-    $('#cin').value = ''; $('#cin').style.height = ''; $('#csend').disabled = true;
-    box.insertAdjacentHTML('beforeend', `<div class="cm user">${esc(text)}</div><div class="cm bot" id="typing"><span class="cav">${ic('sparkles',14)}</span><div class="cb"><span class="typing"><i></i><i></i><i></i></span></div></div>`);
-    box.scrollTop = box.scrollHeight;
-    try {
-      const { text:reply, actions } = await runAgent(text);
-      const [u, a] = await Promise.all([ q(sb.from('ai_messages').insert({role:'user',content:text}).select().single()), q(sb.from('ai_messages').insert({role:'assistant',content:reply}).select().single()) ]);
-      S.chat.push(u, a);
-      if($('#typing')) $('#typing').outerHTML = msg({role:'assistant', content:reply}, actions);
-      renderSide();
-      if(!$('#cnew')) $('.chead').insertAdjacentHTML('beforeend', `<button class="btn sm gray icon" id="cnew" title="Nouvelle conversation" aria-label="Nouvelle conversation">${ic('pencil',16)}</button>`), $('#cnew').onclick = newChat;
-    } catch(e){
-      const t = $('#typing');
-      if(t){ t.removeAttribute('id'); t.querySelector('.cb').innerHTML = `<span class="cerr">${esc(e.message)}</span><div style="margin-top:8px"><button class="btn sm gray" data-retry>${ic('history',14)}Réessayer</button></div>`;
-        t.querySelector('[data-retry]').onclick = () => { t.previousElementSibling?.remove(); t.remove(); send(lastText); }; }
-    }
-    if($('#csend')) $('#csend').disabled = false;
-    const b = $('#msgs'); if(b) b.scrollTop = b.scrollHeight;
+/* ---------- Coach IA : bulle flottante (toutes les pages) ---------- */
+const COACH_CHIPS = [["J'ai une envie forte", "J'ai une envie forte, aide-moi à tenir.", true], ['Planifie ma journée', 'Planifie ma journée', false], ['Bilan de la semaine', 'Fais mon bilan de la semaine', false]];
+let coachIsOpen = false, coachBusy = false, coachLast = '', coachUnread = ls.get('coach_seen') !== localDate();
+const coachName = () => S.profile.settings?.coach_name || 'Olivia';
+const flameSvg = cls => `<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true"><path fill="currentColor" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/></svg>`;
+const coachShell = () => `<div class="cw" id="coachRoot">
+  <section class="cw-panel" id="cwPanel" role="dialog" aria-labelledby="cwTitle" aria-hidden="true" inert>
+    <header class="cw-head"><span class="cw-av">${flameSvg('')}</span><div class="cw-id"><b id="cwTitle"></b><small>Coach IA · en ligne</small></div>
+      <button type="button" class="cw-ib" id="cwNew" aria-label="Nouvelle conversation" title="Nouvelle conversation">${ic('pencil',17)}</button>
+      <button type="button" class="cw-ib cw-x" id="cwClose" aria-label="Fermer le coach">${ic('x',20)}</button></header>
+    <div class="cw-msgs" id="cwMsgs" aria-live="polite"></div>
+    <div class="cw-chips">${COACH_CHIPS.map(([l, q, u]) => `<button type="button" class="cw-chip ${u ? 'urgent' : ''}" data-cq="${esc(q)}">${esc(l)}</button>`).join('')}</div>
+    <form class="cw-form" id="cwForm" autocomplete="off"><label for="cwIn" class="sr">Message</label><input id="cwIn" maxlength="2000"><button type="submit" class="cw-send" id="cwSend" aria-label="Envoyer">${ic('send',18,2.4)}</button></form>
+  </section>
+  <button type="button" class="cw-fab" id="cwFab" aria-label="Ouvrir le coach IA" aria-expanded="false" aria-controls="cwPanel">${flameSvg('cw-flame')}<svg class="cw-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="cw-dot" hidden></span></button>
+</div>`;
+const cwActs = a => a && a.length ? `<div class="cacts">${a.map(x => `<span>${ic('check',12,2.8)}${esc(x)}</span>`).join('')}</div>` : '';
+const cwMsg = (m, a) => m.role==='user' ? `<div class="cw-m me">${esc(m.content)}</div>` : `<div class="cw-m bot">${md(coachClean(m.content))}${cwActs(a)}</div>`;
+function cwDot(){ const d = $('#coachRoot .cw-dot'); if(d) d.hidden = !(coachUnread && !coachIsOpen); }
+function coachRenderMsgs(){
+  const box = $('#cwMsgs'); if(!box || coachBusy) return;
+  const name = coachName(), hasKey = !!ls.get('groq_key'), me = dispName(), h = new Date().getHours();
+  $('#cwTitle').textContent = name;
+  $('#cwIn').placeholder = `Demande quelque chose à ${name}…`;
+  $('#cwIn').disabled = $('#cwSend').disabled = !hasKey;
+  $('#cwNew').hidden = !S.chat.length;
+  box.innerHTML = !hasKey
+    ? `<div class="cw-m bot">Pour discuter avec moi, ajoute ta clé Groq gratuite dans Réglages. Ça prend 2 minutes.<div style="margin-top:10px"><button type="button" class="btn sm" data-cwgo="settings">Ouvrir Réglages</button></div></div>`
+    : S.chat.length ? S.chat.map(m => cwMsg(m)).join('')
+    : `<div class="cw-m bot">Salut${me ? ' ' + esc(me) : ''} ! Tu veux qu'on avance sur quoi ${h >= 18 || h < 5 ? 'ce soir' : "aujourd'hui"} ?</div>`;
+  $$('[data-cwgo]').forEach(b => b.onclick = () => { coachOpen(false); go(b.dataset.cwgo); });
+  box.scrollTop = box.scrollHeight;
+}
+function coachOpen(open){
+  const r = $('#coachRoot'); if(!r) return;
+  coachIsOpen = open; r.classList.toggle('open', open);
+  const p = $('#cwPanel'), f = $('#cwFab');
+  p.setAttribute('aria-hidden', String(!open)); p.inert = !open;
+  f.setAttribute('aria-expanded', String(open)); f.setAttribute('aria-label', open ? 'Fermer le coach IA' : 'Ouvrir le coach IA');
+  if(open){ coachUnread = false; ls.set('coach_seen', localDate()); coachRenderMsgs(); setTimeout(() => $('#cwIn')?.focus(), 220); }
+  else if(r.contains(document.activeElement)) f.focus();
+  cwDot();
+}
+async function coachSend(text){
+  text = (text || '').trim(); if(!text || coachBusy || !ls.get('groq_key')) return;
+  coachBusy = true; coachLast = text;
+  const box = $('#cwMsgs'), inp = $('#cwIn');
+  inp.value = ''; $('#cwSend').disabled = true;
+  box.insertAdjacentHTML('beforeend', `<div class="cw-m me">${esc(text)}</div><div class="cw-m bot" id="cwTyping"><span class="typing" role="status" aria-label="${esc(coachName())} écrit…"><i></i><i></i><i></i></span></div>`);
+  box.scrollTop = box.scrollHeight;
+  try {
+    const { text:reply, actions } = await runAgent(text);
+    const [u, a] = await Promise.all([ q(sb.from('ai_messages').insert({role:'user',content:text}).select().single()), q(sb.from('ai_messages').insert({role:'assistant',content:reply}).select().single()) ]);
+    S.chat.push(u, a);
+    const t = $('#cwTyping'); if(t) t.outerHTML = cwMsg({role:'assistant', content:reply}, actions);
+    $('#cwNew').hidden = false;
+    if(actions.length) render(); else renderSide();
+    if(!coachIsOpen){ coachUnread = true; cwDot(); }
+  } catch(e){
+    const t = $('#cwTyping');
+    if(t){ t.removeAttribute('id'); t.innerHTML = `<span class="cerr">${esc(e.message)}</span><div style="margin-top:8px"><button type="button" class="btn sm gray" data-retry>${ic('history',14)}Réessayer</button></div>`;
+      t.querySelector('[data-retry]').onclick = () => { t.previousElementSibling?.remove(); t.remove(); coachSend(coachLast); }; }
+  }
+  coachBusy = false;
+  if($('#cwSend')) $('#cwSend').disabled = false;
+  if(box) box.scrollTop = box.scrollHeight;
+  if(coachIsOpen) $('#cwIn')?.focus();
+}
+function coachBind(){
+  $('#cwFab').onclick = () => coachOpen(!coachIsOpen);
+  $('#cwClose').onclick = () => coachOpen(false);
+  $('#cwForm').onsubmit = e => { e.preventDefault(); coachSend($('#cwIn').value); };
+  $$('[data-cq]').forEach(b => b.onclick = () => coachSend(b.dataset.cq));
+  $('#cwNew').onclick = async () => {
+    if(!await ask('Nouvelle conversation ?', "L'historique de cette discussion sera effacé. Tes données (tâches, objectifs…) ne changent pas.", 'Effacer')) return;
+    try { await q(sb.from('ai_messages').delete().eq('user_id', user.id)); S.chat = []; coachRenderMsgs(); $('#cwIn')?.focus(); } catch {}
   };
-  const newChat = async () => { if(!await ask('Nouvelle conversation ?', "L'historique de cette discussion sera effacé. Tes données (tâches, objectifs…) ne changent pas.", 'Effacer')) return; try { await q(sb.from('ai_messages').delete().eq('user_id', user.id)); S.chat = []; render(); } catch {} };
-  if($('#cnew')) $('#cnew').onclick = newChat;
-  $('#cform').onsubmit = e => { e.preventDefault(); send($('#cin').value); };
-  $('#cin').oninput = e => { const x = e.target; x.style.height = 'auto'; x.style.height = Math.min(x.scrollHeight, 160) + 'px'; };
-  $('#cin').onkeydown = e => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send($('#cin').value); } };
-  $$('[data-sugg]').forEach(b => b.onclick = () => send(b.dataset.sugg));
-  if(hasKey) setTimeout(() => $('#cin')?.focus(), 50);
-};
+  coachRenderMsgs(); cwDot();
+}
 
 async function aiBreakdown(goalId, btn){
   const g = S.goals.find(x=>x.id===goalId); btn.disabled = true; btn.innerHTML = `${ic('sparkles',15)}Réflexion…`;
