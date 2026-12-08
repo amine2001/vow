@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOW - Bulle Coach IA</title>
+<style>
+  :root {
+    --bg: #FAFAF7; --card: #FFFFFF; --ink: #0E0F12; --muted: #6B6D68;
+    --line: #E8E8E3; --accent: #C6F432; --accent-dark: #6E9100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+  main { padding: 48px; }
+  h1 { margin: 0 0 8px; font-size: 40px; }
+  main p { color: var(--muted); }
+
+  /* ---------- Bulle ---------- */
+  .coach-fab {
+    position: fixed; right: 24px; bottom: 24px; z-index: 50;
+    width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--ink); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .coach-fab:hover { transform: scale(1.06); }
+  .coach-fab svg { width: 26px; height: 26px; transition: transform .3s ease, opacity .2s ease; }
+  .coach-fab .icon-close { position: absolute; opacity: 0; transform: rotate(-90deg); }
+  .coach-open .coach-fab .icon-flame { opacity: 0; transform: rotate(90deg) scale(.6); }
+  .coach-open .coach-fab .icon-close { opacity: 1; transform: rotate(0); }
+  /* petit pastille "nouveau message" */
+  .coach-fab .dot {
+    position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--ink);
+  }
+  .coach-open .coach-fab .dot { display: none; }
+
+  /* ---------- Fenêtre ---------- */
+  .coach-panel {
+    position: fixed; right: 24px; bottom: 100px; z-index: 49;
+    width: 380px; height: min(580px, calc(100vh - 140px));
+    background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.16);
+    display: flex; flex-direction: column; overflow: hidden;
+    transform-origin: bottom right;
+    transform: scale(.4) translateY(40px); opacity: 0; pointer-events: none;
+    transition: transform .35s cubic-bezier(.34,1.3,.64,1), opacity .2s ease;
+  }
+  .coach-open .coach-panel { transform: none; opacity: 1; pointer-events: auto; }
+
+  .coach-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .coach-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; }
+  .coach-avatar svg { width: 20px; height: 20px; }
+  .coach-head b { display: block; font-size: 16px; }
+  .coach-head small { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .coach-head small::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-dark); }
+
+  .coach-msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45;
+         animation: pop .3s cubic-bezier(.34,1.4,.64,1) both; }
+  .msg.bot { background: #F1F1EC; border-bottom-left-radius: 6px; align-self: flex-start; }
+  .msg.me  { background: var(--ink); color: #fff; border-bottom-right-radius: 6px; align-self: flex-end; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+
+  .typing { display: inline-flex; gap: 4px; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 12px;
+          font: inherit; font-size: 13px; cursor: pointer; }
+  .chip:hover { border-color: var(--ink); }
+  .chip.urgent { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .coach-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  .coach-form input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 12px 16px; font: inherit; font-size: 15px; outline: none; }
+  .coach-form input:focus { border-color: var(--accent-dark); }
+  .coach-form button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--ink); color: var(--accent); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+  /* ---------- Mobile : plein écran qui monte du bas ---------- */
+  @media (max-width: 600px) {
+    .coach-panel { right: 0; bottom: 0; width: 100%; height: 100%; border-radius: 0;
+                   transform-origin: bottom center; transform: translateY(100%); }
+    .coach-open .coach-fab { display: none; }
+    .coach-close-mobile { display: flex !important; }
+  }
+  .coach-close-mobile { display: none; margin-left: auto; border: 0; background: none; cursor: pointer; padding: 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .coach-panel, .coach-fab, .coach-fab svg, .msg { transition: none; animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <h1>Aujourd'hui</h1>
+  <p>Contenu de ta page. Clique sur la bulle en bas à droite.</p>
+</main>
+
+<div id="coach">
+  <section class="coach-panel" role="dialog" aria-label="Coach IA Olivia" aria-hidden="true">
+    <header class="coach-head">
+      <div class="coach-avatar">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#C6F432" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/></svg>
+      </div>
+      <div><b>Olivia</b><small>Coach IA · en ligne</small></div>
+      <button class="coach-close-mobile" aria-label="Fermer" data-close>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="coach-msgs" aria-live="polite"></div>
+
+    <div class="chips">
+      <button class="chip urgent" data-q="J'ai une envie forte, aide-moi">J'ai une envie forte</button>
+      <button class="chip" data-q="Planifie ma journée">Planifie ma journée</button>
+      <button class="chip" data-q="Fais mon bilan de la semaine">Bilan de la semaine</button>
+    </div>
+
+    <form class="coach-form">
+      <label for="coach-input" style="position:absolute;left:-9999px">Message</label>
+      <input id="coach-input" autocomplete="off" placeholder="Demande quelque chose à Olivia…">
+      <button type="submit" aria-label="Envoyer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <button class="coach-fab" aria-label="Ouvrir le coach IA" aria-expanded="false">
+    <svg class="icon-flame" viewBox="0 0 120 120" aria-hidden="true"><path fill="currentColor" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/></svg>
+    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    <span class="dot"></span>
+  </button>
+</div>
+
+<script>
+(function () {
+  const root  = document.getElementById('coach');
+  const fab   = root.querySelector('.coach-fab');
+  const panel = root.querySelector('.coach-panel');
+  const msgs  = root.querySelector('.coach-msgs');
+  const form  = root.querySelector('.coach-form');
+  const input = root.querySelector('#coach-input');
+  let greeted = false;
+
+  function setOpen(open) {
+    root.classList.toggle('coach-open', open);
+    fab.setAttribute('aria-expanded', open);
+    fab.setAttribute('aria-label', open ? 'Fermer le coach IA' : 'Ouvrir le coach IA');
+    panel.setAttribute('aria-hidden', !open);
+    if (open) {
+      setTimeout(() => input.focus(), 250);
+      if (!greeted) { greeted = true; botSay("Salut Mohamed ! Tu veux qu'on avance sur quoi ce soir ?"); }
+    }
+  }
+
+  function add(text, who) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + who;
+    el.textContent = text;           // textContent : jamais de HTML injecté
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+    return el;
+  }
+
+  function botSay(text) {
+    const t = document.createElement('div');
+    t.className = 'msg bot';
+    t.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    msgs.appendChild(t);
+    msgs.scrollTop = msgs.scrollHeight;
+    setTimeout(() => { t.remove(); add(text, 'bot'); }, 700);
+  }
+
+  // >>> Remplace cette fonction par ton vrai appel à l'IA (via ton serveur) <<<
+  async function askCoach(question) {
+    return "Réponse d'Olivia à : « " + question + " »";
+  }
+
+  async function send(q) {
+    if (!q.trim()) return;
+    add(q, 'me');
+    input.value = '';
+    botSay(await askCoach(q));
+  }
+
+  fab.addEventListener('click', () => setOpen(!root.classList.contains('coach-open')));
+  root.querySelector('[data-close]').addEventListener('click', () => setOpen(false));
+  form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
+  root.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => send(c.dataset.q)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+})();
+</script>
+</body>
+</html>

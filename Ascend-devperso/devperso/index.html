@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ascend — Développement personnel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0d0f17;--panel:#151826;--panel2:#1c2033;--line:#272c44;--text:#e8eaf3;--muted:#8a90ad;
+  --accent:#7c5cff;--accent2:#2dd4bf;--amber:#f59e0b;--pink:#f472b6;--red:#f87171;--green:#34d399;--blue:#60a5fa;
+  --radius:14px;
+}
+body.light{--bg:#f4f5fa;--panel:#ffffff;--panel2:#f0f1f7;--line:#e1e3ee;--text:#1a1d2e;--muted:#6b7090}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:80px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+a{color:var(--accent)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:wait}
+.app{display:flex;min-height:100vh}
+.side{width:230px;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{font-weight:800;font-size:20px;padding:6px 10px 18px;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--muted);border:0;background:none;text-align:left;width:100%}
+.nav:hover{background:var(--panel2);color:var(--text)}
+.nav.on{background:var(--accent);color:#fff}
+.side .lvl{margin-top:auto;background:var(--panel2);border-radius:12px;padding:12px}
+.main{flex:1;padding:26px 30px;max-width:1300px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);margin-bottom:22px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.kpi .v{font-size:28px;font-weight:800}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.kpi .s{color:var(--muted);font-size:12px;margin-top:4px}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .4s}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.tag.p-haute{color:var(--red);border-color:var(--red)}
+.tag.p-moyenne{color:var(--amber);border-color:var(--amber)}
+.tag.p-basse{color:var(--green);border-color:var(--green)}
+.list>*{padding:10px 0;border-bottom:1px solid var(--line)}
+.list>*:last-child{border-bottom:0}
+.check{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);background:transparent;display:grid;place-items:center;color:#fff;flex:none;padding:0}
+.check.on{background:var(--green);border-color:var(--green)}
+.dots{display:flex;gap:4px}
+.dot{width:18px;height:18px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);padding:0}
+.heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px}
+.heat i{border-radius:3px;background:var(--panel2)}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:6px 12px;border-radius:99px}
+.tabs button.on{background:var(--text);color:var(--bg)}
+.goal{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:10px}
+.goal.done{opacity:.65}
+.goal .t{font-weight:700;font-size:16px}
+.ms{display:flex;align-items:center;gap:8px;padding:4px 0}
+.ms.done span{text-decoration:line-through;color:var(--muted)}
+.ms .x{margin-left:auto;background:none;border:0;color:var(--muted);opacity:0}
+.ms:hover .x{opacity:1}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 150px)}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:6px 4px 16px}
+.msg{max-width:78%;padding:12px 15px;border-radius:14px;line-height:1.55;white-space:normal}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .act{margin-top:8px;font-size:12px;color:var(--accent2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:99px;padding:6px 12px;font-size:12px}
+.chip:hover{border-color:var(--accent)}
+.composer{display:flex;gap:8px}
+.composer textarea{min-height:46px;height:46px}
+.timer{font-size:84px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.ring{width:260px;height:260px;margin:0 auto;border-radius:50%;display:grid;place-items:center}
+.moods{display:flex;gap:6px}
+.moods button{font-size:24px;background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:6px 10px}
+.moods button.on{border-color:var(--accent)}
+.badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:12px;background:var(--panel2);text-align:center;font-size:11px}
+.badge .e{font-size:26px;filter:grayscale(1);opacity:.35}
+.badge.on .e{filter:none;opacity:1}
+.overlay{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.overlay.on{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 6px;font-size:18px}
+#toast{position:fixed;bottom:20px;right:20px;z-index:99;display:flex;flex-direction:column;gap:8px}
+#toast div{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent2);padding:10px 14px;border-radius:10px;box-shadow:0 6px 24px #0005}
+#toast div.err{border-left-color:var(--red)}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth .card{width:min(420px,100%)}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.slider{display:grid;grid-template-columns:120px 1fr 30px;align-items:center;gap:10px;margin:6px 0}
+.slider input{padding:0}
+canvas{max-width:100%}
+.mobile-nav{display:none}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+  .side{display:none}.main{padding:18px 14px 80px}.g4,.g3,.g2{grid-template-columns:1fr}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);z-index:40;overflow-x:auto}
+  .mobile-nav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 6px;font-size:18px}
+  .mobile-nav button.on{color:var(--accent)}
+  .msg{max-width:92%}.timer{font-size:60px}.ring{width:210px;height:210px}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURATION — tu peux coller tes clés Supabase ici,
+   ou les saisir dans l'écran de démarrage (gardées dans ton navigateur).
+   ===================================================================== */
+const CONFIG = {
+  SUPABASE_URL: '',        // ex: https://xxxxx.supabase.co
+  SUPABASE_ANON_KEY: '',   // clé "anon public" (Project Settings > API)
+  DEFAULT_MODEL: 'llama-3.3-70b-versatile'
+};
+
+/* ---------- Utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get:k=>{try{return localStorage.getItem(k)}catch{return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}, del:k=>{try{localStorage.removeItem(k)}catch{}} };
+function localDate(d = new Date()){ const z = new Date(d.getTime() - d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); }
+function addDays(dateStr, n){ const d = new Date(dateStr+'T12:00:00'); d.setDate(d.getDate()+n); return localDate(d); }
+function daysUntil(dateStr){ if(!dateStr) return null; return Math.round((new Date(dateStr+'T12:00:00') - new Date(localDate()+'T12:00:00'))/86400000); }
+function fmtDate(s){ if(!s) return ''; return new Date(s.length>10?s:s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}); }
+function toast(msg, type=''){ const d=document.createElement('div'); d.className=type; d.textContent=msg; $('#toast').appendChild(d); setTimeout(()=>d.remove(), 3800); }
+function md(t){
+  let h = esc(t||'');
+  h = h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\n)#{1,4} (.+)/g,'$1<b>$2</b>');
+  h = h.replace(/(^|\n)[-•*] (.+)/g,'$1• $2');
+  return h.replace(/\n/g,'<br>');
+}
+const CATS = ['Santé','Carrière','Finances','Relations','Apprentissage','Personnel','Loisirs','Spiritualité'];
+const WHEEL = ['Santé','Carrière','Finances','Relations','Développement','Loisirs','Environnement','Spiritualité'];
+const COLORS = ['#7c5cff','#2dd4bf','#f59e0b','#f472b6','#60a5fa','#34d399','#f87171','#a78bfa'];
+const MOODS = ['😞','😕','😐','🙂','😄'];
+
+/* ---------- Supabase ---------- */
+let sb = null, user = null;
+const S = { goals:[], milestones:[], habits:[], logs:[], journal:[], focus:[], chat:[], profile:{life_wheel:{},settings:{}} };
+let view = 'dashboard', goalFilter = 'active';
+const charts = {};
+
+function sbConfig(){
+  return { url: CONFIG.SUPABASE_URL || ls.get('sb_url') || '', key: CONFIG.SUPABASE_ANON_KEY || ls.get('sb_key') || '' };
+}
+async function q(p){ const { data, error } = await p; if(error){ toast(error.message,'err'); throw error; } return data; }
+
+async function boot(){
+  if(ls.get('theme')==='light') document.body.classList.add('light');
+  const c = sbConfig();
+  if(!c.url || !c.key) return renderSetup();
+  try { sb = supabase.createClient(c.url, c.key); }
+  catch(e){ toast('Config Supabase invalide : '+e.message,'err'); return renderSetup(); }
+  const { data:{ session } } = await sb.auth.getSession();
+  sb.auth.onAuthStateChange((_e, s) => { const was = user?.id; user = s?.user || null; if(user && user.id!==was) start(); if(!user) renderAuth(); });
+  user = session?.user || null;
+  user ? start() : renderAuth();
+}
+
+function renderSetup(){
+  $('#root').innerHTML = `<div class="auth"><div class="card">
+    <div class="logo">As<span>cend</span></div>
+    <h2 style="margin:0 0 6px">Connexion à ta base Supabase</h2>
+    <p class="muted">Supabase → Project Settings → API. Colle l'URL du projet et la clé <b>anon public</b>.</p>
+    <label>Project URL</label><input id="su" placeholder="https://xxxx.supabase.co">
+    <label>Anon public key</label><input id="sk" placeholder="eyJhbGciOi...">
+    <div style="margin-top:16px"><button class="btn" id="sgo" style="width:100%">Enregistrer</button></div>
+  </div></div>`;
+  $('#sgo').onclick = () => {
+    const u = $('#su').value.trim().replace(/\/$/,''), k = $('#sk').value.trim();
+    if(!u.startsWith('https://') || k.length < 20) return toast('URL ou clé invalide','err');
+    ls.set('sb_url',u); ls.set('sb_key',k); boot();
+  };
+}
+
+function renderAuth(){
+  $('#root').innerHTML = `<div class="auth"><div class="card">
+    <div class="logo">As<span>cend</span></div>
+    <h2 style="margin:0 0 6px">Bienvenue 👋</h2>
+    <p class="muted">Objectifs, habitudes, journal, focus et coach IA — tout au même endroit.</p>
+    <label>Email</label><input id="ae" type="email" autocomplete="email">
+    <label>Mot de passe</label><input id="ap" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:16px"><button class="btn" id="ain" style="flex:1">Se connecter</button><button class="btn ghost" id="aup" style="flex:1">Créer un compte</button></div>
+    <p class="muted" style="font-size:12px;margin-top:14px"><a href="#" id="areset">Changer de base Supabase</a></p>
+  </div></div>`;
+  const creds = () => ({ email: $('#ae').value.trim(), password: $('#ap').value });
+  $('#ain').onclick = async () => { const { error } = await sb.auth.signInWithPassword(creds()); if(error) toast(error.message,'err'); };
+  $('#aup').onclick = async () => {
+    const { data, error } = await sb.auth.signUp(creds());
+    if(error) return toast(error.message,'err');
+    if(!data.session) toast('Compte créé ! Vérifie ton email pour confirmer, puis connecte-toi.');
+  };
+  $('#ap').onkeydown = e => { if(e.key==='Enter') $('#ain').click(); };
+  $('#areset').onclick = e => { e.preventDefault(); ls.del('sb_url'); ls.del('sb_key'); renderSetup(); };
+}
+
+async function start(){
+  $('#root').innerHTML = `<div class="empty" style="padding-top:40vh">Chargement…</div>`;
+  try { await loadAll(); } catch(e){ $('#root').innerHTML = `<div class="auth"><div class="card"><h3>Erreur de chargement</h3><p class="muted">${esc(e.message)}</p><p class="muted">As-tu bien exécuté <b>supabase_schema.sql</b> dans le SQL Editor ?</p><button class="btn" onclick="sb.auth.signOut()">Se déconnecter</button></div></div>`; return; }
+  renderShell(); render();
+}
+
+async function loadAll(){
+  const since = addDays(localDate(), -400);
+  const [goals, ms, habits, logs, journal, focus, chat, prof] = await Promise.all([
+    q(sb.from('goals').select('*').order('created_at',{ascending:false})),
+    q(sb.from('milestones').select('*').order('position').order('created_at')),
+    q(sb.from('habits').select('*').order('created_at')),
+    q(sb.from('habit_logs').select('id,habit_id,log_date').gte('log_date', since)),
+    q(sb.from('journal_entries').select('*').order('entry_date',{ascending:false}).limit(400)),
+    q(sb.from('focus_sessions').select('*').order('created_at',{ascending:false}).limit(1000)),
+    q(sb.from('ai_messages').select('*').order('created_at').limit(200)),
+    q(sb.from('profiles').select('*').eq('id', user.id).maybeSingle())
+  ]);
+  Object.assign(S, { goals, milestones:ms, habits, logs, journal, focus, chat });
+  if(!prof){
+    S.profile = await q(sb.from('profiles').insert({ id:user.id, display_name:user.email.split('@')[0] }).select().single());
+  } else S.profile = prof;
+  S.profile.life_wheel ||= {}; S.profile.settings ||= {};
+}
+
+/* ---------- Calculs ---------- */
+const activeHabits = () => S.habits.filter(h => !h.archived);
+const logSet = hid => new Set(S.logs.filter(l => l.habit_id===hid).map(l => l.log_date));
+const isDone = (hid, d=localDate()) => S.logs.some(l => l.habit_id===hid && l.log_date===d);
+function streak(hid){ const set = logSet(hid); let d = localDate(); if(!set.has(d)) d = addDays(d,-1); let n=0; while(set.has(d)){ n++; d = addDays(d,-1); } return n; }
+function bestStreak(hid){ const days=[...logSet(hid)].sort(); let best=0,cur=0,prev=null; for(const d of days){ cur = (prev && addDays(prev,1)===d) ? cur+1 : 1; best=Math.max(best,cur); prev=d; } return best; }
+function goalMs(gid){ return S.milestones.filter(m => m.goal_id===gid); }
+function goalProgress(g){ if(g.status==='done') return 100; const ms = goalMs(g.id); return ms.length ? Math.round(ms.filter(m=>m.done).length/ms.length*100) : (g.progress||0); }
+function focusMinutes(days){ const lim = addDays(localDate(), -(days-1)); return S.focus.filter(f => localDate(new Date(f.created_at)) >= lim).reduce((a,f)=>a+f.minutes,0); }
+function xp(){
+  return S.logs.length*10 + S.milestones.filter(m=>m.done).length*25 + S.goals.filter(g=>g.status==='done').length*150
+       + S.journal.length*15 + Math.floor(S.focus.reduce((a,f)=>a+f.minutes,0)/5)*3;
+}
+function levelInfo(){ const x = xp(); const lvl = Math.floor(Math.sqrt(x/50))+1; const cur = 50*(lvl-1)**2, nxt = 50*lvl**2; return { xp:x, lvl, pct: Math.round((x-cur)/(nxt-cur)*100), toNext: nxt-x }; }
+function completionRate(date){ const hs = activeHabits().filter(h => localDate(new Date(h.created_at)) <= date); if(!hs.length) return null; return hs.filter(h=>isDone(h.id,date)).length/hs.length; }
+function badges(){
+  const maxStreak = Math.max(0, ...S.habits.map(h => bestStreak(h.id)));
+  const totalFocus = S.focus.reduce((a,f)=>a+f.minutes,0);
+  const L = levelInfo().lvl;
+  return [
+    ['🎯','Premier objectif', S.goals.length>0],
+    ['🏆','Objectif atteint', S.goals.some(g=>g.status==='done')],
+    ['🔥','Série de 7 jours', maxStreak>=7],
+    ['⚡','Série de 30 jours', maxStreak>=30],
+    ['📓','10 entrées journal', S.journal.length>=10],
+    ['⏱️','10 h de focus', totalFocus>=600],
+    ['🧭','Roue de la vie', Object.keys(S.profile.life_wheel||{}).length>0],
+    ['🚀','Niveau 5', L>=5],
+  ];
+}
+
+/* ---------- Shell ---------- */
+const NAV = [['dashboard','📊','Tableau de bord'],['goals','🎯','Objectifs'],['habits','🔁','Habitudes'],['journal','📓','Journal'],['focus','⏱️','Focus'],['coach','🤖','Coach IA'],['settings','⚙️','Paramètres']];
+function renderShell(){
+  $('#root').innerHTML = `<div class="app">
+    <aside class="side"><div class="logo">As<span>cend</span></div>
+      ${NAV.map(([k,i,l])=>`<button class="nav" data-v="${k}"><span>${i}</span>${l}</button>`).join('')}
+      <div class="lvl" id="sideLvl"></div>
+    </aside>
+    <main class="main" id="main"></main>
+    <nav class="mobile-nav">${NAV.map(([k,i,l])=>`<button data-v="${k}" title="${l}">${i}</button>`).join('')}</nav>
+  </div>`;
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; render(); window.scrollTo(0,0); });
+}
+function render(){
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v===view));
+  const L = levelInfo();
+  $('#sideLvl').innerHTML = `<div class="row between"><b>Niveau ${L.lvl}</b><span class="muted">${L.xp} XP</span></div><div class="bar" style="margin:8px 0 4px"><i style="width:${L.pct}%"></i></div><div class="muted" style="font-size:11px">${L.toNext} XP avant le niveau ${L.lvl+1}</div>`;
+  Object.values(charts).forEach(c => c.destroy()); for(const k in charts) delete charts[k];
+  Chart.defaults.color = getComputedStyle(document.body).getPropertyValue('--muted').trim();
+  Chart.defaults.borderColor = getComputedStyle(document.body).getPropertyValue('--line').trim();
+  Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+  (VIEWS[view] || VIEWS.dashboard)();
+}
+
+/* ---------- Modal ---------- */
+function openModal(title, bodyHtml, onSubmit, submitLabel='Enregistrer'){
+  $('#modal').innerHTML = `<h2>${esc(title)}</h2><form id="mform">${bodyHtml}
+    <div class="row" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn ghost" id="mcancel">Annuler</button><button class="btn" id="msubmit">${esc(submitLabel)}</button></div></form>`;
+  $('#overlay').classList.add('on');
+  $('#mcancel').onclick = closeModal;
+  $('#mform').onsubmit = async e => {
+    e.preventDefault(); const btn = $('#msubmit'); btn.disabled = true;
+    try { await onSubmit(Object.fromEntries(new FormData(e.target))); closeModal(); render(); }
+    catch(err){ if(err?.message) toast(err.message,'err'); }
+    finally { if(btn) btn.disabled = false; }
+  };
+}
+function closeModal(){ $('#overlay').classList.remove('on'); }
+$('#overlay').onclick = e => { if(e.target.id==='overlay') closeModal(); };
+
+/* =====================================================================
+   VUES
+   ===================================================================== */
+const VIEWS = {};
+
+/* ---------- Tableau de bord ---------- */
+VIEWS.dashboard = () => {
+  const L = levelInfo(), today = localDate();
+  const active = S.goals.filter(g => g.status==='active');
+  const avg = active.length ? Math.round(active.reduce((a,g)=>a+goalProgress(g),0)/active.length) : 0;
+  const hs = activeHabits(); const doneToday = hs.filter(h=>isDone(h.id)).length;
+  const topStreak = hs.reduce((m,h)=>Math.max(m,streak(h.id)),0);
+  const last7 = S.journal.filter(j => j.entry_date >= addDays(today,-6));
+  const moodAvg = last7.length ? (last7.reduce((a,j)=>a+(j.mood||0),0)/last7.length).toFixed(1) : '–';
+  const upcoming = active.filter(g=>g.target_date).sort((a,b)=>a.target_date.localeCompare(b.target_date)).slice(0,5);
+  const hour = new Date().getHours(); const hello = hour<12?'Bonjour':hour<18?'Bon après-midi':'Bonsoir';
+
+  $('#main').innerHTML = `
+  <h1>${hello}, ${esc(S.profile.display_name||'')} 👋</h1>
+  <div class="sub">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} — ${doneToday}/${hs.length} habitudes faites aujourd'hui</div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="l">Niveau</div><div class="v">${L.lvl}</div><div class="bar" style="margin-top:8px"><i style="width:${L.pct}%"></i></div><div class="s">${L.xp} XP · encore ${L.toNext}</div></div>
+    <div class="card kpi"><div class="l">Objectifs actifs</div><div class="v">${active.length}</div><div class="s">Progression moyenne ${avg}%</div></div>
+    <div class="card kpi"><div class="l">Meilleure série en cours</div><div class="v">🔥 ${topStreak}</div><div class="s">jours consécutifs</div></div>
+    <div class="card kpi"><div class="l">Focus 7 jours</div><div class="v">${Math.round(focusMinutes(7)/6)/10} h</div><div class="s">Humeur moyenne ${moodAvg}/5</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3>Aujourd'hui <button class="btn sm ghost" data-go="habits">Gérer</button></h3>
+      <div class="list">${hs.length ? hs.map(h=>`<div class="row"><button class="check ${isDone(h.id)?'on':''}" data-tog="${h.id}">${isDone(h.id)?'✓':''}</button><span style="flex:1">${esc(h.name)}</span><span class="muted">🔥${streak(h.id)}</span></div>`).join('') : '<div class="empty">Aucune habitude. Crée-en une !</div>'}</div>
+    </div>
+    <div class="card"><h3>Échéances</h3>
+      <div class="list">${upcoming.length ? upcoming.map(g=>{const d=daysUntil(g.target_date);return `<div><div class="row between"><b>${esc(g.title)}</b><span class="tag" style="${d<0?'color:var(--red)':d<=7?'color:var(--amber)':''}">${d<0?`${-d} j de retard`:d===0?"aujourd'hui":`J-${d}`}</span></div><div class="bar" style="margin-top:6px"><i style="width:${goalProgress(g)}%"></i></div></div>`}).join('') : '<div class="empty">Pas d\'échéance à venir.</div>'}</div>
+    </div>
+    <div class="card"><h3>Roue de la vie <button class="btn sm ghost" id="wheelEdit">Évaluer</button></h3>
+      ${Object.keys(S.profile.life_wheel).length ? '<canvas id="cWheel" height="230"></canvas>' : '<div class="empty">Note chaque domaine de ta vie de 1 à 10 pour voir ton équilibre.</div>'}
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Taux de réalisation des habitudes — 30 jours</h3><canvas id="cHabits" height="170"></canvas></div>
+    <div class="card"><h3>Humeur & énergie — 30 jours</h3><canvas id="cMood" height="170"></canvas></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Constance — 12 semaines</h3><div class="heat" id="heat"></div><div class="muted" style="font-size:11px;margin-top:8px">Chaque case = un jour. Plus c'est foncé, plus tu as tenu tes habitudes.</div></div>
+    <div class="card"><h3>Succès</h3><div class="grid g4" style="gap:8px">${badges().map(([e,l,on])=>`<div class="badge ${on?'on':''}"><span class="e">${e}</span>${l}</div>`).join('')}</div></div>
+  </div>`;
+
+  bindCommon();
+  $('#wheelEdit').onclick = editWheel;
+
+  const days = [...Array(30)].map((_,i)=>addDays(today, i-29));
+  charts.h = new Chart($('#cHabits'), { type:'bar', data:{ labels: days.map(d=>d.slice(8)), datasets:[{ data: days.map(d=>{const r=completionRate(d);return r===null?0:Math.round(r*100)}), backgroundColor:'#7c5cff', borderRadius:4 }] }, options:{ plugins:{legend:{display:false}}, scales:{ y:{ min:0, max:100, ticks:{callback:v=>v+'%'} }, x:{grid:{display:false}} } } });
+  const jmap = Object.fromEntries(S.journal.map(j=>[j.entry_date,j]));
+  charts.m = new Chart($('#cMood'), { type:'line', data:{ labels: days.map(d=>d.slice(8)), datasets:[
+    { label:'Humeur', data: days.map(d=>jmap[d]?.mood ?? null), borderColor:'#f472b6', backgroundColor:'#f472b6', spanGaps:true, tension:.35 },
+    { label:'Énergie', data: days.map(d=>jmap[d]?.energy ?? null), borderColor:'#2dd4bf', backgroundColor:'#2dd4bf', spanGaps:true, tension:.35 } ] },
+    options:{ scales:{ y:{min:1,max:5,ticks:{stepSize:1}}, x:{grid:{display:false}} }, plugins:{legend:{position:'bottom'}} } });
+  if($('#cWheel')) charts.w = new Chart($('#cWheel'), { type:'radar', data:{ labels: WHEEL, datasets:[{ data: WHEEL.map(k=>S.profile.life_wheel[k]||0), borderColor:'#7c5cff', backgroundColor:'#7c5cff33', pointBackgroundColor:'#7c5cff' }] }, options:{ plugins:{legend:{display:false}}, scales:{ r:{ min:0, max:10, ticks:{display:false, stepSize:2} } } } });
+
+  const heat = $('#heat'); const start = addDays(today, -83 - new Date().getDay());
+  for(let i=0; i<84+new Date().getDay()+1; i++){
+    const d = addDays(start,i); if(d>today) break; const r = completionRate(d);
+    const el = document.createElement('i'); el.title = `${fmtDate(d)} — ${r===null?'—':Math.round(r*100)+'%'}`;
+    if(r) el.style.background = `rgba(124,92,255,${0.2+0.8*r})`; heat.appendChild(el);
+  }
+};
+
+function editWheel(){
+  const w = S.profile.life_wheel;
+  openModal('Roue de la vie', `<p class="muted">Note ta satisfaction actuelle dans chaque domaine (1 = très faible, 10 = excellent).</p>` +
+    WHEEL.map(k=>`<div class="slider"><span>${k}</span><input type="range" min="1" max="10" name="${k}" value="${w[k]||5}" oninput="this.nextElementSibling.textContent=this.value"><b>${w[k]||5}</b></div>`).join(''),
+    async f => { const lw = Object.fromEntries(Object.entries(f).map(([k,v])=>[k,+v])); await q(sb.from('profiles').update({life_wheel:lw}).eq('id',user.id)); S.profile.life_wheel = lw; toast('Roue de la vie mise à jour'); });
+}
+
+function bindCommon(){
+  document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => toggleHabit(b.dataset.tog, b.dataset.date));
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = b.dataset.go; render(); });
+}
+
+/* ---------- Objectifs ---------- */
+VIEWS.goals = () => {
+  const list = S.goals.filter(g => goalFilter==='all' || g.status===goalFilter);
+  $('#main').innerHTML = `
+  <div class="row between"><div><h1>Objectifs</h1><div class="sub">Fixe des objectifs SMART, découpe-les en étapes, avance chaque jour.</div></div><button class="btn" id="newGoal">+ Nouvel objectif</button></div>
+  <div class="tabs">${[['active','En cours'],['paused','En pause'],['done','Atteints'],['all','Tous']].map(([k,l])=>`<button data-f="${k}" class="${goalFilter===k?'on':''}">${l} (${k==='all'?S.goals.length:S.goals.filter(g=>g.status===k).length})</button>`).join('')}</div>
+  <div class="grid g2">${list.length ? list.map(goalCard).join('') : '<div class="card empty">Aucun objectif ici. Clique sur « Nouvel objectif » ou demande au Coach IA de t\'aider à en définir un.</div>'}</div>`;
+  $('#newGoal').onclick = () => goalForm();
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { goalFilter = b.dataset.f; render(); });
+  document.querySelectorAll('[data-gedit]').forEach(b => b.onclick = () => goalForm(S.goals.find(g=>g.id===b.dataset.gedit)));
+  document.querySelectorAll('[data-gstatus]').forEach(b => b.onclick = () => setGoalStatus(b.dataset.gstatus, b.dataset.s));
+  document.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => deleteGoal(b.dataset.gdel));
+  document.querySelectorAll('[data-gai]').forEach(b => b.onclick = () => aiBreakdown(b.dataset.gai, b));
+  document.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => toggleMilestone(b.dataset.ms));
+  document.querySelectorAll('[data-msdel]').forEach(b => b.onclick = () => deleteMilestone(b.dataset.msdel));
+  document.querySelectorAll('[data-msadd]').forEach(inp => inp.onkeydown = e => { if(e.key==='Enter' && inp.value.trim()){ addMilestone(inp.dataset.msadd, inp.value.trim()); } });
+};
+function goalCard(g){
+  const p = goalProgress(g), ms = goalMs(g.id), d = daysUntil(g.target_date);
+  return `<div class="goal ${g.status==='done'?'done':''}">
+    <div class="row between"><div class="t">${esc(g.title)}</div><span class="tag p-${esc(g.priority)}">${esc(g.priority)}</span></div>
+    <div class="row" style="flex-wrap:wrap"><span class="tag">${esc(g.category)}</span>${g.target_date?`<span class="tag">📅 ${fmtDate(g.target_date)}${g.status==='active'&&d!==null?` · ${d<0?`${-d} j de retard`:`J-${d}`}`:''}</span>`:''}</div>
+    ${g.description?`<div class="muted">${esc(g.description)}</div>`:''}
+    ${g.why?`<div style="font-size:13px">💡 <i>${esc(g.why)}</i></div>`:''}
+    <div><div class="row between" style="margin-bottom:5px"><span class="muted">Progression</span><b>${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div></div>
+    <div>${ms.map(m=>`<div class="ms ${m.done?'done':''}"><button class="check ${m.done?'on':''}" data-ms="${m.id}" style="width:20px;height:20px">${m.done?'✓':''}</button><span>${esc(m.title)}</span><button class="x" data-msdel="${m.id}">✕</button></div>`).join('')}
+      ${g.status!=='done'?`<input data-msadd="${g.id}" placeholder="+ Ajouter une étape (Entrée)" style="margin-top:6px;padding:6px 10px">`:''}</div>
+    <div class="row" style="flex-wrap:wrap">
+      ${g.status!=='done'?`<button class="btn sm" data-gai="${g.id}">✨ Découper avec l'IA</button><button class="btn sm ghost" data-gstatus="${g.id}" data-s="done">✓ Atteint</button>`:`<button class="btn sm ghost" data-gstatus="${g.id}" data-s="active">Réactiver</button>`}
+      ${g.status==='active'?`<button class="btn sm ghost" data-gstatus="${g.id}" data-s="paused">Pause</button>`:g.status==='paused'?`<button class="btn sm ghost" data-gstatus="${g.id}" data-s="active">Reprendre</button>`:''}
+      <button class="btn sm ghost" data-gedit="${g.id}">Modifier</button><button class="btn sm danger" data-gdel="${g.id}">Supprimer</button>
+    </div></div>`;
+}
+function goalForm(g){
+  const hasMs = g && goalMs(g.id).length;
+  openModal(g?'Modifier l\'objectif':'Nouvel objectif', `
+    <label>Titre *</label><input name="title" required value="${esc(g?.title)}" placeholder="Ex : Obtenir la certification SQL">
+    <label>Description (Spécifique & Mesurable)</label><textarea name="description" placeholder="Qu'est-ce qui prouvera que c'est atteint ?">${esc(g?.description)}</textarea>
+    <label>Pourquoi c'est important pour toi ?</label><input name="why" value="${esc(g?.why)}">
+    <div class="grid g2" style="gap:10px">
+      <div><label>Catégorie</label><select name="category">${CATS.map(c=>`<option ${g?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div><label>Priorité</label><select name="priority">${['haute','moyenne','basse'].map(c=>`<option ${(g?.priority||'moyenne')===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div><label>Date cible</label><input type="date" name="target_date" value="${esc(g?.target_date)}"></div>
+      <div><label>Progression manuelle (%)</label><input type="number" min="0" max="100" name="progress" value="${g?.progress||0}" ${hasMs?'disabled title="Calculée à partir des étapes"':''}></div>
+    </div>`,
+    async f => {
+      const row = { title:f.title, description:f.description||null, why:f.why||null, category:f.category, priority:f.priority, target_date:f.target_date||null };
+      if(f.progress!==undefined) row.progress = Math.max(0,Math.min(100,+f.progress||0));
+      if(g){ const d = await q(sb.from('goals').update(row).eq('id',g.id).select().single()); Object.assign(g,d); toast('Objectif mis à jour'); }
+      else { const d = await q(sb.from('goals').insert(row).select().single()); S.goals.unshift(d); toast('Objectif créé 🎯'); }
+    });
+}
+async function setGoalStatus(id, status){
+  const d = await q(sb.from('goals').update({ status, completed_at: status==='done'?new Date().toISOString():null }).eq('id',id).select().single());
+  Object.assign(S.goals.find(g=>g.id===id), d); if(status==='done') toast('Bravo ! +150 XP 🏆'); render();
+}
+async function deleteGoal(id){ if(!confirm('Supprimer cet objectif et ses étapes ?')) return; await q(sb.from('goals').delete().eq('id',id)); S.goals = S.goals.filter(g=>g.id!==id); S.milestones = S.milestones.filter(m=>m.goal_id!==id); render(); }
+async function addMilestone(goal_id, title){ const pos = goalMs(goal_id).length; const d = await q(sb.from('milestones').insert({goal_id,title,position:pos}).select().single()); S.milestones.push(d); await syncProgress(goal_id); render(); return d; }
+async function toggleMilestone(id){ const m = S.milestones.find(x=>x.id===id); const d = await q(sb.from('milestones').update({done:!m.done}).eq('id',id).select().single()); Object.assign(m,d); if(d.done) toast('+25 XP ✓'); await syncProgress(m.goal_id); render(); }
+async function deleteMilestone(id){ const m = S.milestones.find(x=>x.id===id); await q(sb.from('milestones').delete().eq('id',id)); S.milestones = S.milestones.filter(x=>x.id!==id); await syncProgress(m.goal_id); render(); }
+async function syncProgress(goal_id){ const g = S.goals.find(x=>x.id===goal_id); if(!g) return; const ms = goalMs(goal_id); if(!ms.length) return; const p = Math.round(ms.filter(m=>m.done).length/ms.length*100); if(p!==g.progress){ await q(sb.from('goals').update({progress:p}).eq('id',goal_id)); g.progress=p; } }
+
+/* ---------- Habitudes ---------- */
+VIEWS.habits = () => {
+  const hs = activeHabits(), arch = S.habits.filter(h=>h.archived), today = localDate();
+  const week = [...Array(7)].map((_,i)=>addDays(today,i-6));
+  $('#main').innerHTML = `
+  <div class="row between"><div><h1>Habitudes</h1><div class="sub">Coche chaque jour. Les séries 🔥 font le reste.</div></div><button class="btn" id="newHabit">+ Nouvelle habitude</button></div>
+  <div class="card"><div class="list">
+  ${hs.length ? hs.map(h=>`<div class="row" style="flex-wrap:wrap">
+     <span style="width:10px;height:10px;border-radius:50%;background:${esc(h.color)}"></span>
+     <div style="flex:1;min-width:140px"><b>${esc(h.name)}</b><div class="muted" style="font-size:12px">${esc(h.category)} · série 🔥${streak(h.id)} · record ${bestStreak(h.id)} · ${Math.round(week.filter(d=>isDone(h.id,d)).length/7*100)}% cette semaine</div></div>
+     <div class="dots">${week.map(d=>`<button class="dot" data-tog="${h.id}" data-date="${d}" title="${fmtDate(d)}" style="${isDone(h.id,d)?`background:${esc(h.color)};border-color:${esc(h.color)}`:''}"></button>`).join('')}</div>
+     <button class="check ${isDone(h.id)?'on':''}" data-tog="${h.id}">${isDone(h.id)?'✓':''}</button>
+     <button class="btn sm ghost" data-hedit="${h.id}">⋯</button>
+   </div>`).join('') : '<div class="empty">Commence petit : « Lire 10 pages », « Boire 2 L d\'eau », « 20 min d\'anglais »…</div>'}
+  </div></div>
+  ${hs.length?`<div class="card" style="margin-top:16px"><h3>Réalisations par habitude — 30 jours</h3><canvas id="cHab" height="${Math.max(80, hs.length*34)}"></canvas></div>`:''}
+  ${arch.length?`<div class="card" style="margin-top:16px"><h3>Archivées</h3><div class="list">${arch.map(h=>`<div class="row between"><span class="muted">${esc(h.name)}</span><button class="btn sm ghost" data-hedit="${h.id}">⋯</button></div>`).join('')}</div></div>`:''}`;
+  bindCommon();
+  $('#newHabit').onclick = () => habitForm();
+  document.querySelectorAll('[data-hedit]').forEach(b => b.onclick = () => habitForm(S.habits.find(h=>h.id===b.dataset.hedit)));
+  if($('#cHab')){ const lim = addDays(today,-29);
+    charts.hb = new Chart($('#cHab'), { type:'bar', data:{ labels: hs.map(h=>h.name), datasets:[{ data: hs.map(h=>S.logs.filter(l=>l.habit_id===h.id && l.log_date>=lim).length), backgroundColor: hs.map(h=>h.color), borderRadius:4 }] }, options:{ indexAxis:'y', plugins:{legend:{display:false}}, scales:{ x:{min:0,max:30} } } }); }
+};
+function habitForm(h){
+  openModal(h?'Modifier l\'habitude':'Nouvelle habitude', `
+    <label>Nom *</label><input name="name" required value="${esc(h?.name)}" placeholder="Ex : 30 min de Power BI">
+    <div class="grid g2" style="gap:10px"><div><label>Catégorie</label><select name="category">${CATS.map(c=>`<option ${h?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div><label>Couleur</label><select name="color">${COLORS.map((c,i)=>`<option value="${c}" ${h?.color===c?'selected':''} style="color:${c}">● Couleur ${i+1}</option>`).join('')}</select></div></div>
+    ${h?`<div class="row" style="margin-top:14px"><button type="button" class="btn sm ghost" id="hArch">${h.archived?'Désarchiver':'Archiver'}</button><button type="button" class="btn sm danger" id="hDel">Supprimer</button></div>`:''}`,
+    async f => {
+      if(h){ const d = await q(sb.from('habits').update(f).eq('id',h.id).select().single()); Object.assign(h,d); }
+      else { const d = await q(sb.from('habits').insert(f).select().single()); S.habits.push(d); toast('Habitude créée 🔁'); }
+    });
+  if(h){
+    $('#hArch').onclick = async () => { await q(sb.from('habits').update({archived:!h.archived}).eq('id',h.id)); h.archived=!h.archived; closeModal(); render(); };
+    $('#hDel').onclick = async () => { if(!confirm('Supprimer l\'habitude et tout son historique ?')) return; await q(sb.from('habits').delete().eq('id',h.id)); S.habits=S.habits.filter(x=>x.id!==h.id); S.logs=S.logs.filter(l=>l.habit_id!==h.id); closeModal(); render(); };
+  }
+}
+async function toggleHabit(hid, date){
+  date = date || localDate();
+  const ex = S.logs.find(l => l.habit_id===hid && l.log_date===date);
+  if(ex){ await q(sb.from('habit_logs').delete().eq('id',ex.id)); S.logs = S.logs.filter(l=>l!==ex); }
+  else { const d = await q(sb.from('habit_logs').insert({habit_id:hid, log_date:date}).select('id,habit_id,log_date').single()); S.logs.push(d); const s = streak(hid); if(s>0 && s%7===0) toast(`🔥 Série de ${s} jours !`); }
+  render();
+}
+
+/* ---------- Journal ---------- */
+VIEWS.journal = () => {
+  const today = localDate(); const cur = S.journal.find(j=>j.entry_date===today) || {};
+  $('#main').innerHTML = `
+  <h1>Journal</h1><div class="sub">2 minutes par jour pour suivre ton humeur, ton énergie et ce qui compte.</div>
+  <div class="grid g2">
+    <div class="card"><h3>Aujourd'hui — ${fmtDate(today)}</h3>
+      <label>Humeur</label><div class="moods" id="mood">${MOODS.map((m,i)=>`<button type="button" data-v="${i+1}" class="${cur.mood===i+1?'on':''}">${m}</button>`).join('')}</div>
+      <label>Énergie</label><div class="moods" id="energy">${['🪫','🔋','⚡','💪','🚀'].map((m,i)=>`<button type="button" data-v="${i+1}" class="${cur.energy===i+1?'on':''}">${m}</button>`).join('')}</div>
+      <label>3 choses pour lesquelles je suis reconnaissant</label><textarea id="jg" style="min-height:60px">${esc(cur.gratitude)}</textarea>
+      <label>Réflexion libre — qu'as-tu appris, réussi, raté ?</label><textarea id="jc" style="min-height:120px">${esc(cur.content)}</textarea>
+      <div class="row" style="margin-top:12px"><button class="btn" id="jsave">Enregistrer</button><button class="btn ghost" id="jai">✨ Analyse IA de mes 14 derniers jours</button></div>
+      <div id="jaiOut" class="card" style="margin-top:12px;display:none"></div>
+    </div>
+    <div class="card"><h3>Historique</h3><div class="list" style="max-height:620px;overflow:auto">
+      ${S.journal.length ? S.journal.map(j=>`<div><div class="row between"><b>${fmtDate(j.entry_date)}</b><span>${j.mood?MOODS[j.mood-1]:''} ${j.energy?`· énergie ${j.energy}/5`:''}</span></div>${j.gratitude?`<div class="muted" style="margin-top:4px">🙏 ${esc(j.gratitude)}</div>`:''}${j.content?`<div style="margin-top:4px;white-space:pre-wrap">${esc(j.content)}</div>`:''}</div>`).join('') : '<div class="empty">Ta première entrée t\'attend.</div>'}
+    </div></div>
+  </div>`;
+  const pick = id => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x=>x.classList.remove('on')); b.classList.add('on'); });
+  pick('mood'); pick('energy');
+  $('#jsave').onclick = async () => {
+    const row = { entry_date:today, mood:+($('#mood .on')?.dataset.v||0)||null, energy:+($('#energy .on')?.dataset.v||0)||null, gratitude:$('#jg').value.trim()||null, content:$('#jc').value.trim()||null };
+    if(cur.id){ const d = await q(sb.from('journal_entries').update(row).eq('id',cur.id).select().single()); Object.assign(cur,d); }
+    else { const d = await q(sb.from('journal_entries').insert(row).select().single()); S.journal.unshift(d); toast('Entrée enregistrée +15 XP 📓'); }
+    render();
+  };
+  $('#jai').onclick = async () => {
+    const out = $('#jaiOut'), btn = $('#jai'); btn.disabled = true; out.style.display='block'; out.innerHTML = '<span class="muted">Analyse en cours…</span>';
+    try {
+      const entries = S.journal.filter(j=>j.entry_date>=addDays(today,-13)).map(j=>({date:j.entry_date,mood:j.mood,energy:j.energy,gratitude:j.gratitude,note:j.content}));
+      if(!entries.length) throw new Error('Pas encore d\'entrées sur les 14 derniers jours.');
+      const m = await groq([{role:'system',content:'Tu es un coach bienveillant et lucide. Analyse ce journal : tendances humeur/énergie, déclencheurs positifs et négatifs, 3 recommandations concrètes pour la semaine. Réponds dans la langue des entrées (français par défaut), en moins de 220 mots.'},{role:'user',content:JSON.stringify(entries)}]);
+      out.innerHTML = md(m.content);
+    } catch(e){ out.innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; }
+    btn.disabled = false;
+  };
+};
+
+/* ---------- Focus (Pomodoro) ---------- */
+const T = { total:25*60, left:25*60, running:false, mode:'focus', label:'', iv:null, focusMin:25, breakMin:5 };
+VIEWS.focus = () => {
+  const today = localDate(); const todays = S.focus.filter(f=>localDate(new Date(f.created_at))===today);
+  $('#main').innerHTML = `
+  <h1>Focus</h1><div class="sub">Sessions Pomodoro — chaque minute de concentration rapporte de l'XP.</div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="tabs" style="justify-content:center">${[[25,5],[50,10],[90,15]].map(([a,b])=>`<button data-pm="${a},${b}" class="${T.focusMin===a?'on':''}">${a}/${b}</button>`).join('')}</div>
+      <div class="ring" id="ring"><div><div class="timer" id="tdisp"></div><div class="muted" style="text-align:center" id="tmode"></div></div></div>
+      <input id="tlabel" placeholder="Sur quoi tu travailles ? (ex : Dashboard Power BI)" value="${esc(T.label)}" style="margin:16px 0 10px">
+      <div class="row" style="justify-content:center"><button class="btn" id="tgo">${T.running?'Pause':'Démarrer'}</button><button class="btn ghost" id="treset">Réinitialiser</button><button class="btn ghost" id="tskip">Passer</button></div>
+    </div>
+    <div class="card"><h3>Aujourd'hui : ${todays.reduce((a,f)=>a+f.minutes,0)} min</h3><canvas id="cFocus" height="160"></canvas>
+      <div class="list" style="margin-top:12px;max-height:260px;overflow:auto">${S.focus.slice(0,20).map(f=>`<div class="row between"><span>${esc(f.label||'Session')}</span><span class="muted">${f.minutes} min · ${new Date(f.created_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('') || '<div class="empty">Aucune session encore.</div>'}</div>
+    </div>
+  </div>`;
+  drawTimer();
+  document.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { if(T.running) return; const [a,c]=b.dataset.pm.split(',').map(Number); T.focusMin=a; T.breakMin=c; T.mode='focus'; T.total=T.left=a*60; render(); });
+  $('#tlabel').oninput = e => T.label = e.target.value;
+  $('#tgo').onclick = () => { T.running ? pauseTimer() : startTimer(); $('#tgo').textContent = T.running?'Pause':'Démarrer'; };
+  $('#treset').onclick = () => { pauseTimer(); T.left=T.total; render(); };
+  $('#tskip').onclick = () => { pauseTimer(); finishPhase(false); };
+  const days = [...Array(7)].map((_,i)=>addDays(today,i-6));
+  charts.f = new Chart($('#cFocus'), { type:'bar', data:{ labels: days.map(d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'})), datasets:[{ data: days.map(d=>S.focus.filter(f=>localDate(new Date(f.created_at))===d).reduce((a,f)=>a+f.minutes,0)), backgroundColor:'#2dd4bf', borderRadius:4 }] }, options:{ plugins:{legend:{display:false}}, scales:{ y:{ticks:{callback:v=>v+' min'}}, x:{grid:{display:false}} } } });
+};
+function drawTimer(){
+  const m = String(Math.floor(T.left/60)).padStart(2,'0'), s = String(T.left%60).padStart(2,'0');
+  document.title = T.running ? `${m}:${s} — Ascend` : 'Ascend — Développement personnel';
+  if(!$('#tdisp')) return;
+  $('#tdisp').textContent = `${m}:${s}`; $('#tmode').textContent = T.mode==='focus'?'Concentration':'Pause';
+  const pct = (1 - T.left/T.total)*100, col = T.mode==='focus'?'var(--accent)':'var(--accent2)';
+  $('#ring').style.background = `conic-gradient(${col} ${pct}%, var(--panel2) 0)`;
+  $('#ring').firstElementChild.style.cssText = 'background:var(--panel);border-radius:50%;width:88%;height:88%;display:grid;place-content:center';
+}
+function startTimer(){ T.running = true; if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); T.iv = setInterval(()=>{ T.left--; drawTimer(); if(T.left<=0){ pauseTimer(); finishPhase(true); } },1000); }
+function pauseTimer(){ T.running=false; clearInterval(T.iv); drawTimer(); }
+async function finishPhase(natural){
+  beep();
+  if(T.mode==='focus'){
+    const mins = Math.round((T.total - T.left)/60);
+    if(mins>=1){ try{ const d = await q(sb.from('focus_sessions').insert({minutes:mins,label:T.label||null}).select().single()); S.focus.unshift(d); toast(`Session de ${mins} min enregistrée ⏱️`);}catch{} }
+    if(natural && 'Notification' in window && Notification.permission==='granted') new Notification('Ascend', { body:'Session terminée ! Prends une pause.' });
+    T.mode='break'; T.total=T.left=T.breakMin*60;
+  } else { T.mode='focus'; T.total=T.left=T.focusMin*60; }
+  if(view==='focus') render(); else drawTimer();
+}
+function beep(){ try{ const a = new (window.AudioContext||window.webkitAudioContext)(); [0,0.25,0.5].forEach(t=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(0.2,a.currentTime+t); g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t+0.2); o.start(a.currentTime+t); o.stop(a.currentTime+t+0.2); }); }catch{} }
+
+/* =====================================================================
+   COACH IA (Groq) — agent avec outils
+   ===================================================================== */
+function getModel(){ return ls.get('groq_model') || CONFIG.DEFAULT_MODEL; }
+async function groq(messages, tools, json=false){
+  const key = ls.get('groq_key');
+  if(!key) throw new Error('Ajoute ta clé API Groq dans Paramètres ⚙️');
+  const body = { model:getModel(), messages, temperature:0.6, max_tokens:1500 };
+  if(tools){ body.tools = tools; body.tool_choice = 'auto'; }
+  if(json) body.response_format = { type:'json_object' };
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+key }, body:JSON.stringify(body) });
+  if(!r.ok){ const t = await r.text(); let msg = t; try{ msg = JSON.parse(t).error.message }catch{} throw new Error(`Groq (${r.status}) : ${msg}`.slice(0,300)); }
+  return (await r.json()).choices[0].message;
+}
+
+const TOOLS = [
+  { type:'function', function:{ name:'create_goal', description:'Créer un nouvel objectif pour l\'utilisateur, avec éventuellement des étapes.', parameters:{ type:'object', properties:{ title:{type:'string'}, description:{type:'string'}, why:{type:'string'}, category:{type:'string', enum:CATS}, priority:{type:'string', enum:['haute','moyenne','basse']}, target_date:{type:'string', description:'YYYY-MM-DD'}, milestones:{type:'array', items:{type:'string'}} }, required:['title'] } } },
+  { type:'function', function:{ name:'add_milestones', description:'Ajouter des étapes à un objectif existant.', parameters:{ type:'object', properties:{ goal_id:{type:'string'}, milestones:{type:'array', items:{type:'string'}} }, required:['goal_id','milestones'] } } },
+  { type:'function', function:{ name:'complete_milestone', description:'Marquer une étape comme faite.', parameters:{ type:'object', properties:{ milestone_id:{type:'string'} }, required:['milestone_id'] } } },
+  { type:'function', function:{ name:'update_goal', description:'Mettre à jour la progression (0-100), le statut (active/paused/done) ou la date cible d\'un objectif.', parameters:{ type:'object', properties:{ goal_id:{type:'string'}, progress:{type:'integer'}, status:{type:'string', enum:['active','paused','done']}, target_date:{type:'string'} }, required:['goal_id'] } } },
+  { type:'function', function:{ name:'create_habit', description:'Créer une habitude quotidienne.', parameters:{ type:'object', properties:{ name:{type:'string'}, category:{type:'string', enum:CATS} }, required:['name'] } } },
+  { type:'function', function:{ name:'log_habit', description:'Cocher une habitude comme faite pour aujourd\'hui (ou une date).', parameters:{ type:'object', properties:{ habit_id:{type:'string'}, date:{type:'string', description:'YYYY-MM-DD, défaut aujourd\'hui'} }, required:['habit_id'] } } },
+  { type:'function', function:{ name:'add_journal_entry', description:'Enregistrer l\'entrée de journal du jour (humeur/énergie 1-5).', parameters:{ type:'object', properties:{ mood:{type:'integer'}, energy:{type:'integer'}, gratitude:{type:'string'}, content:{type:'string'} } } } },
+];
+const TOOL_IMPL = {
+  async create_goal(a){
+    const row = { title:a.title, description:a.description||null, why:a.why||null, category:CATS.includes(a.category)?a.category:'Personnel', priority:['haute','moyenne','basse'].includes(a.priority)?a.priority:'moyenne', target_date:/^\d{4}-\d{2}-\d{2}$/.test(a.target_date||'')?a.target_date:null };
+    const g = await q(sb.from('goals').insert(row).select().single()); S.goals.unshift(g);
+    for(const t of (a.milestones||[]).slice(0,15)) await addMilestone(g.id, t);
+    return { ok:true, goal_id:g.id, summary:`Objectif « ${g.title} » créé${a.milestones?.length?` avec ${a.milestones.length} étapes`:''}` };
+  },
+  async add_milestones(a){ if(!S.goals.find(g=>g.id===a.goal_id)) return {error:'goal_id inconnu'}; for(const t of a.milestones.slice(0,15)) await addMilestone(a.goal_id, t); return { ok:true, summary:`${a.milestones.length} étapes ajoutées` }; },
+  async complete_milestone(a){ const m = S.milestones.find(x=>x.id===a.milestone_id); if(!m) return {error:'milestone_id inconnu'}; if(!m.done) await toggleMilestone(m.id); return { ok:true, summary:`Étape « ${m.title} » terminée` }; },
+  async update_goal(a){
+    const g = S.goals.find(x=>x.id===a.goal_id); if(!g) return {error:'goal_id inconnu'};
+    const row = {}; if(a.progress!=null) row.progress = Math.max(0,Math.min(100,a.progress|0)); if(a.status) { row.status=a.status; row.completed_at = a.status==='done'?new Date().toISOString():null; } if(a.target_date) row.target_date=a.target_date;
+    Object.assign(g, await q(sb.from('goals').update(row).eq('id',g.id).select().single())); return { ok:true, summary:`Objectif « ${g.title} » mis à jour` };
+  },
+  async create_habit(a){ const h = await q(sb.from('habits').insert({ name:a.name, category:CATS.includes(a.category)?a.category:'Personnel', color:COLORS[S.habits.length%COLORS.length] }).select().single()); S.habits.push(h); return { ok:true, habit_id:h.id, summary:`Habitude « ${h.name} » créée` }; },
+  async log_habit(a){ const h = S.habits.find(x=>x.id===a.habit_id); if(!h) return {error:'habit_id inconnu'}; const d = a.date||localDate(); if(!isDone(h.id,d)){ const r = await q(sb.from('habit_logs').insert({habit_id:h.id, log_date:d}).select('id,habit_id,log_date').single()); S.logs.push(r); } return { ok:true, summary:`« ${h.name} » cochée (${d})` }; },
+  async add_journal_entry(a){
+    const today = localDate(), cur = S.journal.find(j=>j.entry_date===today);
+    const clamp = v => v==null?null:Math.max(1,Math.min(5,v|0));
+    const row = { entry_date:today, mood:clamp(a.mood) ?? cur?.mood ?? null, energy:clamp(a.energy) ?? cur?.energy ?? null, gratitude:a.gratitude ?? cur?.gratitude ?? null, content:a.content ?? cur?.content ?? null };
+    if(cur) Object.assign(cur, await q(sb.from('journal_entries').update(row).eq('id',cur.id).select().single()));
+    else S.journal.unshift(await q(sb.from('journal_entries').insert(row).select().single()));
+    return { ok:true, summary:'Journal du jour enregistré' };
+  }
+};
+
+function snapshot(){
+  const today = localDate();
+  return {
+    date: today, level: levelInfo(),
+    goals: S.goals.filter(g=>g.status!=='done' || (g.completed_at||'')>=addDays(today,-30)).map(g=>({ id:g.id, title:g.title, category:g.category, priority:g.priority, status:g.status, progress:goalProgress(g), target_date:g.target_date, why:g.why, milestones:goalMs(g.id).map(m=>({id:m.id,title:m.title,done:m.done})) })),
+    habits: activeHabits().map(h=>({ id:h.id, name:h.name, streak:streak(h.id), best:bestStreak(h.id), done_today:isDone(h.id), last7: [...Array(7)].filter((_,i)=>isDone(h.id,addDays(today,-i))).length })),
+    journal_last7: S.journal.filter(j=>j.entry_date>=addDays(today,-6)).map(j=>({date:j.entry_date,mood:j.mood,energy:j.energy,note:(j.content||'').slice(0,200)})),
+    focus_minutes_7d: focusMinutes(7), life_wheel: S.profile.life_wheel
+  };
+}
+function coachPrompt(){
+  const st = S.profile.settings || {};
+  return `Tu es ${st.coach_name||'Olivia'}, coach personnel de développement personnel de ${S.profile.display_name||'l\'utilisateur'} dans l'app Ascend.
+Style : ${st.coach_style||'chaleureux, direct et motivant, orienté action'}.
+Règles :
+- Réponds dans la langue de l'utilisateur (français par défaut, il peut aussi écrire en darija ou en anglais).
+- Appuie-toi sur ses VRAIES données ci-dessous : cite ses séries, objectifs et chiffres.
+- Sois concret : prochaines actions précises, petites et datées. Réponses courtes (< 200 mots) sauf demande de plan détaillé.
+- Utilise les outils pour créer/mettre à jour objectifs, étapes, habitudes et journal quand il le demande ou l'accepte. Utilise les id exacts fournis. Confirme ensuite ce que tu as fait.
+- Pour un nouvel objectif, rends-le SMART et propose 3 à 7 étapes.
+- Sois honnête : si un objectif dérape (retard, série cassée), dis-le avec bienveillance et propose un plan de rattrapage.
+Données actuelles (JSON) :
+${JSON.stringify(snapshot())}`;
+}
+async function runAgent(userText){
+  const hist = S.chat.slice(-14).map(m=>({role:m.role, content:m.content}));
+  const msgs = [{role:'system', content:coachPrompt()}, ...hist, {role:'user', content:userText}];
+  const actions = [];
+  for(let i=0;i<6;i++){
+    const m = await groq(msgs, TOOLS);
+    if(m.tool_calls?.length){
+      msgs.push({ role:'assistant', content:m.content||'', tool_calls:m.tool_calls });
+      for(const tc of m.tool_calls){
+        let args = {}; try{ args = JSON.parse(tc.function.arguments||'{}'); }catch{}
+        let res; try{ res = TOOL_IMPL[tc.function.name] ? await TOOL_IMPL[tc.function.name](args) : {error:'outil inconnu'}; }catch(e){ res = {error:e.message}; }
+        if(res.summary) actions.push(res.summary);
+        msgs.push({ role:'tool', tool_call_id:tc.id, content:JSON.stringify(res) });
+      }
+      continue;
+    }
+    return { text: m.content || (actions.length?'C\'est fait ✅':'…'), actions };
+  }
+  return { text:'J\'ai effectué les actions demandées ✅', actions };
+}
+
+VIEWS.coach = () => {
+  const name = S.profile.settings?.coach_name || 'Olivia';
+  const chips = ['Fais ma revue de la semaine','Qu\'est-ce que je dois faire aujourd\'hui ?','Aide-moi à définir un objectif SMART','Crée-moi une routine du matin en 4 habitudes','Pourquoi je perds ma motivation ?','Plan de rattrapage pour mon objectif en retard'];
+  $('#main').innerHTML = `
+  <div class="row between"><div><h1>Coach IA — ${esc(name)}</h1><div class="sub">Connaît tes objectifs, habitudes et ton journal. Peut agir pour toi.</div></div><button class="btn sm ghost" id="cclear">Effacer l'historique</button></div>
+  <div class="chat card" style="padding:14px">
+    <div class="msgs" id="msgs">${S.chat.length ? S.chat.map(m=>`<div class="msg ${m.role}">${m.role==='assistant'?md(m.content):esc(m.content)}</div>`).join('') : `<div class="msg assistant">Salut ! Je suis ${esc(name)} 👋 Dis-moi ce que tu veux accomplir, ou choisis une suggestion ci-dessous. Je peux créer tes objectifs, découper tes projets en étapes, suivre tes habitudes et faire ta revue hebdo.</div>`}</div>
+    <div class="chips">${chips.map(c=>`<button class="chip">${c}</button>`).join('')}</div>
+    <div class="composer"><textarea id="cin" placeholder="Écris à ton coach… (Entrée pour envoyer)"></textarea><button class="btn" id="csend">Envoyer</button></div>
+  </div>`;
+  const box = $('#msgs'); box.scrollTop = box.scrollHeight;
+  const send = async (text) => {
+    text = (text||'').trim(); if(!text) return;
+    $('#cin').value=''; $('#csend').disabled = true;
+    box.insertAdjacentHTML('beforeend', `<div class="msg user">${esc(text)}</div><div class="msg assistant" id="typing"><span class="muted">${esc(name)} réfléchit…</span></div>`); box.scrollTop = box.scrollHeight;
+    try {
+      const { text:reply, actions } = await runAgent(text);
+      const [u,a] = await Promise.all([ q(sb.from('ai_messages').insert({role:'user',content:text}).select().single()), q(sb.from('ai_messages').insert({role:'assistant',content:reply}).select().single()) ]);
+      S.chat.push(u,a);
+      $('#typing').outerHTML = `<div class="msg assistant">${md(reply)}${actions.length?`<div class="act">${actions.map(x=>'⚡ '+esc(x)).join('<br>')}</div>`:''}</div>`;
+      render();
+    } catch(e){ $('#typing').innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; }
+    if($('#csend')) $('#csend').disabled = false;
+    const b = $('#msgs'); if(b) b.scrollTop = b.scrollHeight;
+  };
+  $('#csend').onclick = () => send($('#cin').value);
+  $('#cin').onkeydown = e => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send($('#cin').value); } };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => send(c.textContent));
+  $('#cclear').onclick = async () => { if(!confirm('Effacer toute la conversation ?')) return; await q(sb.from('ai_messages').delete().eq('user_id',user.id)); S.chat=[]; render(); };
+};
+
+async function aiBreakdown(goalId, btn){
+  const g = S.goals.find(x=>x.id===goalId); btn.disabled = true; btn.textContent = '✨ Réflexion…';
+  try {
+    const m = await groq([{role:'system',content:'Tu es un expert en planification. Découpe l\'objectif en 4 à 7 étapes concrètes, mesurables, ordonnées (chacune < 80 caractères). Réponds UNIQUEMENT en JSON : {"milestones":["..."]}. Langue : celle de l\'objectif.'},
+      {role:'user',content:JSON.stringify({title:g.title, description:g.description, why:g.why, target_date:g.target_date, today:localDate(), existing:goalMs(g.id).map(x=>x.title)})}], null, true);
+    const list = JSON.parse(m.content).milestones || [];
+    if(!list.length) throw new Error('Aucune étape proposée');
+    for(const t of list.slice(0,10)) await addMilestone(g.id, String(t));
+    toast(`${list.length} étapes ajoutées ✨`);
+  } catch(e){ toast(e.message,'err'); }
+  render();
+}
+
+/* ---------- Paramètres ---------- */
+VIEWS.settings = () => {
+  const st = S.profile.settings || {};
+  $('#main').innerHTML = `
+  <h1>Paramètres</h1><div class="sub">Connecté en tant que ${esc(user.email)}</div>
+  <div class="grid g2">
+    <div class="card"><h3>Profil & coach</h3>
+      <label>Ton prénom</label><input id="pname" value="${esc(S.profile.display_name)}">
+      <label>Nom du coach IA</label><input id="cname" value="${esc(st.coach_name||'Olivia')}">
+      <label>Style du coach</label><select id="cstyle">${['chaleureux, direct et motivant, orienté action','exigeant et sans détour, style coach sportif','calme et réfléchi, style mentor stoïcien','fun et énergique, avec de l\'humour'].map(s=>`<option ${st.coach_style===s?'selected':''}>${s}</option>`).join('')}</select>
+      <div style="margin-top:14px"><button class="btn" id="psave">Enregistrer</button></div>
+    </div>
+    <div class="card"><h3>API Groq (gratuite)</h3>
+      <p class="muted">Crée une clé sur <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>. Elle reste uniquement dans ce navigateur.</p>
+      <label>Clé API</label><input id="gkey" type="password" value="${esc(ls.get('groq_key')||'')}" placeholder="gsk_...">
+      <label>Modèle</label><input id="gmodel" list="models" value="${esc(getModel())}"><datalist id="models"><option>llama-3.3-70b-versatile</option><option>openai/gpt-oss-120b</option><option>openai/gpt-oss-20b</option><option>llama-3.1-8b-instant</option></datalist>
+      <div class="row" style="margin-top:14px"><button class="btn" id="gsave">Enregistrer</button><button class="btn ghost" id="gtest">Tester</button></div>
+    </div>
+    <div class="card"><h3>Apparence & données</h3>
+      <div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="theme">${document.body.classList.contains('light')?'🌙 Mode sombre':'☀️ Mode clair'}</button><button class="btn ghost" id="wheel">🧭 Roue de la vie</button><button class="btn ghost" id="export">⬇️ Exporter mes données (JSON)</button></div>
+    </div>
+    <div class="card"><h3>Compte</h3><div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="logout">Se déconnecter</button><button class="btn ghost" id="sbreset">Changer de base Supabase</button></div></div>
+  </div>`;
+  $('#psave').onclick = async () => {
+    const settings = { ...st, coach_name:$('#cname').value.trim()||'Olivia', coach_style:$('#cstyle').value };
+    const d = await q(sb.from('profiles').update({ display_name:$('#pname').value.trim(), settings }).eq('id',user.id).select().single());
+    S.profile = { ...S.profile, ...d }; toast('Profil enregistré'); render();
+  };
+  $('#gsave').onclick = () => { ls.set('groq_key',$('#gkey').value.trim()); ls.set('groq_model',$('#gmodel').value.trim()||CONFIG.DEFAULT_MODEL); toast('Clé Groq enregistrée'); };
+  $('#gtest').onclick = async () => { $('#gsave').click(); try{ const m = await groq([{role:'user',content:'Réponds juste: OK'}]); toast('Groq fonctionne ✅ ('+(m.content||'').slice(0,20)+')'); }catch(e){ toast(e.message,'err'); } };
+  $('#theme').onclick = () => { document.body.classList.toggle('light'); ls.set('theme', document.body.classList.contains('light')?'light':'dark'); render(); };
+  $('#wheel').onclick = editWheel;
+  $('#export').onclick = () => { const blob = new Blob([JSON.stringify({exported_at:new Date().toISOString(), ...S}, null, 2)], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ascend-export-${localDate()}.json`; a.click(); };
+  $('#logout').onclick = () => sb.auth.signOut();
+  $('#sbreset').onclick = async () => { await sb.auth.signOut(); ls.del('sb_url'); ls.del('sb_key'); location.reload(); };
+};
+
+boot();
+</script>
+</body>
+</html>

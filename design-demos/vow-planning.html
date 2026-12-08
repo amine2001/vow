@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOW - Planning</title>
+<style>
+  :root {
+    --bg: #FAFAF7; --card: #FFFFFF; --ink: #0E0F12; --muted: #6B6D68; --line: #ECECE7;
+    --accent-dark: #5F7D00; --free: #EEF9C8; --free-border: #B5DB3A; --danger: #E5484D;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 40px 32px 64px; }
+
+  .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 40px; letter-spacing: -0.01em; }
+  .sub { margin: 6px 0 0; color: var(--muted); }
+  .sub b { color: var(--ink); font-weight: 600; }
+  .sub .warn { color: var(--danger); }
+  .nav { display: flex; align-items: center; gap: 6px; position: relative; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { background: #EDEDE8; }
+  .week-label { min-width: 170px; text-align: center; font-weight: 500; }
+  .today-btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 14px; font-size: 14px; margin-left: 6px; }
+  .today-btn:hover { border-color: #C9C9C2; }
+
+  .menu { position: absolute; top: 46px; right: 0; z-index: 20; min-width: 260px; background: var(--card); border: 1px solid var(--line);
+          border-radius: 14px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.12); animation: pop .15s ease-out; }
+  .menu button { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 9px; padding: 10px 12px; font-size: 14px; }
+  .menu button:hover { background: #F1F1EC; }
+  .menu .danger { color: #A32D2D; }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
+
+  .cal-wrap { background: var(--card); border-radius: 20px; border: 1px solid var(--line); overflow-x: auto; }
+  .cal { min-width: 820px; display: grid; grid-template-columns: 56px repeat(7, minmax(0, 1fr)); user-select: none; }
+  .head { padding: 14px 8px 12px; text-align: center; border-bottom: 1px solid var(--line); }
+  .head .dn { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+  .head .dd { font-size: 22px; font-weight: 600; margin: 4px auto 2px; width: 38px; height: 38px; line-height: 38px; border-radius: 50%; }
+  .head.today .dd { background: var(--ink); color: #fff; }
+  .head .tot { font-size: 12px; color: var(--muted); min-height: 16px; }
+  .head .tot.has { color: var(--accent-dark); font-weight: 500; }
+
+  .times { position: relative; }
+  .times span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 11px; color: var(--muted); }
+  .col { position: relative; border-left: 1px solid var(--line); touch-action: none; cursor: crosshair;
+         background-image: linear-gradient(var(--line) 1px, transparent 1px); background-size: 100% 44px; }
+  .col .rest { position: absolute; top: 40%; left: 0; right: 0; text-align: center; color: #B4B6B1; font-size: 13px; pointer-events: none; }
+
+  .now { position: absolute; left: 0; right: 0; height: 2px; background: var(--danger); z-index: 3; pointer-events: none; }
+  .now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); }
+
+  .blk { position: absolute; left: 4px; right: 4px; border-radius: 10px; padding: 6px 8px; font-size: 12px; color: #3C5000;
+         background: var(--free); border: 1.5px solid var(--free-border); cursor: grab; transition: box-shadow .15s; }
+  .blk.dragging { cursor: grabbing; box-shadow: 0 8px 20px rgba(0,0,0,.12); z-index: 4; transition: none; }
+  .blk.sel { border-color: var(--accent-dark); box-shadow: 0 0 0 2px rgba(95,125,0,.25); }
+  .blk.ghost { opacity: .75; border-style: dashed; pointer-events: none; }
+  .blk .x { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0;
+            background: rgba(255,255,255,.85); display: none; align-items: center; justify-content: center; color: #3C5000; }
+  .blk:hover .x, .blk.sel .x { display: flex; }
+  .blk .x:hover { background: #fff; color: var(--danger); }
+  .blk .grip { position: absolute; left: 0; right: 0; bottom: -3px; height: 10px; cursor: ns-resize; }
+  .blk .grip::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 20px; height: 3px; margin-left: -10px; border-radius: 2px;
+                      background: var(--free-border); opacity: 0; transition: opacity .15s; }
+  .blk:hover .grip::after { opacity: 1; }
+
+  .task { position: absolute; left: 10px; right: 10px; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 8px;
+          font-size: 12px; z-index: 2; pointer-events: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .task.out { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--danger); }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 12px;
+           padding: 12px 16px; font-size: 14px; display: flex; gap: 16px; align-items: center; z-index: 30; animation: up .2s ease-out; }
+  .toast button { border: 0; background: none; color: #C6F432; font-weight: 600; padding: 0; }
+  @keyframes up { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+  @media (prefers-reduced-motion: reduce) { .menu, .toast { animation: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <h1>Planning</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="nav">
+      <button class="icon-btn" id="prev" aria-label="Semaine précédente">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="week-label" id="weekLabel"></div>
+      <button class="icon-btn" id="next" aria-label="Semaine suivante">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="today-btn" id="todayBtn">Aujourd'hui</button>
+      <button class="icon-btn" id="moreBtn" aria-label="Plus d'options" aria-haspopup="menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    </div>
+  </div>
+
+  <div class="cal-wrap"><div class="cal" id="cal"></div></div>
+</div>
+
+<script>
+(function () {
+  const START = 5 * 60, END = 24 * 60, STEP = 15, PX = 44 / 60;
+  const DAYS = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
+  const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const KEY = 'vow-planning-v2';
+
+  // Tâches d'exemple (dans ton app : les vraies tâches). day : 0 = lundi.
+  const TASKS = [
+    { day: 0, s: 330, e: 345, t: 'Se réveiller' }, { day: 1, s: 330, e: 345, t: 'Se réveiller' }, { day: 2, s: 330, e: 345, t: 'Se réveiller' },
+    { day: 1, s: 840, e: 900, t: 'Réunion avec Jule' }, { day: 1, s: 1140, e: 1185, t: 'Étude SQL - Module 1' },
+    { day: 3, s: 1140, e: 1185, t: 'Étude SQL - Module 2' }, { day: 5, s: 600, e: 690, t: 'Cours IA (Coursera)' },
+  ];
+
+  // ---------- Données : chaque semaine reprend la précédente tant qu'on ne la modifie pas ----------
+  let store;
+  try { store = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!store) store = { weeks: {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const mondayOf = d => { const m = new Date(d); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; };
+  const thisMonday = mondayOf(today);
+  let monday = new Date(thisMonday);
+  const key = m => m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0') + '-' + String(m.getDate()).padStart(2, '0');
+
+  const DEFAULT = [0, 1, 2, 3, 4].map(() => [{ s: 330, e: 480 }, { s: 1080, e: 1320 }]).concat([[{ s: 540, e: 780 }], []]);
+  function inherited(m) {                     // la semaine enregistrée la plus proche avant celle-ci
+    const keys = Object.keys(store.weeks).filter(k => k < key(m)).sort();
+    return keys.length ? store.weeks[keys[keys.length - 1]] : DEFAULT;
+  }
+  const days = () => store.weeks[key(monday)] || inherited(monday);
+  function edit(fn) {                           // on ne crée la semaine qu'au premier changement
+    const k = key(monday);
+    if (!store.weeks[k]) store.weeks[k] = JSON.parse(JSON.stringify(inherited(monday)));
+    fn(store.weeks[k]); save(); render();
+  }
+
+  const fmt = m => { const h = Math.floor(m / 60) % 24, r = m % 60; return h + 'h' + (r ? String(r).padStart(2, '0') : ''); };
+  const dur = m => { const h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + r : '') : r + ' min'; };
+  const snap = m => Math.max(START, Math.min(END, Math.round(m / STEP) * STEP));
+  function merge(list) {
+    list.sort((a, b) => a.s - b.s);
+    const out = [];
+    for (const b of list) { const l = out[out.length - 1]; if (l && l.e >= b.s) l.e = Math.max(l.e, b.e); else out.push({ s: b.s, e: b.e }); }
+    return out;
+  }
+
+  // ---------- Rendu ----------
+  const cal = document.getElementById('cal');
+  let selected = null;   // {day, i}
+
+  function render() {
+    const d = days();
+    const sun = new Date(monday); sun.setDate(sun.getDate() + 6);
+    document.getElementById('weekLabel').textContent = monday.getDate() + ' ' + MONTHS[monday.getMonth()] + ' – ' + sun.getDate() + ' ' + MONTHS[sun.getMonth()];
+    cal.innerHTML = '';
+    const H = (END - START) * PX;
+
+    cal.appendChild(Object.assign(document.createElement('div'), { className: 'head' }));
+    d.forEach((blocks, i) => {
+      const date = new Date(monday); date.setDate(date.getDate() + i);
+      const free = blocks.reduce((a, b) => a + b.e - b.s, 0);
+      const h = document.createElement('div');
+      h.className = 'head' + (+date === +today ? ' today' : '');
+      h.innerHTML = '<div class="dn"></div><div class="dd"></div><div class="tot"></div>';
+      h.querySelector('.dn').textContent = DAYS[i];
+      h.querySelector('.dd').textContent = date.getDate();
+      const tot = h.querySelector('.tot');
+      tot.textContent = free ? dur(free) : 'Repos';
+      if (free) tot.classList.add('has');
+      cal.appendChild(h);
+    });
+
+    const times = document.createElement('div');
+    times.className = 'times'; times.style.height = H + 'px';
+    for (let m = START + 60; m < END; m += 60) {
+      const s = document.createElement('span'); s.style.top = (m - START) * PX + 'px'; s.textContent = fmt(m); times.appendChild(s);
+    }
+    cal.appendChild(times);
+
+    const isThisWeek = key(monday) === key(thisMonday);
+    let out = 0, total = 0;
+    d.forEach((blocks, i) => {
+      total += blocks.reduce((a, b) => a + b.e - b.s, 0);
+      const col = document.createElement('div');
+      col.className = 'col'; col.style.height = H + 'px';
+      if (!blocks.length) col.appendChild(Object.assign(document.createElement('div'), { className: 'rest', textContent: 'Glisse pour ajouter un créneau' }));
+      blocks.forEach((b, bi) => col.appendChild(blockEl(b, i, bi, col)));
+      (isThisWeek ? TASKS.filter(t => t.day === i) : []).forEach(t => {
+        const ok = blocks.some(b => b.s <= t.s && b.e >= t.e);
+        if (!ok) out++;
+        const el = document.createElement('div');
+        el.className = 'task' + (ok ? '' : ' out');
+        el.style.top = (t.s - START) * PX + 'px';
+        el.style.height = Math.max(20, (t.e - t.s) * PX) + 'px';
+        el.textContent = fmt(t.s) + ' · ' + t.t;
+        col.appendChild(el);
+      });
+      const date = new Date(monday); date.setDate(date.getDate() + i);
+      if (+date === +today) {
+        const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+        if (m >= START && m <= END) { const l = document.createElement('div'); l.className = 'now'; l.style.top = (m - START) * PX + 'px'; col.appendChild(l); }
+      }
+      bindCreate(col, i);
+      cal.appendChild(col);
+    });
+
+    const sub = document.getElementById('sub');
+    sub.textContent = '';
+    const b = document.createElement('b'); b.textContent = dur(total) || '0 h';
+    sub.append(b, ' disponibles cette semaine');
+    if (out) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = ' · ' + out + ' tâche' + (out > 1 ? 's' : '') + ' hors créneau'; sub.append(w); }
+  }
+
+  function blockEl(b, day, i, col) {
+    const el = document.createElement('div');
+    el.className = 'blk' + (selected && selected.day === day && selected.i === i ? ' sel' : '');
+    place(el, b.s, b.e);
+    el.tabIndex = 0;
+    el.setAttribute('aria-label', 'Créneau ' + fmt(b.s) + ' à ' + fmt(b.e));
+    const x = document.createElement('button');
+    x.className = 'x'; x.setAttribute('aria-label', 'Supprimer');
+    x.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.addEventListener('pointerdown', e => e.stopPropagation());
+    x.onclick = e => { e.stopPropagation(); remove(day, i); };
+    const grip = document.createElement('div'); grip.className = 'grip';
+    el.append(x, grip);
+
+    // déplacer (corps) ou redimensionner (bord du bas)
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      const resize = e.target === grip;
+      const y0 = e.clientY; let s = b.s, en = b.e, moved = false;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add('dragging');
+      const move = ev => {
+        const dm = Math.round((ev.clientY - y0) / PX / STEP) * STEP;
+        if (Math.abs(ev.clientY - y0) > 3) moved = true;
+        if (resize) { s = b.s; en = Math.max(b.s + STEP * 2, Math.min(END, b.e + dm)); }
+        else { const len = b.e - b.s; s = Math.max(START, Math.min(END - len, b.s + dm)); en = s + len; }
+        place(el, s, en);
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
+        el.classList.remove('dragging');
+        if (!moved) { selected = { day, i }; render(); return; }
+        selected = null;
+        edit(w => { w[day].splice(i, 1, { s, e: en }); w[day] = merge(w[day]); });
+      };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+    });
+    return el;
+  }
+
+  function place(el, s, e) {
+    el.style.top = (s - START) * PX + 'px';
+    el.style.height = (e - s) * PX + 'px';
+    let t = el.querySelector('.time');
+    if (!t) { t = document.createElement('span'); t.className = 'time'; el.prepend(t); }
+    t.textContent = fmt(s) + ' – ' + fmt(e);
+  }
+
+  function bindCreate(col, day) {
+    let start = null, ghost = null;
+    const at = e => START + (e.clientY - col.getBoundingClientRect().top) / PX;
+    col.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      selected = null; closeMenu();
+      col.setPointerCapture(e.pointerId);
+      start = snap(at(e) - STEP / 2);
+      ghost = document.createElement('div'); ghost.className = 'blk ghost';
+      col.appendChild(ghost); place(ghost, start, start + 60);
+    });
+    col.addEventListener('pointermove', e => {
+      if (start === null) return;
+      const end = snap(at(e)); place(ghost, Math.min(start, end), Math.max(start, end, start + STEP));
+    });
+    col.addEventListener('pointerup', e => {
+      if (start === null) return;
+      const end = snap(at(e)); let s = Math.min(start, end), en = Math.max(start, end);
+      if (en - s < 30) en = Math.min(END, s + 60);
+      start = null;
+      edit(w => { w[day] = merge(w[day].concat({ s, e: en })); });
+    });
+  }
+
+  // ---------- Suppression avec "Annuler" ----------
+  let toast, timer;
+  function remove(day, i) {
+    const snapshot = JSON.parse(JSON.stringify(days()));
+    selected = null;
+    edit(w => w[day].splice(i, 1));
+    showToast('Créneau supprimé', () => edit(w => w.splice(0, 7, ...snapshot)));
+  }
+  function showToast(msg, undo) {
+    if (toast) toast.remove(); clearTimeout(timer);
+    toast = document.createElement('div'); toast.className = 'toast'; toast.setAttribute('role', 'status');
+    const b = document.createElement('button'); b.textContent = 'Annuler';
+    b.onclick = () => { undo(); toast.remove(); toast = null; };
+    toast.append(msg, b); document.body.appendChild(toast);
+    timer = setTimeout(() => { if (toast) { toast.remove(); toast = null; } }, 5000);
+  }
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Backspace' || e.key === 'Delete') && selected) { e.preventDefault(); remove(selected.day, selected.i); }
+    if (e.key === 'Escape') { selected = null; closeMenu(); render(); }
+  });
+
+  // ---------- Menu ⋯ ----------
+  const moreBtn = document.getElementById('moreBtn');
+  let menu = null;
+  function closeMenu() { if (menu) { menu.remove(); menu = null; moreBtn.setAttribute('aria-expanded', 'false'); } }
+  moreBtn.onclick = e => {
+    e.stopPropagation();
+    if (menu) return closeMenu();
+    menu = document.createElement('div'); menu.className = 'menu'; menu.setAttribute('role', 'menu');
+    const item = (label, fn, cls) => { const b = document.createElement('button'); b.textContent = label; b.setAttribute('role', 'menuitem'); if (cls) b.className = cls; b.onclick = () => { closeMenu(); fn(); }; menu.appendChild(b); };
+    item('Appliquer lundi à toute la semaine de travail', () => edit(w => { for (let i = 1; i < 5; i++) w[i] = w[0].map(b => ({ ...b })); }));
+    item('Copier sur les semaines suivantes', () => {
+      const k = key(monday), cur = JSON.parse(JSON.stringify(days()));
+      Object.keys(store.weeks).filter(x => x > k).forEach(x => delete store.weeks[x]);
+      store.weeks[k] = cur; save(); render(); showToast('Les semaines suivantes reprennent ce planning', () => {});
+    });
+    menu.appendChild(document.createElement('hr'));
+    item('Vider cette semaine', () => { const s = JSON.parse(JSON.stringify(days())); edit(w => w.forEach((_, i) => w[i] = [])); showToast('Semaine vidée', () => edit(w => w.splice(0, 7, ...s))); }, 'danger');
+    moreBtn.parentElement.appendChild(menu); moreBtn.setAttribute('aria-expanded', 'true');
+  };
+  document.addEventListener('pointerdown', e => { if (menu && !menu.contains(e.target) && e.target !== moreBtn) closeMenu(); });
+
+  const go = n => { monday.setDate(monday.getDate() + n); selected = null; render(); };
+  document.getElementById('prev').onclick = () => go(-7);
+  document.getElementById('next').onclick = () => go(7);
+  document.getElementById('todayBtn').onclick = () => { monday = new Date(thisMonday); render(); };
+
+  render();
+})();
+</script>
+</body>
+</html>

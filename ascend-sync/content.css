@@ -1,0 +1,16 @@
+#ascend-sync-fab{
+  position:fixed;right:20px;bottom:20px;z-index:2147483646;
+  display:inline-flex;align-items:center;gap:8px;max-width:min(420px,calc(100vw - 40px));
+  padding:10px 16px 10px 12px;border:0;border-radius:999px;cursor:pointer;
+  font:600 14px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;
+  color:#fff;background:rgba(20,20,22,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 10px 30px -8px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.15);transition:transform .15s,background .2s
+}
+#ascend-sync-fab:hover{transform:translateY(-1px)}
+#ascend-sync-fab:active{transform:scale(.97)}
+#ascend-sync-fab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ascend-sync-fab svg{flex:none}
+#ascend-sync-fab[data-state="busy"]{cursor:wait;opacity:.9}
+#ascend-sync-fab[data-state="ok"]{background:rgba(36,138,61,.92)}
+#ascend-sync-fab[data-state="warn"]{background:rgba(201,52,0,.92)}
+#ascend-sync-fab[data-state="err"]{background:rgba(215,0,21,.92)}

@@ -1,0 +1,3 @@
+# Sauvegardes manuelles (historique avant git)
+index.v*.html
+index.backup.html
