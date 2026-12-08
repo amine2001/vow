@@ -500,6 +500,15 @@ body.light .alert{background:rgba(242,242,247,.94)}
 .nfwhy{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border-radius:14px;padding:14px 16px;margin-top:14px;box-shadow:var(--shadow);font-size:15px}
 .nfwhy .ic{color:var(--text2);flex:none;margin-top:2px}
 .ptabs{margin:0 0 22px}
+@media(min-width:801px){.ptabs{display:none}}
+.navsub{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px 20px;padding-left:10px;border-left:1px solid var(--sep)}
+.nav.sub{padding:6px 10px;font-size:14px}
+.nav.grp.in{color:var(--text)}
+.nav.grp.in .ni{color:var(--accent)}
+.nav.grp .cnt{display:none}
+body.sidec .nav.grp{display:none}
+body.sidec .navsub{margin:0;padding:0;border:0}
+body.sidec .nav.sub{justify-content:center;padding:9px 0}
 .ptabs .seg>button{padding:7px 16px;font-size:14px}
 .nfquick{display:flex;gap:8px;align-items:stretch;margin:4px 0 16px}
 .nfquick .mline{margin-top:0}
@@ -1106,7 +1115,7 @@ const NAV = [
   ['today',"Aujourd'hui",'today','#FF453A'],
   ['planning','Planning','calendar','#5E5CE6'],
   ['dashboard','Statistiques','chart','#5E5CE6'],
-  ['progress','Progresser','target','#FF9F0A'],
+  ['progress','Progresser','trendUp','#FF9F0A'],
   ['learn','Formations','graduation','#FF375F'],
   ['money','Argent','wallet','#30D158'],
   ['journal','Journal','book','#BF5AF2'],
@@ -1115,7 +1124,7 @@ const NAV = [
 ];
 const TABS = ['today','progress','learn','money'];
 /* Progresser = 3 tabs. Each one keeps its own view (goals / habits / nofap). */
-const PROG = [['goals','objectifs','Objectifs'],['habits','habitudes','Habitudes'],['nofap','discipline','Discipline']];
+const PROG = [['goals','objectifs','Objectifs','target'],['habits','habitudes','Habitudes','repeat'],['nofap','discipline','Discipline','shield']];
 const isProg = v => PROG.some(t => t[0]===v);
 let progLast = 'goals';
 /* URLs (hash, so a reload works with a plain file server). Old URLs redirect. */
@@ -1136,7 +1145,9 @@ function renderShell(){
   $('#root').innerHTML = `<div class="app">
     <aside class="side">
       <div class="brand">${appIcon(34)}${wordmark()}<button class="sidetg" id="sideTg" type="button"></button></div>
-      ${NAV.map(([k,l,i,c])=>`<button class="nav" data-v="${k}" title="${l}" aria-label="${l}"><span class="ni">${ic(i,19)}</span><span>${l}</span><span class="cnt" id="cnt-${k}"></span></button>`).join('')}
+      ${NAV.map(([k,l,i,c])=> k==='progress'
+        ? `<div class="navgrp" role="group" aria-labelledby="nav-progress"><button class="nav grp" id="nav-progress" data-v="progress" title="${l}"><span class="ni">${ic(i,19)}</span><span>${l}</span><span class="cnt" id="cnt-progress"></span></button><div class="navsub">${PROG.map(([pk,,pl,pi]) => `<button class="nav sub" data-v="${pk}" title="${pl}" aria-label="${pl}"><span class="ni">${ic(pi,17)}</span><span>${pl}</span>${pk==='goals' ? '<span class="cnt" id="cnt-goals"></span>' : ''}</button>`).join('')}</div></div>`
+        : `<button class="nav" data-v="${k}" title="${l}" aria-label="${l}"><span class="ni">${ic(i,19)}</span><span>${l}</span><span class="cnt" id="cnt-${k}"></span></button>`).join('')}
       <div class="lvl" id="sideLvl"></div>
     </aside>
     <main class="main" id="main"></main>
@@ -1159,13 +1170,15 @@ function renderSide(){
   const left = activeHabits().filter(h=>hStatus(h,today)==='miss').length + S.tasks.filter(t=>t.task_date===today && !t.done).length;
   $('#cnt-today').textContent = left || '';
   $('#cnt-progress').textContent = S.goals.filter(g=>g.status==='active').length || '';
+  if($('#cnt-goals')) $('#cnt-goals').textContent = S.goals.filter(g=>g.status==='active').length || '';
   $('#cnt-learn').textContent = S.programs.filter(p=>p.status==='active').length || '';
 }
 function render(){
   if(view==='coach'){ view = 'today'; setTimeout(() => coachOpen(true), 60); }
   if(isProg(view)) progLast = view;
   const navKey = isProg(view) ? 'progress' : view;
-  $$('[data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v===navKey); b.setAttribute('aria-current', b.dataset.v===navKey ? 'page' : 'false'); });
+  $$('[data-v]').forEach(b => { const on = b.classList.contains('grp') ? false : b.closest('.side') ? b.dataset.v===view : b.dataset.v===navKey; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+  $('#nav-progress')?.classList.toggle('in', isProg(view));
   $('#tabMore')?.classList.toggle('on', !TABS.includes(navKey));
   syncHash();
   renderSide();
