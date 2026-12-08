@@ -496,6 +496,11 @@ body.light .alert{background:rgba(242,242,247,.94)}
 @keyframes nfb{0%{transform:scale(.55)}25%{transform:scale(1)}50%{transform:scale(1)}75%{transform:scale(.55)}100%{transform:scale(.55)}}
 .nfwhy{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border-radius:14px;padding:14px 16px;margin-top:14px;box-shadow:var(--shadow);font-size:15px}
 .nfwhy .ic{color:var(--text2);flex:none;margin-top:2px}
+.ptabs{margin:0 0 22px}
+.ptabs .seg>button{padding:7px 16px;font-size:14px}
+.nfquick{display:flex;gap:8px;align-items:stretch;margin:4px 0 16px}
+.nfquick .mline{margin-top:0}
+.nfquick .btn{flex:none;border-radius:14px;padding:0 18px}
 .mline{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--bg2);border-radius:14px;padding:13px 16px;color:var(--text2);font-size:14px;box-shadow:var(--shadow);text-align:left;margin-top:4px}
 .mline span{flex:1}
 .mline b{color:var(--text);font-weight:600}
@@ -896,6 +901,7 @@ async function start(){
     return;
   }
   try { await ensureRecurring(); } catch {}
+  { const hv = viewFromHash(); if(hv) view = hv; }
   renderShell(); render(); resumeTimer(); askName();
 }
 
@@ -1006,17 +1012,33 @@ function badges(){
 const NAV = [
   ['today',"Aujourd'hui",'today','#FF453A'],
   ['dashboard','Statistiques','chart','#5E5CE6'],
-  ['goals','Objectifs','target','#FF9F0A'],
+  ['progress','Progresser','target','#FF9F0A'],
   ['learn','Formations','graduation','#FF375F'],
   ['money','Argent','wallet','#30D158'],
-  ['habits','Habitudes','repeat','#30D158'],
-  ['nofap','Discipline','shield','#8E8E93'],
   ['journal','Journal','book','#BF5AF2'],
   ['focus','Focus','timer','#40C8E0'],
   ['coach','Coach IA','sparkles','#0A84FF'],
   ['settings','Réglages','gear','#8E8E93'],
 ];
-const TABS = ['today','habits','learn','money'];
+const TABS = ['today','progress','learn','money'];
+/* Progresser = 3 tabs. Each one keeps its own view (goals / habits / nofap). */
+const PROG = [['goals','objectifs','Objectifs'],['habits','habitudes','Habitudes'],['nofap','discipline','Discipline']];
+const isProg = v => PROG.some(t => t[0]===v);
+let progLast = 'goals';
+/* URLs (hash, so a reload works with a plain file server). Old URLs redirect. */
+const ROUTES = { today:'aujourdhui', dashboard:'statistiques', learn:'formations', money:'argent', journal:'journal', focus:'focus', coach:'coach', settings:'reglages',
+  goals:'progresser/objectifs', habits:'progresser/habitudes', nofap:'progresser/discipline' };
+const ROUTE_ALIASES = { '':'today', 'progresser':'goals', 'goals':'goals', 'objectifs':'goals', 'habits':'habits', 'habitudes':'habits', 'nofap':'nofap', 'discipline':'nofap', 'dashboard':'dashboard', 'stats':'dashboard', 'settings':'settings', 'money':'money', 'learn':'learn', 'today':'today' };
+function viewFromHash(){
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, '')).replace(/\/+$/, '').toLowerCase();
+  const hit = Object.entries(ROUTES).find(([, r]) => r === h);
+  return hit ? hit[0] : (ROUTE_ALIASES[h] ?? null);
+}
+function syncHash(){
+  const want = '#/' + (ROUTES[view] || ROUTES.today);
+  if(location.hash !== want) history[location.hash ? 'pushState' : 'replaceState'](null, '', want);
+}
+window.addEventListener('popstate', () => { const v = viewFromHash(); if(v && user && $('#main') && v !== view){ view = v; render(); } });
 function renderShell(){
   $('#root').innerHTML = `<div class="app">
     <aside class="side">
@@ -1034,25 +1056,34 @@ function renderShell(){
     $$('[data-more]').forEach(b => b.onclick = () => { closeModal(); go(b.dataset.more); });
   };
 }
-function go(v){ jFlush(); if(v==='learn' && view==='learn') learnSel = null; view = v; render(); window.scrollTo({top:0}); }
+function go(v){ if(v==='progress') v = progLast; jFlush(); if(v==='learn' && view==='learn') learnSel = null; view = v; render(); window.scrollTo({top:0}); }
 function renderSide(){
   const L = levelInfo(); if(!$('#sideLvl')) return;
   $('#sideLvl').innerHTML = `<div class="row between"><b style="font-size:14px">Niveau ${L.lvl}</b><span class="muted small num">${L.xp} XP</span></div><div class="bar" style="margin:10px 0 6px;height:6px"><i style="width:${L.pct}%;background:var(--accent)"></i></div><div class="muted" style="font-size:12px">${L.toNext} XP avant le niveau ${L.lvl+1}</div>`;
   const today = localDate();
   const left = activeHabits().filter(h=>hStatus(h,today)==='miss').length + S.tasks.filter(t=>t.task_date===today && !t.done).length;
   $('#cnt-today').textContent = left || '';
-  $('#cnt-goals').textContent = S.goals.filter(g=>g.status==='active').length || '';
+  $('#cnt-progress').textContent = S.goals.filter(g=>g.status==='active').length || '';
   $('#cnt-learn').textContent = S.programs.filter(p=>p.status==='active').length || '';
 }
 function render(){
-  $$('[data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v===view); b.setAttribute('aria-current', b.dataset.v===view ? 'page' : 'false'); });
-  $('#tabMore')?.classList.toggle('on', !TABS.includes(view));
+  if(isProg(view)) progLast = view;
+  const navKey = isProg(view) ? 'progress' : view;
+  $$('[data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v===navKey); b.setAttribute('aria-current', b.dataset.v===navKey ? 'page' : 'false'); });
+  $('#tabMore')?.classList.toggle('on', !TABS.includes(navKey));
+  syncHash();
   renderSide();
   const m = $('#main'); if(m && m.dataset.view !== view){ m.dataset.view = view; m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); }
   Object.values(charts).forEach(c => c.destroy()); for(const k in charts) delete charts[k];
   Chart.defaults.color = cv('--text2'); Chart.defaults.borderColor = cv('--sep');
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 12; Chart.defaults.maintainAspectRatio = false;
   (VIEWS[view] || VIEWS.today)();
+  if(isProg(view) && m){
+    m.insertAdjacentHTML('afterbegin', `<nav class="ptabs" aria-label="Progresser"><div class="seg" role="tablist">${PROG.map(([k,,l]) => `<button type="button" role="tab" class="${k===view?'on':''}" aria-selected="${k===view}" data-ptab="${k}">${l}</button>`).join('')}</div></nav>`);
+    $$('[data-ptab]').forEach(b => b.onclick = () => go(b.dataset.ptab));
+    const tl = $('.ptabs [role=tablist]');
+    tl.onkeydown = e => { const i = PROG.findIndex(t => t[0]===view), d = e.key==='ArrowRight' ? 1 : e.key==='ArrowLeft' ? -1 : 0; if(!d) return; e.preventDefault(); go(PROG[(i + d + PROG.length) % PROG.length][0]); $('.ptabs [aria-selected=true]')?.focus(); };
+  }
 }
 const head = (title, sub, right='') => `<div class="head"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="row wrap">${right}</div></div>`;
 
@@ -1146,16 +1177,17 @@ VIEWS.today = () => {
   ${fresh ? `<div class="hero"><small>Bienvenue</small><h2>Commence petit.</h2><p>Ajoute une première tâche ci-dessus, ou choisis :</p><div class="row wrap"><button class="btn gray" data-onb="habit">${ic('repeat',15)}Une habitude</button><button class="btn gray" data-onb="goal">${ic('target',15)}Un objectif</button><button class="btn gray" data-go="learn">${ic('graduation',15)}Une formation</button><button class="btn gray" data-go="coach">${ic('sparkles',15)}Le coach</button></div></div>` : heroHtml}
   ${isToday ? (jT?.mood ? `<div class="mood-done"><span style="color:var(--text2)">${ic(MOODS[jT.mood-1][0],18)}</span><span>Humeur du jour : ${MOODS[jT.mood-1][1]}</span><button class="link small" data-go="journal">Écrire dans le journal</button></div>`
      : `<div class="card checkin"><b>Comment te sens-tu aujourd'hui ?</b><div class="faces mono">${MOODS.map(([i,l],k)=>`<button type="button" class="face" data-qmood="${k+1}">${ic(i,26,1.7)}<span>${l}</span></button>`).join('')}</div></div>`) : ''}
+  ${isToday && S.profile.settings?.nofap?.start ? `<div class="nfquick"><button class="mline" data-go="nofap">${ic('shield',17)}<span>Discipline · <b>${nfDays()} jour${nfDays()>1?'s':''}</b></span>${ic('chevR',15)}</button><button class="btn" id="tSos" type="button">${ic('zap',16)}Envie forte</button></div>` : ''}
   ${late.length && isToday ? `<button class="lateline" id="replan">${ic('history',15)}${late.length} tâche${late.length>1?'s':''} en retard — tout replanifier aujourd'hui</button>` : ''}
   ${slots.map(([k,l,i,list]) => `<div class="dsec"><h4>${ic(i,14)}${l}</h4><div class="dlist">${list.map(row).join('')}</div></div>`).join('')}
   ${learn.length ? `<div class="dsec"><h4>${ic('graduation',14)}Apprendre</h4><div class="dlist">${learn.slice(0,4).map(([p,s]) => `<div class="drow">${chk(false, `data-lnext="${s.next.id}"`, 'var(--blue)', false, 'Marquer la leçon comme faite')}<div class="t tap" data-learn="${p.id}"><b>${esc(s.next.title)}</b><span>${esc(p.title)} · ${durLabel(s.next.minutes||0)} · ${s.pct} %</span></div><span class="dic">${ic(kindIc(s.next.kind),17)}</span></div>`).join('')}</div></div>` : ''}
   ${!items.length && !fresh ? `<div class="empty">${ic('calendar',30)}Rien de prévu ${isToday ? "aujourd'hui" : 'ce jour-là'}.<br>Ajoute une tâche avec la barre ci-dessus.</div>` : ''}
   ${finished.length ? `<details class="dsec donebox"><summary><h4>${ic('check',14,2.4)}Terminé · ${finished.length}</h4></summary><div class="dlist">${finished.map(row).join('')}</div></details>` : ''}
-  ${isToday && S.profile.settings?.nofap?.start ? `<button class="mline" data-go="nofap">${ic('shield',17)}<span>Discipline · <b>${nfDays()} jour${nfDays()>1?'s':''}</b></span>${ic('chevR',15)}</button>` : ''}
   ${ms && isToday ? `<button class="mline" data-go="money">${ic('wallet',17)}<span>Vous avez <b>${(ms.st.income - ms.st.spent) < 0 ? '−' : ''}${fmtMoney(Math.abs(ms.st.income - ms.st.spent))}</b></span>${ic('chevR',15)}</button>` : ''}
   </div>`;
 
   bindCommon();
+  if($('#tSos')) $('#tSos').onclick = nfSos;
   $$('[data-day]').forEach(b => b.onclick = () => { selDay = b.dataset.day; render(); });
   $$('[data-wk]').forEach(b => b.onclick = () => { selDay = addDays(selDay, +b.dataset.wk); render(); });
   $$('[data-onb]').forEach(b => b.onclick = () => ({ habit:()=>habitForm(), goal:()=>goalForm() })[b.dataset.onb]());
