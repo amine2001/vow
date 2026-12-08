@@ -2491,10 +2491,17 @@ async function pickModel(exclude){
   for(const p of prefs){ const f = ids.find(id => id.includes(p)); if(f) return f; }
   return ids[0];
 }
-async function groq(messages, tools, json=false, retried=false){
+let groqIds = null;
+async function backupModel(exclude){
+  try { if(!groqIds) groqIds = await groqModels(); } catch { return null; }
+  for(const p of ['gpt-oss-20b','llama-3.3-70b','llama-4-scout','llama-4-maverick','qwen3','8b-instant']){ const f = groqIds.find(id => id.includes(p) && id !== exclude); if(f) return f; }
+  return null;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function groq(messages, tools, json=false, retried=false, model=null){
   const key = ls.get('groq_key');
   if(!key) throw new Error('Ajoute ta clé API Groq dans Réglages');
-  const body = { model:getModel(), messages, temperature:0.6, max_tokens:1500 };
+  const body = { model:model || getModel(), messages, temperature:0.6, max_tokens:1000 };
   if(tools){ body.tools = tools; body.tool_choice = 'auto'; }
   if(json) body.response_format = { type:'json_object' };
   const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+key }, body:JSON.stringify(body) });
@@ -2503,6 +2510,12 @@ async function groq(messages, tools, json=false, retried=false){
     if(!retried && (r.status===404 || /model.*(not exist|decommissioned|not found|access)/i.test(msg))){
       const m = await pickModel(body.model);
       if(m){ ls.set('groq_model', m); toast(`Modèle indisponible, passage à ${m}`); if($('#gmodel')) $('#gmodel').value = m; return groq(messages, tools, json, true); }
+    }
+    if(r.status===429 && retried!=='wait'){
+      const wait = Math.ceil(parseFloat((msg.match(/try again in (?:(\d+)m)?([\d.]+)s/i)||[])[2]||20) + 60*(+(msg.match(/try again in (\d+)m/i)||[])[1]||0));
+      if(!model){ const alt = await backupModel(body.model); if(alt){ try { return await groq(messages, tools, json, true, alt); } catch {} } }
+      if(wait <= 60){ toast(`Limite Groq atteinte : nouvel essai dans ${wait} s`); await sleep(wait*1000 + 500); return groq(messages, tools, json, 'wait', model); }
+      throw new Error(`Limite Groq atteinte. Réessaie dans ${Math.ceil(wait/60)} min.`);
     }
     try{ const er = JSON.parse(t).error; if(er?.code==='tool_use_failed' && er.failed_generation) return { content: er.failed_generation }; }catch{}
     throw new Error(`Groq (${r.status}) : ${msg}`.slice(0,300));
@@ -2665,7 +2678,7 @@ async function runTool(name, args, actions){
   return res;
 }
 async function runAgent(userText){
-  const hist = S.chat.slice(-14).map(m=>({role:m.role, content: m.role==='assistant' ? coachClean(m.content) : m.content}));
+  const hist = S.chat.slice(-8).map(m=>({role:m.role, content: m.role==='assistant' ? coachClean(m.content) : m.content}));
   const msgs = [{role:'system', content:coachPrompt()}, ...hist, {role:'user', content:userText}];
   const actions = []; let noTools = false;
   for(let i=0;i<6;i++){
