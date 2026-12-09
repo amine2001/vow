@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VOW — Tiens tes vœux</title>
+<meta name="description" content="VOW : habitudes, planning, objectifs, discipline et coach IA dans une seule app. Un classement juste entre membres." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='224' fill='%230E0F12'/%3E%3Cg transform='translate(192 192) scale(5.3333)'%3E%3Cpath fill='%23F2F2EE' d='M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z'/%3E%3Cpath fill='%23C6F432' d='M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0E0F12; --bg2:#15171C; --card:#1A1D23; --line:#262A31; --tx:#F2F2EE; --mut:#9BA1AB;
+  --lime:#C6F432; --lime2:#5F7D00; --head:"Space Grotesk", Inter, system-ui, sans-serif;
+  --r:18px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1200px,92vw);margin:0 auto}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;line-height:1.05}
+h2{font-size:clamp(32px,4.6vw,56px);font-weight:700}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.eyebrow::before{content:"";width:18px;height:2px;background:var(--lime);border-radius:2px}
+.lead{color:var(--mut);font-size:clamp(16px,1.4vw,19px);max-width:620px}
+.lime{color:var(--lime)}
+section{padding:clamp(80px,10vw,140px) 0;position:relative}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:600;text-decoration:none;transition:transform .25s var(--ease),background .25s,box-shadow .25s}
+.btn.pri{background:var(--lime);color:#0E0F12;box-shadow:0 10px 40px -10px rgba(198,244,50,.55)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(198,244,50,.7)}
+.btn.ghost{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);backdrop-filter:blur(8px)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn svg{width:18px;height:18px}
+
+/* nav */
+nav.top{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.top.solid{background:rgba(14,15,18,.78);backdrop-filter:blur(14px);border-color:var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:28px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:700;font-size:22px;letter-spacing:.04em}
+.logo svg{width:30px;height:30px}
+nav.top ul{display:flex;gap:26px;list-style:none;margin-left:auto;font-size:14px;color:var(--mut)}
+nav.top ul a{text-decoration:none;transition:color .2s}
+nav.top ul a:hover{color:var(--tx)}
+nav.top .btn{padding:10px 18px;font-size:14px}
+@media (max-width:820px){nav.top ul{display:none} nav.top .btn{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;min-height:min(100vh,980px);display:flex;align-items:center;padding:120px 0 80px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:url(landing/img/hero-sprint.jpg) center/cover;transform:scale(1.08);will-change:transform}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,15,18,.96) 0%,rgba(14,15,18,.82) 42%,rgba(14,15,18,.45) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(48px,7.4vw,104px);font-weight:700;margin:18px 0 22px}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(40px);animation:up .9s var(--ease) forwards}
+.hero h1 .w:nth-child(2){animation-delay:.12s}
+.hero h1 .w:nth-child(3){animation-delay:.24s}
+@keyframes up{to{opacity:1;transform:none}}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.facts{display:flex;gap:28px;margin-top:44px;flex-wrap:wrap}
+.facts div{font-size:13px;color:var(--mut)}
+.facts b{display:block;font-family:var(--head);font-size:26px;color:var(--tx);font-weight:700}
+.shot3d{perspective:1400px}
+.frame{border-radius:16px;background:#0b0c0f;border:1px solid rgba(255,255,255,.1);box-shadow:0 50px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(198,244,50,.06),0 0 120px -40px rgba(198,244,50,.35);overflow:hidden;transform:rotateY(-14deg) rotateX(6deg);transition:transform .5s var(--ease);transform-style:preserve-3d}
+.frame .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:#2a2d34}
+.frame .bar i:first-child{background:#3a3d44}
+.frame .bar span{margin-left:10px;font-size:11px;color:#6b717b}
+.float-chip{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(21,23,28,.86);backdrop-filter:blur(10px);border:1px solid var(--line);font-size:13px;box-shadow:0 20px 40px -20px rgba(0,0,0,.8);animation:bob 5s ease-in-out infinite}
+.float-chip b{font-family:var(--head)}
+.float-chip .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(198,244,50,.14);color:var(--lime)}
+.float-chip .dot svg{width:16px;height:16px}
+.chip1{left:-26px;bottom:14%}
+.chip2{right:-14px;top:8%;animation-delay:-2.5s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.scroll-hint{position:absolute;left:50%;bottom:26px;z-index:2;transform:translateX(-50%);font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-hint i{width:1px;height:38px;background:linear-gradient(var(--lime),transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:960px){
+  .hero .wrap{grid-template-columns:1fr}
+  .frame{transform:none}
+  .chip1{left:8px}.chip2{right:8px}
+}
+
+/* marquee */
+.strip{padding:30px 0 0;overflow:hidden}
+.strip-title{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:34px;flex-wrap:wrap}
+.track{display:flex;gap:18px;width:max-content;animation:slide 60s linear infinite}
+.strip:hover .track,.track:focus-within{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.ph{position:relative;width:300px;height:400px;border-radius:var(--r);overflow:hidden;flex:none;background:var(--card)}
+.ph:nth-child(even){height:340px;margin-top:30px}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease),filter .6s;filter:grayscale(.35) contrast(1.05)}
+.ph:hover img{transform:scale(1.07);filter:none}
+.ph figcaption{position:absolute;inset:auto 0 0;padding:44px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.ph figcaption b{display:block;font-family:var(--head);font-size:20px}
+.ph figcaption span{font-size:13px;color:#c9ccd2}
+.ph .tag{position:absolute;top:14px;left:14px;padding:5px 10px;border-radius:999px;background:rgba(14,15,18,.7);backdrop-filter:blur(6px);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+
+/* features tabs */
+.feat-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:46px}
+@media (max-width:860px){.feat-head{grid-template-columns:1fr}}
+.feat{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:960px){.feat{grid-template-columns:1fr}}
+.tabs{display:flex;flex-direction:column;gap:6px}
+@media (max-width:960px){.tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}}
+.tab{position:relative;text-align:left;padding:16px 18px;border-radius:14px;border:1px solid transparent;transition:background .25s,border-color .25s;overflow:hidden;flex:none}
+.tab:hover{background:rgba(255,255,255,.03)}
+.tab[aria-selected=true]{background:var(--card);border-color:var(--line)}
+.tab .t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+.tab .t svg{width:18px;height:18px;color:var(--mut);transition:color .25s}
+.tab[aria-selected=true] .t svg{color:var(--lime)}
+.tab p{font-size:14px;color:var(--mut);margin-top:6px;display:none}
+.tab[aria-selected=true] p{display:block}
+@media (max-width:960px){.tab[aria-selected=true] p{display:none}}
+.tab .prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--lime)}
+.tab[aria-selected=true] .prog{animation:fill var(--dur,6s) linear forwards}
+.feat.paused .tab .prog{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0b0c0f;aspect-ratio:16/10;box-shadow:0 40px 100px -40px rgba(0,0,0,.9)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transform:scale(1.03);transition:opacity .6s var(--ease),transform .9s var(--ease)}
+.stage img.on{opacity:1;transform:none}
+.stage .cap{position:absolute;right:16px;bottom:16px;z-index:2;padding:8px 12px;border-radius:10px;background:rgba(14,15,18,.82);backdrop-filter:blur(8px);font-size:12px;color:var(--mut);border:1px solid var(--line)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(260px,auto);gap:18px;margin-top:50px}
+.cell{position:relative;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.cell h3{font-size:26px;margin-bottom:8px}
+.cell p{color:#c9ccd2;font-size:15px;max-width:420px}
+.cell .bgimg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
+.cell:hover .bgimg{transform:scale(1.05)}
+.cell.photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,15,18,.25) 0%,rgba(14,15,18,.7) 45%,rgba(14,15,18,.96) 100%)}
+.cell.photo h3,.cell.photo p{text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.c-a{grid-column:span 7;grid-row:span 2}
+.c-b{grid-column:span 5}
+.c-c{grid-column:span 5}
+.c-d{grid-column:span 4}
+.c-e{grid-column:span 8}
+@media (max-width:900px){.c-a,.c-b,.c-c,.c-d,.c-e{grid-column:span 12}.c-a{grid-row:span 1;min-height:420px}}
+.c-e{flex-direction:row;align-items:center;gap:28px;justify-content:space-between}
+.c-e img.phone{width:180px;border-radius:22px;border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);transform:rotate(4deg)}
+@media (max-width:600px){.c-e{flex-direction:column;align-items:flex-start}.c-e img.phone{width:150px}}
+.c-d img.shot{border-radius:12px;border:1px solid var(--line);margin-bottom:22px}
+.counter{font-family:var(--head);font-size:64px;font-weight:700;color:var(--lime);line-height:1}
+
+/* ranks */
+.ranks{background:radial-gradient(800px 400px at 50% 0%,rgba(198,244,50,.07),transparent 70%)}
+.rank-row{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:52px 0 36px}
+@media (max-width:760px){.rank-row{grid-template-columns:repeat(4,1fr)}}
+.rk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:16px;border:1px solid transparent;transition:background .3s,border-color .3s,transform .3s var(--ease);opacity:.45}
+.rk.reached{opacity:1}
+.rk:hover{transform:translateY(-4px)}
+.rk.cur{background:var(--card);border-color:var(--line);transform:translateY(-6px)}
+.rk.cur svg{filter:drop-shadow(0 0 18px var(--c))}
+.rk b{font-size:13px;font-weight:600}
+.rk span{font-size:11px;color:var(--mut)}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:860px){.sim{grid-template-columns:1fr}}
+.panel{border-radius:var(--r);background:var(--card);border:1px solid var(--line);padding:26px}
+.panel h3{font-size:20px;margin-bottom:6px}
+.panel .sub{font-size:14px;color:var(--mut);margin-bottom:20px}
+.rng{margin:18px 0}
+.rng label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
+.rng label output{font-family:var(--head);font-weight:700;color:var(--lime)}
+input[type=range]{width:100%;appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--lime) var(--p,50%),#2a2e36 var(--p,50%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--tx);border:4px solid var(--lime);box-shadow:0 0 0 6px rgba(198,244,50,.15);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--tx);border:4px solid var(--lime)}
+.result{display:flex;align-items:center;gap:20px}
+.result .big{font-family:var(--head);font-size:34px;font-weight:700;line-height:1.1}
+.result .meta{color:var(--mut);font-size:14px;margin-top:4px}
+.bar2{height:8px;border-radius:8px;background:#2a2e36;overflow:hidden;margin-top:14px}
+.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));transition:width .5s var(--ease)}
+.rules{list-style:none;display:grid;gap:10px}
+.rules li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--bg2);font-size:14px}
+.rules li span{color:var(--mut)}
+.rules li b{font-family:var(--head);color:var(--lime);white-space:nowrap}
+
+/* fair */
+.fair{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+@media (max-width:960px){.fair{grid-template-columns:1fr}}
+.pillars{display:grid;gap:14px;margin-top:34px}
+.pillar{display:flex;gap:16px;padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.pillar .n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(198,244,50,.12);color:var(--lime);font-family:var(--head);font-weight:700}
+.pillar b{display:block;margin-bottom:2px}
+.pillar span{color:var(--mut);font-size:14px}
+.lb{border-radius:20px;background:var(--card);border:1px solid var(--line);padding:22px;position:relative;overflow:hidden}
+.lb::before{content:"";position:absolute;inset:0;background:url(landing/img/stairs.jpg) center/cover;opacity:.08;z-index:0}
+.lb>*{position:relative}
+.lb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.lb-top h3{font-size:18px}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.seg button{padding:7px 12px;border-radius:9px;font-size:13px;color:var(--mut);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--lime);color:#0E0F12;font-weight:600}
+.lb ol{list-style:none;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:28px 34px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(14,15,18,.55);transition:transform .45s var(--ease),background .3s}
+.lb li.me{background:rgba(198,244,50,.1);outline:1px solid rgba(198,244,50,.35)}
+.lb li .pos{font-family:var(--head);font-weight:700;color:var(--mut);text-align:center}
+.lb li:nth-child(1) .pos{color:var(--lime)}
+.lb li .nm{font-weight:600;font-size:14px}
+.lb li .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.lb li .sc{font-family:var(--head);font-weight:700}
+.lb .note{font-size:12px;color:var(--mut);margin-top:14px}
+
+/* coach */
+.coach{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+@media (max-width:960px){.coach{grid-template-columns:1fr}}
+.chat{border-radius:20px;background:var(--card);border:1px solid var(--line);padding:20px;min-height:430px;display:flex;flex-direction:column;gap:12px;position:relative}
+.chat .hd{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.chat .hd .av{width:34px;height:34px;border-radius:10px;background:var(--bg);display:grid;place-items:center}
+.chat .hd .av svg{width:22px;height:22px}
+.chat .hd small{display:block;color:var(--lime);font-size:12px}
+.msg{max-width:84%;padding:12px 15px;border-radius:16px;font-size:14px;line-height:1.5;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s var(--ease)}
+.msg.in{opacity:1;transform:none}
+.msg.u{align-self:flex-end;background:var(--lime);color:#0E0F12;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--bg2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.a ul{margin:6px 0 0 18px}
+.typing{align-self:flex-start;display:flex;gap:4px;padding:14px;border-radius:14px;background:var(--bg2)}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+.prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.prompts button{padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;transition:border-color .2s,background .2s}
+.prompts button:hover,.prompts button[aria-pressed=true]{border-color:var(--lime);background:rgba(198,244,50,.08)}
+.coach-photo{border-radius:var(--r);overflow:hidden;margin-top:28px;height:180px;position:relative}
+.coach-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.3)}
+
+/* cta */
+.cta{text-align:center;overflow:hidden;padding:clamp(120px,14vw,200px) 0}
+.cta-bg{position:absolute;inset:0;background:url(landing/img/sunrise.jpg) center/cover;will-change:transform}
+.cta::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(14,15,18,.55),rgba(14,15,18,.95) 75%),linear-gradient(var(--bg),transparent 25%,transparent 75%,var(--bg))}
+.cta .wrap{position:relative;z-index:2}
+.cta h2{font-size:clamp(42px,6.5vw,88px);margin:18px 0 20px}
+.cta .lead{margin:0 auto 34px}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--tx)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv,.hero h1 .w{opacity:1;transform:none}
+  .track{flex-wrap:wrap;width:auto;justify-content:center}
+  .track .dup{display:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" id="nav" aria-label="Navigation principale">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="VOW, accueil">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#F2F2EE" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="#C6F432" d="M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z"/></svg>
+      VOW
+    </a>
+    <ul>
+      <li><a href="#produit">Produit</a></li>
+      <li><a href="#rangs">Rangs</a></li>
+      <li><a href="#classement">Classement</a></li>
+      <li><a href="#coach">Coach IA</a></li>
+    </ul>
+    <a class="btn pri" href="index.html">Ouvrir l'app</a>
+  </div>
+</nav>
+
+<main id="top">
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-bg" id="heroBg" role="img" aria-label="Sprinteur au départ sur une piste d'athlétisme"></div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Discipline · Habitudes · Objectifs</span>
+      <h1><span class="w">Tiens</span> <span class="w">tes</span> <span class="w lime">vœux.</span></h1>
+      <p class="lead">VOW réunit ta journée, tes habitudes, ton planning, tes objectifs et un coach IA dans une seule app. Tu promets, tu planifies, tu tiens — et chaque jour tenu te fait monter en rang.</p>
+      <div class="ctas">
+        <a class="btn pri" href="index.html">Commencer maintenant
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#produit">Voir l'app</a>
+      </div>
+      <div class="facts" aria-label="VOW en chiffres">
+        <div><b data-count="8">8</b>rangs à gravir</div>
+        <div><b data-count="250">250</b>XP max par jour</div>
+        <div><b>20h→20h</b>une journée de planning</div>
+      </div>
+    </div>
+    <div class="shot3d" style="position:relative">
+      <div class="frame" id="heroFrame">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>vow · Aujourd'hui</span></div>
+        <img src="landing/img/app-today.jpg" width="1440" height="900" alt="Capture de l'écran Aujourd'hui de VOW : tâches du jour, habitudes et classement des membres" />
+      </div>
+      <div class="float-chip chip1" aria-hidden="true"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div><b>Habitude tenue</b><br><span style="color:var(--mut)">+10 XP</span></div></div>
+      <div class="float-chip chip2" aria-hidden="true"><span class="dot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c-4.4 0-7-3-6.3-7 .6-3 3-4.4 3.3-8.2 2 2 3 4 2.7 6.4 1.4-1 2-2.4 2-3.8 2.7 2.7 4.2 6.2 3.2 8.9C16.2 20.6 14.4 22 12 22z"/></svg></span><div><b>Série : 21 jours</b><br><span style="color:var(--mut)">Rang Flamme II</span></div></div>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">Défiler<i></i></div>
+</header>
+
+<!-- PHOTO STRIP -->
+<section class="strip" aria-labelledby="stripT">
+  <div class="wrap strip-title">
+    <div>
+      <span class="eyebrow rv">La vraie vie</span>
+      <h2 id="stripT" class="rv d1" style="margin-top:14px">Chaque vœu se joue<br>hors de l'écran.</h2>
+    </div>
+    <p class="lead rv d2" style="max-width:420px">Soulever, courir, étudier, se lever avant le soleil. VOW ne remplace pas l'effort : il le rend visible, régulier et mesurable.</p>
+  </div>
+  <div class="track" id="track"></div>
+</section>
+
+<!-- PRODUCT TABS -->
+<section id="produit" aria-labelledby="prodT">
+  <div class="wrap">
+    <div class="feat-head">
+      <div>
+        <span class="eyebrow rv">Le produit, tel qu'il est</span>
+        <h2 id="prodT" class="rv d1" style="margin-top:14px">Un seul endroit pour<br>toute ta discipline.</h2>
+      </div>
+      <p class="lead rv d2">Ces captures viennent directement de l'app VOW. Clique sur un module — ou laisse-les défiler.</p>
+    </div>
+    <div class="feat rv" id="feat">
+      <div class="tabs" role="tablist" aria-label="Modules de VOW" id="tabs"></div>
+      <div class="stage" id="stage" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BENTO -->
+<section style="padding-top:0" aria-labelledby="bentoT">
+  <div class="wrap">
+    <span class="eyebrow rv">Pourquoi ça tient</span>
+    <h2 id="bentoT" class="rv d1" style="margin-top:14px">Conçu pour les jours<br>où tu n'as pas envie.</h2>
+    <div class="bento">
+      <article class="cell photo c-a rv">
+        <img class="bgimg" src="landing/img/deadlift.jpg" alt="" loading="lazy" />
+        <span class="eyebrow">Habitudes</span>
+        <h3 style="margin-top:10px">Coche. Recommence. Demain aussi.</h3>
+        <p>Sport, lecture, sommeil, hydratation : chaque habitude a sa série. Une case cochée le jour même compte ; tricher sur la date ne rapporte rien.</p>
+      </article>
+      <article class="cell photo c-b rv d1">
+        <img class="bgimg" src="landing/img/run-dawn.jpg" alt="" loading="lazy" />
+        <span class="eyebrow">Planning</span>
+        <h3 style="margin-top:10px">Ta journée commence la veille à 20h.</h3>
+        <p>Le planning suit ton vrai rythme : soirée, nuit, matin — sur une seule colonne.</p>
+      </article>
+      <article class="cell photo c-c rv d2">
+        <img class="bgimg" src="landing/img/yoga.jpg" alt="" loading="lazy" />
+        <span class="eyebrow">Discipline</span>
+        <h3 style="margin-top:10px">Une envie ? Tiens 10 minutes.</h3>
+        <p>Le module discipline t'accompagne pendant l'envie et compte chaque victoire.</p>
+      </article>
+      <article class="cell c-d rv">
+        <img class="shot" src="landing/img/app-habits.jpg" alt="Écran Habitudes de VOW en thème clair" loading="lazy" />
+        <span class="counter" data-count="2">2</span>
+        <h3 style="margin-top:6px">thèmes</h3>
+        <p>Sombre pour la nuit, clair pour le jour. Même identité, même énergie.</p>
+      </article>
+      <article class="cell c-e rv d1">
+        <div>
+          <span class="eyebrow">Mobile</span>
+          <h3 style="margin-top:10px">Dans ta poche, toute la journée.</h3>
+          <p>VOW s'installe comme une app sur ton téléphone. Ta liste, ton planning et ton coach te suivent partout — sur la piste comme à la bibliothèque.</p>
+        </div>
+        <img class="phone" src="landing/img/app-mobile.jpg" alt="VOW affiché sur un écran de téléphone" loading="lazy" />
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- RANKS -->
+<section id="rangs" class="ranks" aria-labelledby="rankT">
+  <div class="wrap">
+    <div style="text-align:center;max-width:760px;margin:0 auto">
+      <span class="eyebrow rv">Les rangs VOW</span>
+      <h2 id="rankT" class="rv d1" style="margin-top:14px">De l'Étincelle au <span class="lime">Vœu éternel</span>.</h2>
+      <p class="lead rv d2" style="margin:18px auto 0">Huit rangs, trois paliers chacun. Joue avec le simulateur : combien de temps pour atteindre ton prochain rang ?</p>
+    </div>
+    <div class="rank-row rv" id="rankRow"></div>
+    <div class="sim">
+      <div class="panel rv">
+        <h3>Simulateur de progression</h3>
+        <p class="sub">Une estimation à partir des vraies règles de l'app.</p>
+        <div class="rng">
+          <label for="xpd">XP gagnés par jour <output id="xpdO">80</output></label>
+          <input type="range" id="xpd" min="20" max="250" step="10" value="80" />
+        </div>
+        <div class="rng">
+          <label for="days">Jours tenus <output id="daysO">60</output></label>
+          <input type="range" id="days" min="1" max="365" step="1" value="60" />
+        </div>
+        <div class="result" style="margin-top:26px">
+          <div id="simBadge"></div>
+          <div style="flex:1">
+            <div class="big" id="simName">—</div>
+            <div class="meta" id="simMeta">—</div>
+            <div class="bar2"><i id="simBar" style="width:0"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel rv d1">
+        <h3>Comment on gagne de l'XP</h3>
+        <p class="sub">Chaque action est plafonnée par jour. Personne ne monte en spammant.</p>
+        <ul class="rules">
+          <li><span>Habitude cochée le jour même</span><b>10 XP · max 5/j</b></li>
+          <li><span>Tâche de 15 min ou plus terminée</span><b>15 XP · max 4/j</b></li>
+          <li><span>Minute de focus</span><b>1 XP · max 120/j</b></li>
+          <li><span>Envie surmontée</span><b>10 XP · max 3/j</b></li>
+          <li><span>Étape d'objectif franchie</span><b>20 XP · max 2/j</b></li>
+          <li><span>Plafond journalier total</span><b>250 XP</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAIR LEADERBOARD -->
+<section id="classement" aria-labelledby="lbT">
+  <div class="wrap fair">
+    <div>
+      <span class="eyebrow rv">Classement entre membres</span>
+      <h2 id="lbT" class="rv d1" style="margin-top:14px">Juste, pas<br>juste rapide.</h2>
+      <p class="lead rv d2" style="margin-top:18px">Le classement récompense la régularité, pas le volume. Les points sont calculés par le serveur, pas par ton navigateur.</p>
+      <div class="pillars">
+        <div class="pillar rv"><span class="n">1</span><div><b>Calculé côté serveur</b><span>Dates horodatées par la base : impossible de cocher hier pour gonfler son score.</span></div></div>
+        <div class="pillar rv d1"><span class="n">2</span><div><b>Plafonds journaliers</b><span>250 XP maximum par jour. Celui qui tient 30 jours bat celui qui force 3 jours.</span></div></div>
+        <div class="pillar rv d2"><span class="n">3</span><div><b>Régularité d'abord</b><span>Le classement par défaut compare le % d'engagements tenus sur la semaine.</span></div></div>
+      </div>
+    </div>
+    <div class="lb rv d1" aria-labelledby="lbBoxT">
+      <div class="lb-top">
+        <h3 id="lbBoxT">Classement de la semaine</h3>
+        <div class="seg" role="group" aria-label="Trier le classement">
+          <button type="button" data-k="reg" aria-pressed="true">Régularité</button>
+          <button type="button" data-k="week" aria-pressed="false">XP semaine</button>
+          <button type="button" data-k="tot" aria-pressed="false">XP total</button>
+        </div>
+      </div>
+      <ol id="lbList"></ol>
+      <p class="note">Aperçu avec des membres fictifs, pour illustrer le fonctionnement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COACH -->
+<section id="coach" aria-labelledby="coachT" style="padding-top:0">
+  <div class="wrap coach">
+    <div class="chat rv" id="chat" aria-live="polite" aria-label="Démonstration du coach IA">
+      <div class="hd">
+        <span class="av"><svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#F2F2EE" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="#C6F432" d="M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z"/></svg></span>
+        <div><b>Coach VOW</b><small>connaît ton planning et tes objectifs</small></div>
+      </div>
+    </div>
+    <div>
+      <span class="eyebrow rv">Coach IA</span>
+      <h2 id="coachT" class="rv d1" style="margin-top:14px">Un coach qui<br>connaît ta semaine.</h2>
+      <p class="lead rv d2" style="margin-top:18px">Il lit ton planning, tes habitudes et tes objectifs, puis agit : trouver un créneau, découper un objectif, replanifier une journée ratée.</p>
+      <div class="prompts rv d3" id="prompts" role="group" aria-label="Exemples de questions au coach"></div>
+      <div class="coach-photo rv d3"><img src="landing/img/study.jpg" alt="Étudiant concentré à son bureau" loading="lazy" /></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" aria-labelledby="ctaT">
+  <div class="cta-bg" id="ctaBg" role="img" aria-label="Lever de soleil"></div>
+  <div class="wrap">
+    <span class="eyebrow rv">Ton premier vœu</span>
+    <h2 id="ctaT" class="rv d1">Demain commence<br><span class="lime">ce soir à 20h.</span></h2>
+    <p class="lead rv d2">Écris un objectif, choisis trois habitudes, planifie ta première journée. Le reste, c'est de la régularité.</p>
+    <a class="btn pri rv d3" href="index.html">Ouvrir VOW
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> VOW — Tiens tes vœux.</span>
+    <span>Photos : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (licence Unsplash). Captures : app VOW.</span>
+  </div>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#yr').textContent = new Date().getFullYear();
+
+/* nav */
+const nav = $('#nav');
+const onScroll = () => {
+  const y = scrollY;
+  nav.classList.toggle('solid', y > 30);
+  if(!RM){
+    $('#heroBg').style.transform = `scale(1.08) translateY(${y * .25}px)`;
+    const c = $('#ctaBg'), r = c.parentElement.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0) c.style.transform = `scale(1.15) translateY(${(r.top - innerHeight/2) * -.12}px)`;
+  }
+};
+addEventListener('scroll', onScroll, { passive:true }); onScroll();
+
+/* hero tilt */
+const frame = $('#heroFrame'), hero = $('.hero');
+if(!RM && matchMedia('(pointer:fine)').matches && innerWidth > 960){
+  hero.addEventListener('pointermove', e => {
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    frame.style.transform = `rotateY(${-14 + x*16}deg) rotateX(${6 - y*10}deg)`;
+  });
+  hero.addEventListener('pointerleave', () => frame.style.transform = '');
+}
+
+/* photo strip */
+const PHOTOS = [
+  ['deadlift', 'Force', 'Soulevé de terre', 'Tenir la barre, tenir la promesse.'],
+  ['run-dawn', 'Cardio', 'Course à l\'aube', 'Avant que la ville se réveille.'],
+  ['study', 'Focus', 'Étude profonde', '90 minutes sans téléphone.'],
+  ['squat', 'Force', 'Squat', 'La répétition fait le caractère.'],
+  ['yoga', 'Mental', 'Respiration', 'Le calme aussi se travaille.'],
+  ['checklist', 'Organisation', 'La liste du jour', 'Écrire, puis exécuter.'],
+  ['pushup', 'Corps', 'Pompes', 'Pas d\'équipement, pas d\'excuse.'],
+  ['stairs', 'Endurance', 'Escaliers', 'Une marche après l\'autre.'],
+  ['sunrise', 'Rituel', 'Lever de soleil', 'Gagner sa matinée.'],
+];
+const fig = (p, dup) => `<figure class="ph${dup ? ' dup' : ''}"${dup ? ' aria-hidden="true"' : ''}><img src="landing/img/${p[0]}.jpg" alt="${dup ? '' : p[2]}" loading="lazy" /><span class="tag">${p[1]}</span><figcaption><b>${p[2]}</b><span>${p[3]}</span></figcaption></figure>`;
+$('#track').innerHTML = PHOTOS.map(p => fig(p)).join('') + PHOTOS.map(p => fig(p, 1)).join('');
+
+/* product tabs */
+const I = {
+  today:'<path d="M3 10h18M7 3v4M17 3v4"/><rect x="3" y="5" width="18" height="16" rx="3"/>',
+  plan:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 10h3M8 14h6M8 18h4"/>',
+  goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+};
+const TABS = [
+  ['today', 'Aujourd\'hui', 'Ta journée en un coup d\'œil : tâches, habitudes, progression et classement des membres.', 'app-today'],
+  ['plan', 'Planning', 'Glisse des créneaux sur la semaine, nomme-les, et vois ta journée de 20h la veille à 20h.', 'app-planning'],
+  ['goal', 'Objectifs', 'Découpe chaque objectif en étapes, avec la prochaine action toujours visible.', 'app-goals'],
+  ['shield', 'Discipline', 'Compteur de jours, envies surmontées, et un mode urgence quand ça devient dur.', 'app-discipline'],
+  ['chat', 'Coach IA', 'Pose une question : le coach lit ton contexte et agit directement dans l\'app.', 'app-coach'],
+  ['star', 'Rangs', 'Huit rangs, de l\'Étincelle au Vœu éternel, calculés avec des règles justes.', 'app-ranks'],
+];
+const tabs = $('#tabs'), stage = $('#stage'), feat = $('#feat');
+tabs.innerHTML = TABS.map((t, i) => `<button class="tab" role="tab" id="tab-${t[0]}" aria-controls="stage" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[t[0]]}</svg>${t[1]}</span><p>${t[2]}</p><span class="prog"></span></button>`).join('');
+stage.innerHTML = TABS.map((t, i) => `<img src="landing/img/${t[3]}.jpg" alt="Capture VOW : ${t[1]}" class="${i ? '' : 'on'}" ${i ? 'loading="lazy"' : ''} />`).join('') + `<span class="cap" id="cap">Capture réelle · ${TABS[0][1]}</span>`;
+let cur = 0, timer = null;
+const DUR = 6000;
+function show(i, focus){
+  cur = (i + TABS.length) % TABS.length;
+  $$('.tab').forEach((b, k) => { b.setAttribute('aria-selected', k === cur); b.tabIndex = k === cur ? 0 : -1; const p = b.querySelector('.prog'); p.style.animation = 'none'; p.offsetWidth; p.style.animation = ''; });
+  $$('#stage img').forEach((im, k) => im.classList.toggle('on', k === cur));
+  stage.setAttribute('aria-labelledby', 'tab-' + TABS[cur][0]);
+  $('#cap').textContent = 'Capture réelle · ' + TABS[cur][1];
+  if(focus) $$('.tab')[cur].focus();
+  if(innerWidth <= 960) $$('.tab')[cur].scrollIntoView({ block:'nearest', inline:'center', behavior: RM ? 'auto' : 'smooth' });
+  arm();
+}
+function arm(){ clearTimeout(timer); if(RM || feat.classList.contains('paused')) return; timer = setTimeout(() => show(cur + 1), DUR); }
+feat.style.setProperty('--dur', DUR / 1000 + 's');
+tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if(b) show($$('.tab').indexOf(b)); });
+tabs.addEventListener('keydown', e => {
+  const k = { ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1 }[e.key];
+  if(k){ e.preventDefault(); show(cur + k, true); }
+  if(e.key === 'Home'){ e.preventDefault(); show(0, true); }
+  if(e.key === 'End'){ e.preventDefault(); show(TABS.length - 1, true); }
+});
+feat.addEventListener('pointerenter', () => { feat.classList.add('paused'); clearTimeout(timer); });
+feat.addEventListener('pointerleave', () => { feat.classList.remove('paused'); arm(); });
+feat.addEventListener('focusin', () => { feat.classList.add('paused'); clearTimeout(timer); });
+feat.addEventListener('focusout', () => { feat.classList.remove('paused'); arm(); });
+if(RM) feat.classList.add('paused');
+
+/* ranks — same badge drawing as the app */
+const RANKS = [
+  ['Étincelle', 0, '#9AA0A6'], ['Braise', 300, '#D0844F'], ['Flamme', 900, '#C9D3DE'], ['Brasier', 2000, '#EDB23A'],
+  ['Foyer', 4000, '#2EC4B0'], ['Phénix', 7000, '#8E6CF2'], ['Soleil', 12000, '#F26A4B'], ['Vœu éternel', 20000, '#C6F432'],
+];
+const ROMAN = ['I', 'II', 'III'];
+function rankOf(x){
+  x = Math.max(0, +x || 0);
+  let i = RANKS.length - 1; while(i > 0 && x < RANKS[i][1]) i--;
+  const [name, start, color] = RANKS[i];
+  if(i === RANKS.length - 1) return { i, name, color, pct:100, toNext:0, nextName:null };
+  const end = RANKS[i+1][1], span = (end - start) / 3, tier = Math.min(2, Math.floor((x - start) / span));
+  const tStart = Math.round(start + span*tier), tEnd = tier < 2 ? Math.round(start + span*(tier+1)) : end;
+  return { i, name:`${name} ${ROMAN[tier]}`, color, pct:Math.round((x - tStart) / (tEnd - tStart) * 100), toNext:tEnd - x, nextName: tier < 2 ? `${name} ${ROMAN[tier+1]}` : `${RANKS[i+1][0]}${i+1 < RANKS.length-1 ? ' I' : ''}` };
+}
+let rbSeq = 0;
+function rankBadge(i, size = 40){
+  const [, , c] = RANKS[i], id = 'rb' + (++rbSeq), dark = '#15171C';
+  const hex = r => [-90,-30,30,90,150,210].map(a => `${(60 + r*Math.cos(a*Math.PI/180)).toFixed(1)},${(60 + r*Math.sin(a*Math.PI/180)).toFixed(1)}`).join(' ');
+  const wing = side => { const m = side < 0 ? '' : ' transform="translate(120,0) scale(-1,1)"';
+    const sp = i >= 6; return `<g fill="${c}"${m}><path d="M25 44 L${sp?0:3} ${sp?30:36} L20 52 Z" opacity=".95"/><path d="M22 56 L${sp?-2:1} 54 L19 64 Z" opacity=".85"/><path d="M24 68 L${sp?2:6} 78 L25 76 Z" opacity=".75"/>${sp?'<path d="M30 36 L14 22 L27 44 Z" opacity=".9"/>':''}</g>`; };
+  let g = '';
+  if(i >= 5) g += `<circle cx="60" cy="60" r="58" fill="url(#${id}g)"/>`;
+  if(i >= 4) g += wing(-1) + wing(1);
+  if(i === 2 || i === 3) g += `<path d="M6 60 L14 55 L14 65 Z M114 60 L106 55 L106 65 Z" fill="${c}" opacity=".8"/>`;
+  if(i >= 3) g += `<path d="M60 4 L55 16 L65 16 Z" fill="${c}"/>`;
+  if(i === 0) g += `<circle cx="60" cy="60" r="40" fill="${dark}" stroke="${c}" stroke-width="7" opacity=".95"/>`;
+  else {
+    g += `<polygon points="${hex(44)}" fill="${dark}" stroke="${c}" stroke-width="7" stroke-linejoin="round"/>`;
+    if(i >= 2) g += `<polygon points="${hex(33)}" fill="none" stroke="${c}" stroke-width="2" opacity=".55"/>`;
+    g += `<path d="M60 100 L67 108 L60 116 L53 108 Z" fill="${c}"/>`;
+  }
+  g += `<g transform="translate(60 61) scale(.5) translate(-60 -64)"><path fill="url(#${id}f)" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="${i===7?'#5F7D00':dark}" opacity="${i===7?.9:.75}" d="M60 104 C50 104 45 96 47 88 C49 80 56 76 58 68 C66 76 72 84 70 94 C69 100 65 104 60 104 Z"/></g>`;
+  return `<svg class="rbadge" width="${size}" height="${size}" viewBox="-4 -4 128 128" aria-hidden="true"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>${g}</svg>`;
+}
+const fmt = n => Math.round(n).toLocaleString('fr-FR');
+$('#rankRow').innerHTML = RANKS.map((r, i) => `<button type="button" class="rk" data-i="${i}" style="--c:${r[2]}" aria-label="${r[0]} : à partir de ${fmt(r[1])} XP"><span>${rankBadge(i, 64)}</span><b>${r[0]}</b><span>${fmt(r[1])} XP</span></button>`).join('');
+const xpd = $('#xpd'), days = $('#days');
+function sim(){
+  const d = +xpd.value, n = +days.value, x = d * n, r = rankOf(x);
+  $('#xpdO').textContent = d; $('#daysO').textContent = n + (n > 1 ? ' jours' : ' jour');
+  [xpd, days].forEach(el => el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%'));
+  $('#simBadge').innerHTML = rankBadge(r.i, 84);
+  $('#simName').innerHTML = `<span style="color:${r.color}">${r.name}</span>`;
+  $('#simMeta').textContent = r.nextName ? `${fmt(x)} XP · encore ${fmt(r.toNext)} XP (≈ ${Math.ceil(r.toNext / d)} j) pour ${r.nextName}` : `${fmt(x)} XP · rang maximum atteint`;
+  $('#simBar').style.width = r.pct + '%';
+  $$('.rk').forEach((b, k) => { b.classList.toggle('reached', k <= r.i); b.classList.toggle('cur', k === r.i); });
+}
+xpd.addEventListener('input', sim); days.addEventListener('input', sim);
+$('#rankRow').addEventListener('click', e => {
+  const b = e.target.closest('.rk'); if(!b) return;
+  const need = RANKS[+b.dataset.i][1], d = +xpd.value;
+  days.value = Math.min(365, Math.max(1, Math.ceil(need / d))); sim();
+});
+sim();
+
+/* leaderboard demo (fictional members) */
+const MEMBERS = [
+  { n:'Toi', me:1, reg:92, week:1180, tot:5240, k:'12/13 engagements' },
+  { n:'Inès', reg:100, week:960, tot:3110, k:'9/9 engagements' },
+  { n:'Yanis', reg:71, week:1640, tot:9800, k:'15/21 engagements' },
+  { n:'Lina', reg:86, week:1320, tot:2350, k:'18/21 engagements' },
+  { n:'Karim', reg:60, week:1750, tot:12650, k:'12/20 engagements' },
+];
+const lbList = $('#lbList');
+function lb(k){
+  const sorted = [...MEMBERS].sort((a, b) => b[k] - a[k]);
+  lbList.innerHTML = sorted.map((m, p) => { const x = m.tot, r = rankOf(x);
+    return `<li class="${m.me ? 'me' : ''}"><span class="pos">${p + 1}</span>${rankBadge(r.i, 34)}<span class="nm">${m.n}<small>${r.name} · ${m.k}</small></span><span class="sc">${k === 'reg' ? m.reg + ' %' : fmt(m[k]) + ' XP'}</span></li>`; }).join('');
+  $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+}
+$$('.seg button').forEach(b => b.addEventListener('click', () => lb(b.dataset.k)));
+lb('reg');
+
+/* coach demo */
+const CONVOS = [
+  ['Trouve-moi 1h pour réviser demain', 'J\'ai regardé ton planning de demain. Deux créneaux libres :<ul><li><b>07:00 – 08:00</b>, avant ton sport</li><li><b>14:30 – 15:30</b>, après le déjeuner</li></ul>Je bloque 07:00 ? Ton objectif « Certification IA » avance mieux le matin.'],
+  ['J\'ai raté ma journée, on fait quoi ?', 'Ça arrive. Ta série d\'habitudes tient toujours : il te reste <b>3 habitudes</b> faisables ce soir (lecture, étirements, journal). Je décale tes 2 tâches non faites à demain matin ?'],
+  ['Découpe mon objectif en étapes', 'Voici 5 étapes pour « Courir un 10 km » :<ul><li>3 sorties de 3 km cette semaine</li><li>Une sortie de 5 km</li><li>Fractionné le mercredi</li><li>Une sortie de 8 km</li><li>10 km le jour J</li></ul>Je les ajoute à ton objectif ?'],
+];
+const chat = $('#chat'), prompts = $('#prompts');
+prompts.innerHTML = CONVOS.map((c, i) => `<button type="button" data-i="${i}" aria-pressed="false">${c[0]}</button>`).join('');
+let convoRun = 0;
+const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+async function play(i){
+  const run = ++convoRun;
+  $$('#prompts button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  chat.querySelectorAll('.msg,.typing').forEach(n => n.remove());
+  const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; chat.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in'))); return d; };
+  add('msg u', CONVOS[i][0]);
+  await wait(500); if(run !== convoRun) return;
+  const t = add('typing', '<i></i><i></i><i></i>');
+  await wait(1300); if(run !== convoRun) return;
+  t.remove(); add('msg a', CONVOS[i][1]);
+}
+prompts.addEventListener('click', e => { const b = e.target.closest('button'); if(b) play(+b.dataset.i); });
+
+/* reveal + counters + autoplay */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if(!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+  if(e.target === chat && !chat.dataset.played){ chat.dataset.played = 1; play(0); }
+}), { threshold:.15 });
+$$('.rv').forEach(el => io.observe(el));
+const counted = new IntersectionObserver(es => es.forEach(e => {
+  if(!e.isIntersecting || RM) return; counted.unobserve(e.target);
+  const to = +e.target.dataset.count, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 1200); e.target.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if(k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}));
+$$('[data-count]').forEach(el => counted.observe(el));
+arm();
+</script>
+</body>
+</html>
