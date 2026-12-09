@@ -494,14 +494,18 @@ body.light .alert{background:rgba(242,242,247,.94)}
 .lb-row.me{background:var(--fill2)}
 .lb-rank{width:20px;text-align:center;font-weight:700;font-size:13px;color:var(--text2);flex:none}
 .lb-row.top .lb-rank{color:var(--text)}
-.lb-row:first-child.top .lb-rank{color:var(--accent)}
+.lb-row.first .lb-rank{color:var(--accent)}
 .lb-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-weight:700;font-size:14px;flex:none}
-.lb-row:first-child .lb-av{background:var(--cta,var(--accent));color:var(--oncta,#0E0F12)}
+.lb-row.first .lb-av{background:var(--cta,var(--accent));color:var(--oncta,#0E0F12)}
 .lb-name{flex:1;min-width:0;display:flex;flex-direction:column}
 .lb-name b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-name em{font-style:normal;font-weight:400;color:var(--text2)}
 .lb-name small{font-size:12px;color:var(--text2)}
-.lb-xp{font-weight:700;font-size:15px;flex:none}.lb-xp small{font-weight:500;color:var(--text2);font-size:11px}
+.lb-xp{font-weight:700;font-size:15px;flex:none;text-align:right}.lb-xp small{font-weight:500;color:var(--text2);font-size:11px}
+.lb-sub{display:block;font-style:normal;font-weight:500;font-size:11px;color:var(--text2)}
+.lb-tabs{display:flex;width:100%}.lb-tabs button{flex:1}
+.lb-note{font-size:11.5px}
+.rk-rules span small{display:block;font-size:11px;color:var(--text2);margin-top:1px}
 .lb-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--sep);padding-top:10px}
 .weeknav.compact{margin:0 0 16px}
 .weeknav.compact .wd{background:none;box-shadow:none;padding:4px 2px 6px}
@@ -1108,7 +1112,7 @@ async function loadAll(){
     q(sb.from('goals').select('*').order('created_at',{ascending:false})),
     qAll(() => sb.from('milestones').select('*').order('position').order('created_at').order('id')),
     q(sb.from('habits').select('*').order('created_at')),
-    qAll(() => sb.from('habit_logs').select('id,habit_id,log_date,skipped').gte('log_date', since).order('log_date').order('id')),
+    qAll(() => sb.from('habit_logs').select('id,habit_id,log_date,skipped,created_at').gte('log_date', since).order('log_date').order('id')),
     q(sb.from('journal_entries').select('*').order('entry_date',{ascending:false}).limit(1000)),
     q(sb.from('focus_sessions').select('*').order('created_at',{ascending:false}).limit(1000)),
     q(sb.from('ai_messages').select('*').order('created_at').limit(200)),
@@ -1124,6 +1128,7 @@ async function loadAll(){
   logsChanged();
   S.profile = prof || await q(sb.from('profiles').insert({ id:user.id, display_name:null }).select().single());
   S.profile.life_wheel ||= {}; S.profile.settings ||= {};
+  xpSync();
 }
 
 /* ---------- Habit logic (schedules, skips, streaks) ---------- */
@@ -1182,11 +1187,14 @@ const focusGoal = () => +(S.profile.settings?.focus_goal) || 60;
 /* ---------- Points et rangs VOW ----------
    Barème (affiché dans « Les rangs VOW ») et 8 rangs, chacun en 3 niveaux I / II / III (sauf Vœu éternel). */
 const XP_RULES = [
-  ['Habitude cochée', 10], ['Envie forte vaincue', 10],
-  ['Minute de focus', 1], ['Tâche terminée', 15],
-  ['Journal du soir', 5], ['Objectif atteint', 100],
-  ["Étape d'objectif", 20], ['Leçon terminée', 10],
+  ['Habitude cochée', 10, 'max 5 / jour'], ['Envie forte vaincue', 10, 'max 3 / jour'],
+  ['Minute de focus', 1, 'max 120 min / jour'], ['Tâche terminée', 15, 'max 4 / jour, 15 min ou plus'],
+  ['Journal du soir', 5, '1 / jour'], ['Objectif atteint', 100, '1 / semaine, créé depuis 7 jours'],
+  ["Étape d'objectif", 20, 'max 2 / jour'], ['Leçon terminée', 10, 'max 3 / jour'],
 ];
+/* Must stay identical to vow_xp() in migration_v7.sql (the server is the reference for the leaderboard). */
+const XP_CAPS = { habit:[10,5], task:[15,4], urge:[10,3], journal:[5,1], milestone:[20,2], lesson:[10,3] };
+const XP_DAY_MAX = 250, XP_FOCUS_MAX = 120, XP_SESSION_MAX = 180;
 const XP_PTS = { habit:10, urge:10, focusMin:1, task:15, journal:5, goal:100, milestone:20, lesson:10 };
 const RANKS = [
   ['Étincelle', 0, '#9AA0A6'], ['Braise', 300, '#D0844F'], ['Flamme', 900, '#C9D3DE'], ['Brasier', 2000, '#EDB23A'],
@@ -1194,23 +1202,29 @@ const RANKS = [
 ];
 const RANK_STAGES = ['Débutant', 'Régulier', 'Discipliné', 'Légende'];
 const ROMAN = ['I', 'II', 'III'];
-function xpParts(since){
-  const inR = d => !since || (d && d >= since), dOf = t => t ? localDate(new Date(t)) : null;
-  const urgeDates = (S.profile.settings?.nofap?.ul || []).map(dOf);
-  const urges = since ? urgeDates.filter(inR).length : Math.max(+(S.profile.settings?.nofap?.urges) || 0, urgeDates.length);
-  return {
-    habit: S.logs.filter(l => !l.skipped && inR(l.log_date)).length,
-    urge: urges,
-    focusMin: S.focus.filter(f => inR(dOf(f.created_at))).reduce((a,f) => a + (+f.minutes || 0), 0),
-    task: S.tasks.filter(t => t.done && inR(t.task_date) && (!since || t.task_date <= localDate())).length,
-    journal: S.journal.filter(j => inR(j.entry_date)).length,
-    goal: S.goals.filter(g => g.status==='done' && (!since || inR(dOf(g.completed_at)))).length,
-    milestone: since ? 0 : S.milestones.filter(m => m.done).length,
-    lesson: S.lessons.filter(l => l.done && (!since || inR(dOf(l.done_at)))).length,
-  };
+function xpCalc(since){
+  const L = t => t ? localDate(new Date(t)) : null, now = new Date().toISOString(), day = {};
+  const bump = (d, k, n = 1) => { if(!d || (since && d < since)) return; (day[d] ||= {}); day[d][k] = (day[d][k] || 0) + n; };
+  S.logs.forEach(l => { if(l.skipped) return; const g = daysBetween(l.log_date, L(l.created_at || now)); if(g >= 0 && g <= 1) bump(l.log_date, 'habit'); });
+  S.tasks.forEach(t => { if(!t.done || (t.duration ?? 30) < 15) return; const da = t.done_at ? L(t.done_at) : t.task_date, g = daysBetween(t.task_date, da); if(g >= -1 && g <= 1) bump(da, 'task'); });
+  S.focus.forEach(f => bump(L(f.created_at), 'focus', Math.min(+f.minutes || 0, XP_SESSION_MAX)));
+  (S.profile.settings?.nofap?.ul || []).forEach(u => bump(L(u), 'urge'));
+  S.journal.forEach(j => { const g = daysBetween(j.entry_date, L(j.created_at || now)); if(g >= 0 && g <= 1) bump(j.entry_date, 'journal'); });
+  S.milestones.forEach(m => { if(m.done) bump(L(m.done_at || m.created_at), 'milestone'); });
+  S.lessons.forEach(l => { if(l.done && l.done_at) bump(L(l.done_at), 'lesson'); });
+  let total = 0;
+  Object.values(day).forEach(p => { let x = Math.min(p.focus || 0, XP_FOCUS_MAX); Object.entries(XP_CAPS).forEach(([k, [pts, cap]]) => x += Math.min(p[k] || 0, cap) * pts); total += Math.min(x, XP_DAY_MAX); });
+  const weeks = new Set();
+  S.goals.forEach(g => { if(g.status !== 'done' || !g.completed_at || new Date(g.completed_at) - new Date(g.created_at) < 7*864e5) return; const d = L(g.completed_at); if(since && d < since) return; weeks.add(mondayOf(d)); });
+  return total + weeks.size * XP_PTS.goal;
 }
-const xpOf = p => Object.entries(p).reduce((a, [k, n]) => a + n * (XP_PTS[k] || 0), 0);
-function xp(){ return xpOf(xpParts()); }
+/* The server total is the reference; local changes since the last sync are added on top for instant feedback. */
+function xp(){ const c = xpCalc(); return S.srv ? Math.max(0, S.srv.xp + c - S.srv.base) : c; }
+const tzName = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } };
+async function xpSync(){
+  try { const { data, error } = await sb.rpc('vow_my_stats', { p_tz: tzName() }); if(error) throw error; S.srv = { xp:+data.xp || 0, base:xpCalc(), stats:data }; renderSide(); }
+  catch { S.srv = null; }
+}
 function rankOf(x){
   x = Math.max(0, +x || 0);
   let i = RANKS.length - 1; while(i > 0 && x < RANKS[i][1]) i--;
@@ -1255,7 +1269,8 @@ function rankInfo(){
     <div class="rk-cols">
       <div class="rk-box"><h4>3 niveaux par rang</h4><div class="rk-tiers">${ROMAN.map((t, k) => `<div><i class="rk-bars" style="--rc:${RANKS[3][2]}">${[0,1,2].map(n => `<u class="${n<=k?'on':''}"></u>`).join('')}</i><b>Brasier ${t}</b><small>${['Tu entres dans le rang','Tu progresses','Prêt à monter'][k]}</small></div>`).join('')}</div>
         <p class="muted small">Chaque rang se divise en I, II et III. Le dernier rang, Vœu éternel, est unique.</p></div>
-      <div class="rk-box"><h4>Comment gagner des XP</h4><div class="rk-rules">${XP_RULES.map(([l, p]) => `<div><span>${l}</span><b>+${p}</b></div>`).join('')}</div></div>
+      <div class="rk-box"><h4>Comment gagner des XP</h4><div class="rk-rules">${XP_RULES.map(([l, p, c]) => `<div><span>${l}<small>${c}</small></span><b>+${p}</b></div>`).join('')}</div>
+        <p class="muted small">Pour que ce soit juste entre tous : seules les actions faites <b>le jour même</b> comptent, et une journée rapporte au maximum <b>${XP_DAY_MAX} XP</b>. Les points sont calculés par le serveur.</p></div>
     </div></div>`);
   $('#modal').classList.add('wide');
 }
@@ -1567,7 +1582,7 @@ function taskForm(t, date){
   if(t) $('#tDefer').onclick = async () => { const nd = addDays(t.task_date > localDate() ? t.task_date : localDate(), 1); try { await q(sb.from('tasks').update({task_date:nd}).eq('id',t.id)); t.task_date = nd; closeModal(); render(); toast('Tâche reportée à demain'); } catch {} };
   if(t) $('#tDel').onclick = async () => { await q(sb.from('tasks').delete().eq('id',t.id)); S.tasks = S.tasks.filter(x=>x.id!==t.id); closeModal(); render(); toast('Tâche supprimée'); };
 }
-async function toggleTask(id){ const t = S.tasks.find(x=>x.id===id); if(!t || t._busy) return; t._busy = true; t.done = !t.done; render(); try { await q(sb.from('tasks').update({done:t.done}).eq('id',id)); } catch { t.done = !t.done; render(); } finally { delete t._busy; } }
+async function toggleTask(id){ const t = S.tasks.find(x=>x.id===id); if(!t || t._busy) return; t._busy = true; t.done = !t.done; t.done_at = t.done ? new Date().toISOString() : null; render(); try { await q(sb.from('tasks').update({done:t.done}).eq('id',id)); } catch { t.done = !t.done; render(); } finally { delete t._busy; } }
 async function replan(){
   const today = localDate(), ids = S.tasks.filter(t=>t.task_date<today && !t.done).map(t=>t.id); if(!ids.length) return;
   await q(sb.from('tasks').update({task_date:today}).in('id', ids));
@@ -1654,15 +1669,15 @@ function editWheel(){
 
 /* ---------- Classement entre membres (table leaderboard, migration_v6.sql) ----------
    Partagé : nom affiché, niveau, XP total, XP de la semaine. Rien d'autre. Participation volontaire. */
-const LB = { state:'idle', rows:[], at:0, tab:'week' };
+const LB = { state:'idle', rows:[], at:0, tab:'reg' };
 const lbJoined = () => S.profile.settings?.leaderboard === true;
-function weekXp(){ return xpOf(xpParts(mondayOf(localDate()))); }
+const lbNoFn = e => /PGRST202|42883/.test(e?.code||'') || /could not find the function/i.test(e?.message||'');
 const lbMissing = e => /42P01|PGRST205/.test(e?.code||'') || /could not find the table/i.test(e?.message||'');
 const lbDenied = e => (e?.code||'') === '42501' || /permission denied/i.test(e?.message||'');
 async function lbSyncMe(){
-  const L = levelInfo();
-  const { error } = await sb.from('leaderboard').upsert({ user_id:user.id, display_name:(dispName() || 'Membre').slice(0,40), level:L.lvl, xp:L.xp, week_start:mondayOf(localDate()), week_xp:weekXp(), updated_at:new Date().toISOString() });
+  const { data, error } = await sb.rpc('refresh_my_score', { p_tz: tzName(), p_name: (dispName() || '').slice(0, 40) || null });
   if(error) throw error;
+  const row = Array.isArray(data) ? data[0] : data; if(row) S.srv = { xp:+row.xp || 0, base:xpCalc(), stats:row };
 }
 async function lbRefresh(force){
   if(!lbJoined() || !user) return;
@@ -1670,36 +1685,43 @@ async function lbRefresh(force){
   LB.state = 'loading'; LB.at = Date.now();
   try {
     await lbSyncMe();
-    const { data, error } = await sb.from('leaderboard').select('user_id,display_name,level,xp,week_start,week_xp').order('xp', { ascending:false }).limit(100);
+    const { data, error } = await sb.from('leaderboard').select('user_id,display_name,xp,week_start,week_xp,kept,commitments,regularity').order('xp', { ascending:false }).limit(200);
     if(error) throw error;
     LB.rows = data || []; LB.state = 'ok';
-  } catch(e){ LB.state = lbMissing(e) ? 'missing' : lbDenied(e) ? 'denied' : 'err'; LB.err = e?.message || ''; }
+  } catch(e){ LB.state = lbNoFn(e) ? 'needv7' : lbMissing(e) ? 'missing' : lbDenied(e) ? 'denied' : 'err'; LB.err = e?.message || ''; }
+  renderSide();
   lbPaint();
 }
 function lbPaint(){ const box = $('#lbBox'); if(box){ box.innerHTML = lbHtml(); lbBind(); } }
 function lbHtml(){
-  const head = `<div class="lb-head"><h3>${ic('trophy',18)}Classement<button type="button" class="lb-info" id="lbInfo" aria-label="Les rangs VOW et comment gagner des points" title="Rangs et points">${ic('info',17)}</button></h3>${lbJoined() && LB.state==='ok' ? `<div class="seg lb-tabs" role="tablist">${[['week','Semaine'],['all','Total']].map(([k,l]) => `<button type="button" role="tab" aria-selected="${LB.tab===k}" class="${LB.tab===k?'on':''}" data-lbtab="${k}">${l}</button>`).join('')}</div>` : ''}</div>`;
-  if(!lbJoined()) return `<div class="card lb">${head}<p class="muted small">Compare tes progrès avec les autres membres de VOW : XP de la semaine et niveau.</p>
-    <p class="muted small">Seuls ton nom, ton niveau et tes XP sont partagés. Jamais ta discipline, ton argent ni ton journal.</p>
+  const head = `<div class="lb-head"><h3>${ic('trophy',18)}Classement<button type="button" class="lb-info" id="lbInfo" aria-label="Les rangs VOW et comment gagner des points" title="Rangs et points">${ic('info',17)}</button></h3></div>${lbJoined() && LB.state==='ok' ? `<div class="seg lb-tabs" role="tablist" aria-label="Type de classement">${[['reg','Régularité'],['week','XP semaine'],['all','XP total']].map(([k,l]) => `<button type="button" role="tab" aria-selected="${LB.tab===k}" class="${LB.tab===k?'on':''}" data-lbtab="${k}">${l}</button>`).join('')}</div>` : ''}`;
+  if(!lbJoined()) return `<div class="card lb">${head}<p class="muted small">Compare-toi aux autres membres de VOW : régularité de la semaine, XP et rang. Les points sont calculés par le serveur, avec des plafonds par jour : impossible de tricher.</p>
+    <p class="muted small">Seuls ton nom, tes XP et ta régularité sont partagés. Jamais le détail de ta discipline, ton argent ni ton journal.</p>
     <button class="btn" id="lbJoin" style="width:100%">${ic('trophy',16)}Rejoindre le classement</button></div>`;
+  if(LB.state==='needv7') return `<div class="card lb">${head}<p class="muted small">Le classement équitable n'est pas encore activé sur la base de données.</p><p class="small">Exécute <b>migration_v7.sql</b> dans Supabase → SQL Editor, puis recharge la page.</p><button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
   if(LB.state==='missing') return `<div class="card lb">${head}<p class="muted small">Le classement n'est pas encore activé sur la base de données.</p><p class="small">Exécute <b>migration_v6.sql</b> dans Supabase → SQL Editor, puis recharge la page.</p><button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
   if(LB.state==='denied') return `<div class="card lb">${head}<p class="muted small">La table existe, mais les membres n'ont pas encore le droit d'y accéder.</p><p class="small">Exécute dans Supabase → SQL Editor :</p><pre class="lb-sql">grant select, insert, update, delete
 on public.leaderboard to authenticated;</pre><button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
   if(LB.state==='err') return `<div class="card lb">${head}<p class="muted small">Impossible de charger le classement.</p>${LB.err ? `<p class="muted small">${esc(LB.err)}</p>` : ''}<button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
   if(LB.state!=='ok') return `<div class="card lb">${head}<p class="muted small">Chargement…</p></div>`;
-  const m = mondayOf(localDate()), wk = LB.tab==='week';
-  const val = r => wk ? (r.week_start===m ? r.week_xp : 0) : r.xp;
-  const rows = [...LB.rows].sort((a,b) => val(b)-val(a) || b.xp-a.xp);
-  const meIdx = rows.findIndex(r => r.user_id===user.id);
-  const shown = rows.slice(0, 10); if(meIdx >= 10) shown.push(rows[meIdx]);
-  const row = r => { const i = rows.indexOf(r), me = r.user_id===user.id, nm = esc(r.display_name||'Membre');
-    return `<li class="lb-row ${me?'me':''} ${i<3?'top':''}"><span class="lb-rank">${i+1}</span><span class="lb-av" aria-hidden="true">${esc((r.display_name||'?').trim().charAt(0).toUpperCase())}</span>
-      <span class="lb-name"><b>${nm}${me?' <em>(toi)</em>':''}</b><small class="lb-rk">${rankBadge(rankOf(r.xp).i, 16)}${rankOf(r.xp).name}</small></span><span class="lb-xp num">${val(r)}<small> XP</small></span></li>`; };
-  const n = rows.length;
+  const m = mondayOf(localDate()), tab = LB.tab, cur = r => r.week_start === m;
+  const val = r => tab==='reg' ? (cur(r) ? r.regularity : null) : tab==='week' ? (cur(r) ? r.week_xp : 0) : r.xp;
+  const rows = [...LB.rows].sort((a,b) => { const x = val(a), y = val(b); if(x === null || y === null) return (x === null) - (y === null) || b.xp - a.xp; return y - x || (tab==='reg' ? (cur(b) ? b.kept : 0) - (cur(a) ? a.kept : 0) : 0) || b.xp - a.xp; });
+  const ranked = rows.filter(r => val(r) !== null), meIdx = ranked.findIndex(r => r.user_id===user.id);
+  const shown = rows.slice(0, 10), me = rows.find(r => r.user_id===user.id); if(me && !shown.includes(me)) shown.push(me);
+  const cell = r => { const v = val(r);
+    if(tab==='reg') return v === null ? `<span class="lb-xp muted" title="Moins de 5 engagements cette semaine">—</span>` : `<span class="lb-xp num">${v}<small> %</small><i class="lb-sub">${r.kept}/${r.commitments}</i></span>`;
+    return `<span class="lb-xp num">${v}<small> XP</small></span>`; };
+  const row = r => { const k = ranked.indexOf(r), isMe = r.user_id===user.id, nm = esc(r.display_name||'Membre'), rk = rankOf(r.xp);
+    return `<li class="lb-row ${isMe?'me':''} ${k>=0 && k<3?'top':''} ${k===0?'first':''}"><span class="lb-rank">${k>=0 ? k+1 : '–'}</span><span class="lb-av" aria-hidden="true">${esc((r.display_name||'?').trim().charAt(0).toUpperCase())}</span>
+      <span class="lb-name"><b>${nm}${isMe?' <em>(toi)</em>':''}</b><small class="lb-rk">${rankBadge(rk.i, 16)}${rk.name}</small></span>${cell(r)}</li>`; };
+  const n = ranked.length;
+  const note = tab==='reg' ? 'Engagements tenus cette semaine (5 minimum pour être classé)' : tab==='week' ? 'Remis à zéro chaque lundi' : 'Depuis le début';
   return `<div class="card lb">${head}
-    ${n < 2 ? `<p class="muted small">Tu es seul pour l'instant. Invite d'autres membres à rejoindre le classement.</p>` : ''}
+    ${LB.rows.length < 2 ? `<p class="muted small">Tu es seul pour l'instant. Invite d'autres membres à rejoindre le classement.</p>` : ''}
     <ol class="lb-list">${shown.map(row).join('')}</ol>
-    <div class="lb-foot"><span class="muted small">${meIdx>=0 ? `Ta position : <b>${meIdx+1}${meIdx===0?'er':'e'}</b> sur ${n}` : ''}${wk ? ' · remis à zéro chaque lundi' : ''}</span><button class="link small" id="lbLeave">Quitter</button></div></div>`;
+    <p class="muted small lb-note">${note}</p>
+    <div class="lb-foot"><span class="muted small">${meIdx>=0 ? `Ta position : <b>${meIdx+1}${meIdx===0?'er':'e'}</b> sur ${n}` : tab==='reg' ? 'Pas encore classé cette semaine' : ''}</span><button class="link small" id="lbLeave">Quitter</button></div></div>`;
 }
 function lbBind(){
   $('#lbJoin') && ($('#lbJoin').onclick = async () => {
@@ -1846,7 +1868,7 @@ async function setGoalStatus(id, status){
 }
 async function deleteGoal(id){ if(!await ask('Supprimer cet objectif ?','Ses étapes seront aussi supprimées. Cette action est définitive.')) return; await q(sb.from('goals').delete().eq('id',id)); S.goals = S.goals.filter(g=>g.id!==id); S.milestones = S.milestones.filter(m=>m.goal_id!==id); closeModal(); render(); }
 async function addMilestone(goal_id, title){ const pos = goalMs(goal_id).length; const d = await q(sb.from('milestones').insert({goal_id,title,position:pos}).select().single()); S.milestones.push(d); await syncProgress(goal_id); return d; }
-async function toggleMilestone(id){ const m = S.milestones.find(x=>x.id===id); if(!m || m._busy) return; m._busy = true; m.done = !m.done; render(); try { await q(sb.from('milestones').update({done:m.done}).eq('id',id)); await syncProgress(m.goal_id); } catch { m.done = !m.done; render(); } finally { delete m._busy; } }
+async function toggleMilestone(id){ const m = S.milestones.find(x=>x.id===id); if(!m || m._busy) return; m._busy = true; m.done = !m.done; m.done_at = m.done ? new Date().toISOString() : null; render(); try { await q(sb.from('milestones').update({done:m.done}).eq('id',id)); await syncProgress(m.goal_id); } catch { m.done = !m.done; render(); } finally { delete m._busy; } }
 async function deleteMilestone(id){ const m = S.milestones.find(x=>x.id===id); if(!m) return; await q(sb.from('milestones').delete().eq('id',id)); S.milestones = S.milestones.filter(x=>x.id!==id); await syncProgress(m.goal_id); render(); }
 async function syncProgress(goal_id){ const g = S.goals.find(x=>x.id===goal_id); if(!g) return; const ms = goalMs(goal_id); if(!ms.length) return; const p = Math.round(ms.filter(m=>m.done).length/ms.length*100); if(p!==g.progress){ await q(sb.from('goals').update({progress:p}).eq('id',goal_id)); g.progress=p; } }
 
@@ -1933,7 +1955,7 @@ async function toggleHabit(hid, date, noRender){
   if(tmp){ const s = streak(hid); if(s>0 && s%7===0) toast(`Série de ${s} jours`); }
   try {
     if(ex) await q(sb.from('habit_logs').delete().eq('id',ex.id));
-    else Object.assign(tmp, await q(sb.from('habit_logs').insert({habit_id:hid, log_date:date}).select('id,habit_id,log_date,skipped').single()));
+    else Object.assign(tmp, await q(sb.from('habit_logs').insert({habit_id:hid, log_date:date}).select('id,habit_id,log_date,skipped,created_at').single()));
   } catch {
     if(ex) S.logs.push(ex); else S.logs = S.logs.filter(l=>l!==tmp);
     logsChanged(); render();
@@ -1942,8 +1964,8 @@ async function toggleHabit(hid, date, noRender){
 async function skipHabit(hid, date){
   const ex = logOf(hid, date);
   if(ex && ex.skipped){ await q(sb.from('habit_logs').delete().eq('id',ex.id)); S.logs = S.logs.filter(l=>l!==ex); }
-  else if(ex){ Object.assign(ex, await q(sb.from('habit_logs').update({skipped:true}).eq('id',ex.id).select('id,habit_id,log_date,skipped').single())); }
-  else { S.logs.push(await q(sb.from('habit_logs').insert({habit_id:hid, log_date:date, skipped:true}).select('id,habit_id,log_date,skipped').single())); toast('Jour sauté — ta série est préservée'); }
+  else if(ex){ Object.assign(ex, await q(sb.from('habit_logs').update({skipped:true}).eq('id',ex.id).select('id,habit_id,log_date,skipped,created_at').single())); }
+  else { S.logs.push(await q(sb.from('habit_logs').insert({habit_id:hid, log_date:date, skipped:true}).select('id,habit_id,log_date,skipped,created_at').single())); toast('Jour sauté — ta série est préservée'); }
   logsChanged();
 }
 
@@ -2586,7 +2608,7 @@ function nfRelapse(){
 }
 async function nfWon(){
   const d = nfData(), ul = [new Date().toISOString(), ...(d.ul||[])].slice(0, 300);
-  closeModal(); await nfSave({ urges:(d.urges||0) + 1, ul });
+  closeModal(); sb.from('urge_logs').insert({}).then(() => {}, () => {}); await nfSave({ urges:(d.urges||0) + 1, ul });
   toast('Bien joué. Une envie de moins.');
 }
 function nfInsights(d){
@@ -2777,7 +2799,7 @@ const TOOL_IMPL = {
   },
   async log_habit(a){
     const h = habitById(a.habit_id); if(!h) return {error:'habit_id inconnu'}; const d = isDate(a.date)?a.date:localDate();
-    if(!isDone(h.id,d)){ const ex = logOf(h.id,d); if(ex){ await q(sb.from('habit_logs').delete().eq('id',ex.id)); S.logs = S.logs.filter(l=>l!==ex); } S.logs.push(await q(sb.from('habit_logs').insert({habit_id:h.id, log_date:d}).select('id,habit_id,log_date,skipped').single())); logsChanged(); }
+    if(!isDone(h.id,d)){ const ex = logOf(h.id,d); if(ex){ await q(sb.from('habit_logs').delete().eq('id',ex.id)); S.logs = S.logs.filter(l=>l!==ex); } S.logs.push(await q(sb.from('habit_logs').insert({habit_id:h.id, log_date:d}).select('id,habit_id,log_date,skipped,created_at').single())); logsChanged(); }
     return { ok:true, summary:`« ${h.name} » cochée (${d})` };
   },
   async create_task(a){
