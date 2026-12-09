@@ -218,7 +218,7 @@ body:not(.light) .seg>button.on,body:not(.light) .seg>label>input:checked+span{b
 .msadd{display:flex;align-items:center;gap:11px;color:var(--accent);padding-top:6px}
 .msadd input{background:none;padding:6px 0;border-radius:0}
 .msadd input:focus{box-shadow:none;background:none}
-.goal .gmain{display:flex;flex-direction:column;gap:16px;min-width:0}
+.goal .gmain{display:flex;flex-direction:column;gap:14px;min-width:0}
 .gmeta{font-size:13px;color:var(--text2);margin-top:4px}
 .gmeta .gprio{color:var(--text);font-weight:600}
 .gwhy{font-size:14px;color:var(--text2);border-left:2px solid var(--sep);padding-left:10px}
@@ -226,7 +226,8 @@ body:not(.light) .seg>button.on,body:not(.light) .seg>label>input:checked+span{b
 .gprog .gleft{font-size:13px;color:var(--text2)}
 .gprog .bar{margin-top:9px;height:6px}
 .gstat{display:inline-block;margin-top:8px;font-size:12px;color:var(--text2)}.gstat.ahead,.gstat.on{color:var(--accent)}.gstat.behind{color:var(--red);font-weight:600}
-.gnext{background:var(--fill2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.gnext{background:var(--fill2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.gnrow{display:flex;align-items:center;gap:12px}.gnrow .chk{width:24px;height:24px;flex:none}.gnrow .gnt{flex:1;min-width:0}.gnrow .btn{flex:none}
 .gnext .eyebrow{margin:0}
 .gnext .gnt{font-size:16px;font-weight:600;letter-spacing:-.2px}
 .gsteps summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text2);padding:4px 0;border-radius:8px}
@@ -1510,7 +1511,8 @@ VIEWS.goals = () => {
   const act = S.goals.filter(g=>g.status==='active'), pcs = act.map(pace).filter(Boolean), late = pcs.filter(p=>p.key==='behind').length;
   const hasOther = S.goals.some(g=>g.status!=='active');
   if(!hasOther) goalFilter = 'active';
-  const list = S.goals.filter(g => goalFilter==='all' || g.status===goalFilter);
+  const PR = {haute:0,moyenne:1,basse:2}, ST = {active:0,paused:1,done:2};
+  const list = S.goals.filter(g => goalFilter==='all' || g.status===goalFilter).sort((a,b) => (ST[a.status]??0)-(ST[b.status]??0) || (PR[a.priority]??1)-(PR[b.priority]??1) || (a.target_date||'9999').localeCompare(b.target_date||'9999'));
   const sub = act.length ? `${plur(act.length,'objectif en cours','objectifs en cours')}${pcs.length ? ' · ' + (late ? `<span style="color:var(--red)">${late} en retard</span>` : (pcs.length>1?'tous dans les temps':'dans les temps')) : ''}` : 'Fixe un objectif, découpe-le en étapes, avance chaque semaine.';
   $('#main').innerHTML = `
   ${head('Objectifs', sub, `<button class="btn" id="newGoal">${ic('plus',17,2.4)}Objectif</button>`)}
@@ -1536,15 +1538,15 @@ function goalCard(g, wide){
   if(g.status==='done') left = 'Atteint' + (g.completed_at ? ` le ${fmtDate(localDate(new Date(g.completed_at)),{day:'numeric',month:'long'})}` : '');
   else if(g.status==='paused') left = 'En pause';
   else if(d!==null){ left = d<0 ? `${plur(-d,'jour','jours')} de retard` : d===0 ? "Échéance aujourd'hui" : `${plur(d,'jour restant','jours restants')}`; if(d<0) leftC = 'color:var(--red)'; }
-  const status = g.status==='active' && pc ? `<span class="gstat ${pc.key}">${pc.label}</span>` : '';
+  const status = g.status==='active' && pc && pc.key!=='on' ? `<span class="gstat ${pc.key}">${pc.label}</span>` : '';
   const count = ms.length ? `<b>${done}</b> / ${plur(ms.length,'étape','étapes')}` : `<b>${p} %</b>`;
   const marker = pc && pc.expected >= 3 && pc.expected <= 97 ? `<b class="pace" style="left:${pc.expected}%" title="Où tu devrais être aujourd'hui : ${pc.expected} %"></b>` : '';
   const stepRow = m => `<div class="ms ${m.done?'done':''}">${chk(m.done,`data-ms="${m.id}"`,'var(--accent)',false,m.done?'Marquer comme à faire':'Marquer comme faite')}<span>${esc(m.title)}</span><button class="x" data-msdel="${m.id}" aria-label="Supprimer l'étape « ${esc(m.title)} »">${ic('x',15)}</button></div>`;
   const add = g.status!=='done' ? `<div class="msadd">${ic('plus',20,2.2)}<input data-msadd="${g.id}" placeholder="Ajouter une étape" aria-label="Ajouter une étape à « ${esc(g.title)} »"></div>` : '';
-  const nextBox = next ? `<div class="gnext"><div class="eyebrow">Prochaine étape</div><div class="gnt">${esc(next.title)}</div>
-      <div class="row wrap" style="gap:8px"><button class="btn sm" data-msnext="${next.id}">${ic('check',15,2.4)}C'est fait</button><button class="btn sm gray" data-msplan="${next.id}">${ic('calendar',15)}Planifier</button></div></div>`
+  const nextBox = next ? `<div class="gnext"><div class="eyebrow">Prochaine étape</div>
+      <div class="gnrow">${chk(false,`data-msnext="${next.id}"`,'var(--accent)',false,`Marquer « ${esc(next.title)} » comme faite`)}<div class="gnt">${esc(next.title)}</div><button class="btn sm gray" data-msplan="${next.id}">${ic('calendar',15)}Planifier</button></div></div>`
     : (!ms.length && g.status!=='done') ? `<div class="gnext empty-step"><div class="gnt">Pas encore d'étapes</div><div class="muted small">Découpe l'objectif en petites actions : la progression se calcule toute seule.</div>
-      <div class="row wrap" style="gap:8px"><button class="btn sm" data-gai="${g.id}">${ic('sparkles',15)}Découper avec l'IA</button></div>${add}</div>` : '';
+      <div class="row wrap" style="gap:8px"><button class="btn sm gray" data-gai="${g.id}">${ic('sparkles',15)}Découper avec l'IA</button></div>${add}</div>` : '';
   const steps = ms.length ? (wide ? `<div class="gsteps gs-wide"><div class="eyebrow">Toutes les étapes</div>${ms.map(stepRow).join('')}${add}</div>` : '')
       + `<details class="gsteps ${wide?'gs-narrow':''}" data-gsteps="${g.id}" ${goalOpen.has(g.id)?'open':''}><summary>${ic('chevR',15)}Voir les ${plur(ms.length,'étape','étapes')}</summary>${ms.map(stepRow).join('')}${add}</details>` : '';
   return `<div class="card goal ${g.status==='done'?'isdone':''} ${wide?'wide span2':''}">
