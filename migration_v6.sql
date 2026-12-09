@@ -18,6 +18,10 @@ create table if not exists public.leaderboard (
 
 alter table public.leaderboard enable row level security;
 
+-- Droits d'accès pour les membres connectés (obligatoire sur ce projet)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.leaderboard to authenticated;
+
 -- Tous les membres connectés voient le classement
 drop policy if exists "lb_read" on public.leaderboard;
 create policy "lb_read" on public.leaderboard for select to authenticated using (true);
@@ -29,3 +33,6 @@ drop policy if exists "lb_update" on public.leaderboard;
 create policy "lb_update" on public.leaderboard for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 drop policy if exists "lb_delete" on public.leaderboard;
 create policy "lb_delete" on public.leaderboard for delete to authenticated using (auth.uid() = user_id);
+
+-- Recharge le cache de l'API pour voir la table tout de suite
+notify pgrst, 'reload schema';

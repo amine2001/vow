@@ -457,6 +457,7 @@ body.light .alert{background:rgba(242,242,247,.94)}
 @media(max-width:1250px){.today-grid{grid-template-columns:minmax(0,1fr)}.today-side{position:static;max-width:780px;margin-top:8px}}
 .lb{display:flex;flex-direction:column;gap:12px;padding:18px}
 .lb p{margin:0}
+.lb-sql{margin:0;padding:10px 12px;border-radius:10px;background:var(--fill2);font-size:12px;white-space:pre-wrap;user-select:all}
 .lb-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lb-head h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0}
 .lb-tabs button{font-size:12px;padding:4px 10px}
@@ -1540,7 +1541,8 @@ function weekXp(){
     + S.goals.filter(g => g.status==='done' && g.completed_at && inW(localDate(new Date(g.completed_at)))).length*150
     + S.lessons.filter(l => l.done && l.done_at && inW(localDate(new Date(l.done_at)))).length*8;
 }
-const lbMissing = e => /42P01|PGRST205|leaderboard|schema cache/i.test((e?.code||'') + ' ' + (e?.message||''));
+const lbMissing = e => /42P01|PGRST205/.test(e?.code||'') || /could not find the table/i.test(e?.message||'');
+const lbDenied = e => (e?.code||'') === '42501' || /permission denied/i.test(e?.message||'');
 async function lbSyncMe(){
   const L = levelInfo();
   const { error } = await sb.from('leaderboard').upsert({ user_id:user.id, display_name:(dispName() || 'Membre').slice(0,40), level:L.lvl, xp:L.xp, week_start:mondayOf(localDate()), week_xp:weekXp(), updated_at:new Date().toISOString() });
@@ -1555,7 +1557,7 @@ async function lbRefresh(force){
     const { data, error } = await sb.from('leaderboard').select('user_id,display_name,level,xp,week_start,week_xp').order('xp', { ascending:false }).limit(100);
     if(error) throw error;
     LB.rows = data || []; LB.state = 'ok';
-  } catch(e){ LB.state = lbMissing(e) ? 'missing' : 'err'; LB.err = e?.message || ''; }
+  } catch(e){ LB.state = lbMissing(e) ? 'missing' : lbDenied(e) ? 'denied' : 'err'; LB.err = e?.message || ''; }
   lbPaint();
 }
 function lbPaint(){ const box = $('#lbBox'); if(box){ box.innerHTML = lbHtml(); lbBind(); } }
@@ -1565,7 +1567,9 @@ function lbHtml(){
     <p class="muted small">Seuls ton nom, ton niveau et tes XP sont partagés. Jamais ta discipline, ton argent ni ton journal.</p>
     <button class="btn" id="lbJoin" style="width:100%">${ic('trophy',16)}Rejoindre le classement</button></div>`;
   if(LB.state==='missing') return `<div class="card lb">${head}<p class="muted small">Le classement n'est pas encore activé sur la base de données.</p><p class="small">Exécute <b>migration_v6.sql</b> dans Supabase → SQL Editor, puis recharge la page.</p><button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
-  if(LB.state==='err') return `<div class="card lb">${head}<p class="muted small">Impossible de charger le classement.</p><button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
+  if(LB.state==='denied') return `<div class="card lb">${head}<p class="muted small">La table existe, mais les membres n'ont pas encore le droit d'y accéder.</p><p class="small">Exécute dans Supabase → SQL Editor :</p><pre class="lb-sql">grant select, insert, update, delete
+on public.leaderboard to authenticated;</pre><button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
+  if(LB.state==='err') return `<div class="card lb">${head}<p class="muted small">Impossible de charger le classement.</p>${LB.err ? `<p class="muted small">${esc(LB.err)}</p>` : ''}<button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
   if(LB.state!=='ok') return `<div class="card lb">${head}<p class="muted small">Chargement…</p></div>`;
   const m = mondayOf(localDate()), wk = LB.tab==='week';
   const val = r => wk ? (r.week_start===m ? r.week_xp : 0) : r.xp;
