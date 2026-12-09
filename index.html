@@ -2969,7 +2969,26 @@ const plClone = x => JSON.parse(JSON.stringify(x));
 const plStore = () => S.profile.settings?.planning?.weeks || {};
 function plInherited(m){ const w = plStore(), ks = Object.keys(w).filter(k => k < m).sort(); return ks.length ? w[ks[ks.length-1]] : [[],[],[],[],[],[],[]]; }
 const plWeek = (m = plMonday) => plStore()[m] || plInherited(m);
-function plMerge(list){ const out = []; [...list].sort((a,b) => a.s-b.s).forEach(b => { const l = out[out.length-1]; if(l && l.e >= b.s){ l.e = Math.max(l.e, b.e); if(!l.n && b.n) l.n = b.n; } else out.push(b.n ? { s:b.s, e:b.e, n:b.n } : { s:b.s, e:b.e }); }); return out; }
+/* Slots never merge. The slot just created or moved (flag _mv) goes to the free place closest to where it was dropped;
+   the others keep their place (pushed down only if they overlap, e.g. old data). */
+function plMerge(list){
+  const clean = b => b.n ? { s:b.s, e:b.e, n:b.n } : { s:b.s, e:b.e };
+  const mv = list.find(b => b._mv), out = [];
+  [...list].filter(b => b !== mv).sort((a,b) => a.s-b.s).forEach(b => { const x = clean(b), l = out[out.length-1];
+    if(l && x.s < l.e){ const len = x.e - x.s; x.s = l.e; x.e = Math.min(PL_END, x.s + len); }
+    if(x.e - x.s >= PL_STEP) out.push(x); });
+  if(mv){
+    const x = clean(mv), len = x.e - x.s; let best = null;
+    const edges = [PL_START, ...out.flatMap(o => [o.s, o.e]), PL_END];
+    for(let k = 0; k < edges.length; k += 2){
+      const a = edges[k], z = edges[k+1], room = z - a; if(room < PL_STEP*2) continue;
+      const L = Math.min(len, room), pos = Math.max(a, Math.min(z - L, x.s)), cost = Math.abs(pos - x.s) + (len - L)*2;
+      if(!best || cost < best.cost) best = { s:pos, e:pos + L, cost };
+    }
+    if(best){ x.s = best.s; x.e = best.e; out.push(x); out.sort((a,b) => a.s-b.s); }
+  }
+  return out;
+}
 /* shades of green for several slots in one day: lime (first) to dark green (last) */
 function plShade(k, n){ if(n < 2) return '#C6F432'; const t = k/(n-1), a = [0xC6,0xF4,0x32], z = [0x5F,0x7D,0x00]; return '#' + a.map((v,j) => Math.round(v + (z[j]-v)*t).toString(16).padStart(2,'0')).join(''); }
 const PL_NAMES = ['Travail', 'Deep work', 'Études', 'Sport', 'Formation', 'Projet perso', 'Famille'];
@@ -3090,7 +3109,7 @@ VIEWS.planning = () => {
       else { const end = plSnap(at(e)); a = Math.min(start, end); b = Math.max(start, end); if(b - a < 30) b = a + 60; }
       start = null; ghost?.remove(); ghost = null;
       b = Math.min(PL_END, b); if(b - a < PL_STEP) a = b - 60;
-      plSel = null; plEdit(w => { w[day] = w[day].concat({ s:a, e:b }); });
+      plSel = null; plEdit(w => { w[day] = w[day].concat({ s:a, e:b, _mv:true }); });
     };
     col.addEventListener('pointerup', finish);
     col.addEventListener('pointercancel', () => { start = null; ghost?.remove(); ghost = null; });
@@ -3121,7 +3140,7 @@ VIEWS.planning = () => {
         el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
         el.classList.remove('dragging');
         if(!moved){ if(wasSel && !resize) return plName(day, i); plSel = { day, i }; render(); $(`.pl-blk[data-d="${day}"][data-i="${i}"]`)?.focus(); return; }
-        plSel = null; plEdit(w => { w[day].splice(i, 1, { ...b, s, e:en }); });
+        plSel = null; plEdit(w => { w[day].splice(i, 1, { ...b, s, e:en, _mv:true }); });
       };
       el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     });
@@ -3134,7 +3153,7 @@ VIEWS.planning = () => {
       let s = b.s, en = b.e;
       if(e.shiftKey) en = Math.max(b.s + PL_STEP*2, Math.min(PL_END, b.e + d));
       else { s = Math.max(PL_START, Math.min(PL_END - (b.e - b.s), b.s + d)); en = s + (b.e - b.s); }
-      plSel = { day, i }; plEdit(w => { w[day].splice(i, 1, { ...b, s, e:en }); });
+      plSel = { day, i }; plEdit(w => { w[day].splice(i, 1, { ...b, s, e:en, _mv:true }); });
       const again = [...$$(`.pl-blk[data-d="${day}"]`)].find(x => x.querySelector('.pl-time').textContent === `${plFmt(s)} – ${plFmt(en)}`); again?.focus();
     });
   });
