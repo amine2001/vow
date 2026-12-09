@@ -778,6 +778,7 @@ body.light .hbar{background:#f2f2f7}
 .pl-now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .pl-blk{position:absolute;left:4px;right:4px;border-radius:10px;padding:5px 8px;font-size:12px;color:#3C5000;background:#EEF9C8;border:1.5px solid #B5DB3A;cursor:grab;overflow:hidden;touch-action:none;transition:box-shadow .15s}
 body:not(.light) .pl-blk{color:#E4F8A6;background:rgba(198,244,50,.14);border-color:rgba(198,244,50,.5)}
+.pl-mid{position:absolute;left:0;right:0;border-top:1.5px dashed var(--text3,var(--sep));opacity:.7;pointer-events:none}
 .pl-blk[style*="--pc"]{background:color-mix(in srgb,var(--pc) 28%,#fff);border-color:color-mix(in srgb,var(--pc) 85%,#3C5000)}
 body:not(.light) .pl-blk[style*="--pc"]{background:color-mix(in srgb,var(--pc) 28%,transparent);border-color:color-mix(in srgb,var(--pc) 75%,transparent)}
 .pl-blk .pl-name{display:block;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:36px}
@@ -2850,7 +2851,7 @@ Règles :
 - Utilise les outils pour créer/mettre à jour objectifs, étapes, habitudes, tâches du planning et journal quand il le demande ou l'accepte. Utilise les id exacts fournis. Confirme ensuite ce que tu as fait.
 - Les actions passent UNIQUEMENT par le mécanisme d'appel d'outils. N'écris jamais de JSON, de code, d'id ni de nom d'outil (comme log_habit ou add_transaction) dans ta réponse : l'utilisateur ne doit voir que des phrases normales.
 - Pour planifier sa journée, crée des tâches avec heure (create_task).
-- Planning : ses disponibilités sont dans planning_7_jours (disponibilites = ce qu'il a défini, libre = disponibilités moins ses tâches). Pour proposer des créneaux, appelle find_free_slots puis propose les horaires obtenus ; s'il accepte, crée les tâches avec create_task. Ne propose jamais un horaire hors de ses disponibilités. S'il n'en a défini aucune, invite-le à les ajouter dans la page Planning.
+- Planning : ses disponibilités sont dans planning_7_jours (disponibilites = ce qu'il a défini, libre = disponibilités moins ses tâches). Une journée du planning va de 20:00 la veille à 20:00 ; un horaire précédé d'une date est sur ce jour-là (ex. la nuit). Pour proposer des créneaux, appelle find_free_slots puis propose les horaires obtenus ; s'il accepte, crée les tâches avec create_task. Ne propose jamais un horaire hors de ses disponibilités. S'il n'en a défini aucune, invite-le à les ajouter dans la page Planning.
 - Argent : aide-le à tenir son budget (catégories qui dérapent, charges fixes, épargne). Montants dans sa devise. Tu peux enregistrer une dépense ou un revenu.
 - Chiffres d'argent : utilise UNIQUEMENT les valeurs de money_this_month, sans rien recalculer, avec ces définitions :
   • solde_du_mois = revenus reçus ce mois − toutes les dépenses du mois (c'est le « Vous avez » de la page Argent).
@@ -2961,12 +2962,31 @@ function coachSuggestions(){
 /* ---------- Planning : disponibilités de la semaine ----------
    Stored in profiles.settings.planning = { weeks: { 'YYYY-MM-DD' (monday): [7 × [{s,e}]] } } (minutes).
    A week never edited reuses the last saved week before it; it is saved only when edited. */
-const PL_START = 300, PL_END = 1440, PL_STEP = 15, PL_PX = 44/60;
+/* A planning day lasts 24 h and starts at 20:00 the evening before: column D = D-1 20:00 -> D 20:00.
+   Minutes are relative to 00:00 of D, so -240 = 20:00 the day before, 1320 is never used (22:00 belongs to the next column). */
+const PL_START = -240, PL_END = 1200, PL_STEP = 15, PL_PX = 44/60;
+const plWrap = m => ((m % 1440) + 1440) % 1440;
+/* real date + clock time of minute m in column `col` */
+const plReal = (col, m) => ({ date: addDays(col, Math.floor(m / 1440)), time: fromMin(plWrap(m)) });
 const PL_DAYS = ['LUN','MAR','MER','JEU','VEN','SAM','DIM'], PL_DAYS_LONG = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const mondayOf = d => addDays(d, -((dow(d) + 6) % 7));
 let plMonday = mondayOf(localDate()), plSel = null, plSaveSeq = 0;
 const plClone = x => JSON.parse(JSON.stringify(x));
-const plStore = () => S.profile.settings?.planning?.weeks || {};
+let plConv = null;
+function plConvertWeek(w){
+  const out = [[],[],[],[],[],[],[]];
+  (w || []).forEach((day, i) => (day || []).forEach(b => {
+    if(b.s < PL_END) out[i].push({ ...b, e:Math.min(b.e, PL_END) });
+    if(b.e > PL_END){ const x = { ...b, s:Math.max(b.s, PL_END) - 1440, e:b.e - 1440 }; out[(i + 1) % 7].push(x); }
+  }));
+  return out.map(d => d.filter(b => b.e - b.s >= PL_STEP).sort((a,b) => a.s - b.s));
+}
+function plStore(){
+  const p = S.profile.settings?.planning; if(!p?.weeks) return {};
+  if(p.v === 2) return p.weeks;
+  if(!plConv || plConv.src !== p.weeks) plConv = { src:p.weeks, out:Object.fromEntries(Object.entries(p.weeks).map(([k, w]) => [k, plConvertWeek(w)])) };
+  return plConv.out;
+}
 function plInherited(m){ const w = plStore(), ks = Object.keys(w).filter(k => k < m).sort(); return ks.length ? w[ks[ks.length-1]] : [[],[],[],[],[],[],[]]; }
 const plWeek = (m = plMonday) => plStore()[m] || plInherited(m);
 /* Slots never merge. The slot just created or moved (flag _mv) goes to the free place closest to where it was dropped;
@@ -3002,13 +3022,13 @@ function plName(day, i){
   $$('[data-pln]').forEach(c => c.onclick = () => { const inp = $('#overlay [name=n]'); inp.value = c.dataset.pln; inp.focus(); });
   setTimeout(() => $('#overlay [name=n]')?.select(), 50);
 }
-const plFmt = m => `${Math.floor(m/60)%24}h${m%60 ? String(m%60).padStart(2,'0') : ''}`;
+const plFmt = m => { const w = plWrap(m); return `${Math.floor(w/60)}h${w%60 ? String(w%60).padStart(2,'0') : ''}`; };
 const plDur = m => { const h = Math.floor(m/60), r = m%60; return h ? `${h} h${r ? ' ' + String(r).padStart(2,'0') : ''}` : `${r} min`; };
 const plSum = blocks => blocks.reduce((a,b) => a + b.e - b.s, 0);
 const plSnap = m => Math.max(PL_START, Math.min(PL_END, Math.round(m / PL_STEP) * PL_STEP));
 async function plSave(weeks){
   const prev = S.profile.settings || {}, seq = ++plSaveSeq;
-  const settings = { ...prev, planning:{ ...(prev.planning || {}), weeks } };
+  const settings = { ...prev, planning:{ ...(prev.planning || {}), weeks, v:2 } };
   S.profile.settings = settings;
   try { const d = await q(sb.from('profiles').update({ settings }).eq('id', user.id).select().single()); if(seq === plSaveSeq){ S.profile = { ...S.profile, ...d }; S.profile.settings ||= {}; S.profile.life_wheel ||= {}; } }
   catch { if(seq === plSaveSeq){ S.profile.settings = prev; if(view === 'planning') render(); } }
@@ -3023,17 +3043,17 @@ const plUndo = (msg, before) => toast(msg, '', { label:'Annuler', fn:() => { plS
 function plRemove(day, i){ const before = plClone(plStore()); plSel = null; plEdit(w => w[day].splice(i, 1)); plUndo('Créneau supprimé', before); }
 function plTasks(m){
   const out = [[],[],[],[],[],[],[]];
-  S.tasks.forEach(t => { if(!t.start_time) return; const i = daysBetween(m, t.task_date); if(i < 0 || i > 6) return; const st = toMin(t.start_time); out[i].push({ t, s:st, e:st + (+t.duration || 30) }); });
+  S.tasks.forEach(t => { if(!t.start_time) return; let st = toMin(t.start_time), i = daysBetween(m, t.task_date); if(st >= PL_END){ st -= 1440; i++; } if(i < 0 || i > 6) return; out[i].push({ t, s:st, e:st + (+t.duration || 30) }); });
   return out;
 }
 const plInside = (blocks, s, e) => blocks.some(b => b.s <= s && b.e >= e);
 /* free time = availability − timed tasks (− the past, today) */
 function plFree(date){
   const m = mondayOf(date), blocks = plWeek(m)[daysBetween(m, date)] || [];
-  let free = blocks.map(b => ({ ...b }));
-  if(date === localDate()){ const n = new Date(), now = Math.ceil((n.getHours()*60 + n.getMinutes()) / PL_STEP) * PL_STEP; free = free.map(f => ({ s:Math.max(f.s, now), e:f.e })).filter(f => f.e > f.s); }
-  if(date < localDate()) return [];
-  S.tasks.filter(t => t.task_date === date && t.start_time).forEach(t => { const x = { s:toMin(t.start_time) }; x.e = x.s + (+t.duration || 30);
+  const n = new Date(), nowRel = Math.ceil((daysBetween(date, localDate())*1440 + n.getHours()*60 + n.getMinutes()) / PL_STEP) * PL_STEP;
+  let free = blocks.map(b => ({ s:Math.max(b.s, nowRel), e:b.e })).filter(f => f.e > f.s);
+  S.tasks.filter(t => t.start_time && (t.task_date === date || t.task_date === addDays(date, -1))).forEach(t => {
+    let st = toMin(t.start_time); if(t.task_date !== date) st -= 1440; const x = { s:st, e:st + (+t.duration || 30) };
     free = free.flatMap(f => x.e <= f.s || x.s >= f.e ? [f] : [ ...(x.s > f.s ? [{ s:f.s, e:x.s }] : []), ...(x.e < f.e ? [{ s:x.e, e:f.e }] : []) ]); });
   return free;
 }
@@ -3041,23 +3061,24 @@ function plFindSlots(minutes = 60, count = 3, from = localDate(), to = null){
   minutes = Math.max(15, Math.min(600, Math.round(+minutes || 60))); count = Math.max(1, Math.min(10, Math.round(+count || 3)));
   if(!isDate(from) || from < localDate()) from = localDate();
   if(!isDate(to) || to < from) to = addDays(from, 6);
-  const days = []; for(let d = from; d <= to && days.length < 31; d = addDays(d, 1)) days.push({ d, free:plFree(d).filter(f => f.e - f.s >= minutes) });
+  const days = []; for(let d = from; d <= addDays(to, 1) && days.length < 32; d = addDays(d, 1)) days.push({ d, free:plFree(d).filter(f => f.e - f.s >= minutes) });
   const slots = [], used = new Set();
   for(let pass = 0; pass < 2 && slots.length < count; pass++)
     for(const day of days){
       if(slots.length >= count) break;
       if(pass === 0 && used.has(day.d)) continue;
       for(const f of day.free){
-        let st = f.s; while(slots.some(x => x.date === day.d && x._s < st + minutes && x._e > st)) st += PL_STEP;
-        if(st + minutes <= f.e){ slots.push({ date:day.d, jour:PL_DAYS_LONG[(dow(day.d)+6)%7], start:fromMin(st), end:fromMin(st + minutes), _s:st, _e:st + minutes }); used.add(day.d); break; }
+        let st = f.s; while(slots.some(x => x._col === day.d && x._s < st + minutes && x._e > st)) st += PL_STEP;
+        if(st + minutes <= f.e){ const r = plReal(day.d, st); slots.push({ date:r.date, jour:PL_DAYS_LONG[(dow(r.date)+6)%7], start:r.time, end:plReal(day.d, st + minutes).time, _col:day.d, _s:st, _e:st + minutes }); used.add(day.d); break; }
       }
     }
-  return slots.sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start)).map(({ _s, _e, ...x }) => x);
+  return slots.sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start)).map(({ _s, _e, _col, ...x }) => x);
 }
 function plCoachView(){
   const today = localDate();
   return [...Array(7)].map((_, k) => { const d = addDays(today, k), m = mondayOf(d), blocks = plWeek(m)[daysBetween(m, d)] || [];
-    return { date:d, jour:PL_DAYS_LONG[(dow(d)+6)%7], disponibilites:blocks.map(b => `${fromMin(b.s)}-${fromMin(b.e % 1440 === 0 && b.e ? 1439 : b.e)}${b.n ? ' (' + b.n + ')' : ''}`), libre:plFree(d).map(f => `${fromMin(f.s)}-${fromMin(f.e >= 1440 ? 1439 : f.e)}`) }; });
+    const span = (x, y) => { const a = plReal(d, x), z = plReal(d, y); return `${a.date === d ? '' : a.date + ' '}${a.time} → ${z.date === d ? '' : z.date + ' '}${z.time}`; };
+    return { date:d, jour:PL_DAYS_LONG[(dow(d)+6)%7], journee:'de 20:00 la veille à 20:00', disponibilites:blocks.map(b => span(b.s, b.e) + (b.n ? ` (${b.n})` : '')), libre:plFree(d).map(f => span(f.s, f.e)) }; });
 }
 
 VIEWS.planning = () => {
@@ -3075,11 +3096,11 @@ VIEWS.planning = () => {
       const s0 = Math.max(x.s, PL_START), e0 = Math.min(x.e, PL_END);
       return `<div class="pl-task ${ok?'':'out'} ${x.t.done?'done':''}" style="top:${(s0-PL_START)*PL_PX}px;height:${Math.max(20,(e0-s0)*PL_PX)}px" title="${esc(x.t.title)}${ok?'':' · hors créneau'}">${plFmt(x.s)} · ${esc(x.t.title)}</div>`; }).join('');
     let now = '';
-    if(d === today){ const n = new Date(), mm = n.getHours()*60 + n.getMinutes(); if(mm >= PL_START && mm <= PL_END) now = `<div class="pl-now" style="top:${(mm-PL_START)*PL_PX}px"></div>`; }
-    return `<div class="pl-col" data-col="${i}" style="height:${H}px">${blocks.length ? '' : '<div class="pl-rest">Glisse pour ajouter un créneau</div>'}${bl}${tk}${now}</div>`;
+    { const n = new Date(), mm = daysBetween(d, today)*1440 + n.getHours()*60 + n.getMinutes(); if(mm >= PL_START && mm < PL_END) now = `<div class="pl-now" style="top:${(mm-PL_START)*PL_PX}px"></div>`; }
+    return `<div class="pl-col" data-col="${i}" style="height:${H}px"><div class="pl-mid" style="top:${-PL_START*PL_PX}px" aria-hidden="true"></div>${blocks.length ? '' : '<div class="pl-rest">Glisse pour ajouter un créneau</div>'}${bl}${tk}${now}</div>`;
   }).join('');
   const times = [...Array((PL_END - PL_START) / 60 - 1)].map((_, k) => { const mm = PL_START + 60*(k+1); return `<span style="top:${(mm-PL_START)*PL_PX}px">${plFmt(mm)}</span>`; }).join('');
-  const sub = `<b>${total ? plDur(total) : '0 h'}</b> ${total >= 120 ? 'disponibles' : 'disponible'} cette semaine${out ? ` · <span class="pl-warn">${out} tâche${out>1?'s':''} hors créneau</span>` : ''}`;
+  const sub = `<b>${total ? plDur(total) : '0 h'}</b> ${total >= 120 ? 'disponibles' : 'disponible'} cette semaine<span class="muted"> · journée de 20h la veille à 20h</span>${out ? ` · <span class="pl-warn">${out} tâche${out>1?'s':''} hors créneau</span>` : ''}`;
   const nav = `<div class="pl-nav"><button type="button" class="btn sm gray icon" id="plPrev" aria-label="Semaine précédente">${ic('chevL',16)}</button><span class="pl-label" aria-live="polite">${label}</span><button type="button" class="btn sm gray icon" id="plNext" aria-label="Semaine suivante">${ic('chevR',16)}</button><button type="button" class="btn sm gray" id="plToday">Aujourd'hui</button><div class="pl-more"><button type="button" class="btn sm gray icon" id="plMore" aria-label="Plus d'options" aria-haspopup="menu" aria-expanded="false">${ic('more',18)}</button></div></div>`;
   $('#main').innerHTML = `${head('Planning', `<span class="pl-sub">${sub}</span>`, nav)}<div class="pl-wrap"><div class="pl-cal"><div class="pl-head"></div>${heads}<div class="pl-times" style="height:${H}px">${times}</div>${cols}</div></div>`;
 
