@@ -457,6 +457,34 @@ body.light .alert{background:rgba(242,242,247,.94)}
 @media(max-width:1250px){.today-grid{grid-template-columns:minmax(0,1fr)}.today-side{position:static;max-width:780px;margin-top:8px}}
 .lb{display:flex;flex-direction:column;gap:12px;padding:18px}
 .lb p{margin:0}
+.lb-info{border:0;background:none;color:var(--text2);padding:2px;margin-left:2px;border-radius:50%;display:inline-grid;place-items:center;cursor:pointer}
+.lb-info:hover,.lb-info:focus-visible{color:var(--text);background:var(--fill2);outline:none}
+.lb-rk{display:inline-flex;align-items:center;gap:4px}
+.lvlbtn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;border-radius:10px}
+.lvlbtn:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.modal.wide{width:min(1060px,100%)}
+.rinfo{display:flex;flex-direction:column;gap:18px;padding-top:12px}
+.rinfo>p{margin:0;font-size:15px;max-width:640px}
+.rk-me{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:16px;padding:14px 16px}
+.rk-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.rk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 2px;border-radius:14px;position:relative}
+.rk b{font-size:14px;font-weight:700}.rk span{font-size:11px;color:var(--text2);white-space:nowrap}
+.rk.cur{background:var(--bg2);box-shadow:inset 0 0 0 1.5px var(--rc)}
+.rk.locked .rbadge{opacity:.6}.rk.locked b{color:var(--text2)}
+.rk em{font-style:normal;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--rc)}
+.rk:last-child b{color:var(--accent)}
+.rk-bars{display:flex;gap:4px;margin-top:4px}.rk-bars u{display:block;width:16px;height:4px;border-radius:2px;background:var(--rc,var(--fill))}.rk-bars u.full{width:56px}
+.rk-tiers .rk-bars u{background:var(--fill)}.rk-tiers .rk-bars u.on{background:var(--rc)}
+.rk-stages{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text2);border-top:1px solid var(--sep);padding-top:8px}
+.rk-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+.rk-box{background:var(--bg2);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.rk-box h4{margin:0;font-size:16px}.rk-box p{margin:0}
+.rk-tiers{display:flex;gap:18px;flex-wrap:wrap}.rk-tiers>div{display:flex;flex-direction:column;align-items:center;gap:4px}.rk-tiers b{font-size:14px}.rk-tiers small{font-size:11px;color:var(--text2)}
+.rk-rules{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.rk-rules>div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--sep);font-size:14px}
+.rk-rules b{color:var(--accent)}
+@media(max-width:900px){.rk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.rk-cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.rk-rules{grid-template-columns:1fr}}
 .lb-sql{margin:0;padding:10px 12px;border-radius:10px;background:var(--fill2);font-size:12px;white-space:pre-wrap;user-select:all}
 .lb-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lb-head h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0}
@@ -837,6 +865,7 @@ const CONFIG = {
 
 /* ---------- Icons (line icons, 24px grid) ---------- */
 const I = {
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/>',
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   today:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',
   calendar:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -1133,11 +1162,87 @@ function pace(g){
 function focusMinutes(days){ const lim = addDays(localDate(), -(days-1)); return S.focus.filter(f => localDate(new Date(f.created_at)) >= lim).reduce((a,f)=>a+f.minutes,0); }
 const focusOn = d => S.focus.filter(f => localDate(new Date(f.created_at))===d).reduce((a,f)=>a+f.minutes,0);
 const focusGoal = () => +(S.profile.settings?.focus_goal) || 60;
-function xp(){
-  return S.logs.filter(l=>!l.skipped).length*10 + S.milestones.filter(m=>m.done).length*25 + S.goals.filter(g=>g.status==='done').length*150
-       + S.journal.length*15 + Math.floor(S.focus.reduce((a,f)=>a+f.minutes,0)/5)*3 + S.tasks.filter(t=>t.done).length*5 + S.lessons.filter(l=>l.done).length*8;
+/* ---------- Points et rangs VOW ----------
+   Barème (affiché dans « Les rangs VOW ») et 8 rangs, chacun en 3 niveaux I / II / III (sauf Vœu éternel). */
+const XP_RULES = [
+  ['Habitude cochée', 10], ['Envie forte vaincue', 10],
+  ['Minute de focus', 1], ['Tâche terminée', 15],
+  ['Journal du soir', 5], ['Objectif atteint', 100],
+  ["Étape d'objectif", 20], ['Leçon terminée', 10],
+];
+const XP_PTS = { habit:10, urge:10, focusMin:1, task:15, journal:5, goal:100, milestone:20, lesson:10 };
+const RANKS = [
+  ['Étincelle', 0, '#9AA0A6'], ['Braise', 300, '#D0844F'], ['Flamme', 900, '#C9D3DE'], ['Brasier', 2000, '#EDB23A'],
+  ['Foyer', 4000, '#2EC4B0'], ['Phénix', 7000, '#8E6CF2'], ['Soleil', 12000, '#F26A4B'], ['Vœu éternel', 20000, '#C6F432'],
+];
+const RANK_STAGES = ['Débutant', 'Régulier', 'Discipliné', 'Légende'];
+const ROMAN = ['I', 'II', 'III'];
+function xpParts(since){
+  const inR = d => !since || (d && d >= since), dOf = t => t ? localDate(new Date(t)) : null;
+  const urgeDates = (S.profile.settings?.nofap?.ul || []).map(dOf);
+  const urges = since ? urgeDates.filter(inR).length : Math.max(+(S.profile.settings?.nofap?.urges) || 0, urgeDates.length);
+  return {
+    habit: S.logs.filter(l => !l.skipped && inR(l.log_date)).length,
+    urge: urges,
+    focusMin: S.focus.filter(f => inR(dOf(f.created_at))).reduce((a,f) => a + (+f.minutes || 0), 0),
+    task: S.tasks.filter(t => t.done && inR(t.task_date) && (!since || t.task_date <= localDate())).length,
+    journal: S.journal.filter(j => inR(j.entry_date)).length,
+    goal: S.goals.filter(g => g.status==='done' && (!since || inR(dOf(g.completed_at)))).length,
+    milestone: since ? 0 : S.milestones.filter(m => m.done).length,
+    lesson: S.lessons.filter(l => l.done && (!since || inR(dOf(l.done_at)))).length,
+  };
 }
-function levelInfo(){ const x = xp(); const lvl = Math.floor(Math.sqrt(x/50))+1; const cur = 50*(lvl-1)**2, nxt = 50*lvl**2; return { xp:x, lvl, pct: Math.round((x-cur)/(nxt-cur)*100), toNext: nxt-x }; }
+const xpOf = p => Object.entries(p).reduce((a, [k, n]) => a + n * (XP_PTS[k] || 0), 0);
+function xp(){ return xpOf(xpParts()); }
+function rankOf(x){
+  x = Math.max(0, +x || 0);
+  let i = RANKS.length - 1; while(i > 0 && x < RANKS[i][1]) i--;
+  const [name, start, color] = RANKS[i];
+  if(i === RANKS.length - 1) return { i, tier:0, name, short:name, color, lvl:i*3 + 1, pct:100, toNext:0, nextName:null, start };
+  const end = RANKS[i+1][1], span = (end - start) / 3, tier = Math.min(2, Math.floor((x - start) / span));
+  const tStart = Math.round(start + span*tier), tEnd = tier < 2 ? Math.round(start + span*(tier+1)) : end;
+  return { i, tier, name:`${name} ${ROMAN[tier]}`, short:name, color, lvl:i*3 + tier + 1, pct:Math.round((x - tStart) / (tEnd - tStart) * 100), toNext:tEnd - x, nextName: tier < 2 ? `${name} ${ROMAN[tier+1]}` : `${RANKS[i+1][0]}${i+1 < RANKS.length-1 ? ' I' : ''}`, start };
+}
+function levelInfo(){ const x = xp(), r = rankOf(x); return { xp:x, ...r }; }
+let rbSeq = 0;
+function rankBadge(i, size = 40){
+  const [, , c] = RANKS[i], id = 'rb' + (++rbSeq), dark = '#15171C';
+  const hex = r => [-90,-30,30,90,150,210].map(a => `${(60 + r*Math.cos(a*Math.PI/180)).toFixed(1)},${(60 + r*Math.sin(a*Math.PI/180)).toFixed(1)}`).join(' ');
+  const wing = side => { const m = side < 0 ? '' : ' transform="translate(120,0) scale(-1,1)"';
+    const sp = i >= 6; return `<g fill="${c}"${m}><path d="M25 44 L${sp?0:3} ${sp?30:36} L20 52 Z" opacity=".95"/><path d="M22 56 L${sp?-2:1} 54 L19 64 Z" opacity=".85"/><path d="M24 68 L${sp?2:6} 78 L25 76 Z" opacity=".75"/>${sp?'<path d="M30 36 L14 22 L27 44 Z" opacity=".9"/>':''}</g>`; };
+  let g = '';
+  if(i >= 5) g += `<circle cx="60" cy="60" r="58" fill="url(#${id}g)"/>`;
+  if(i >= 4) g += wing(-1) + wing(1);
+  if(i === 2 || i === 3) g += `<path d="M6 60 L14 55 L14 65 Z M114 60 L106 55 L106 65 Z" fill="${c}" opacity=".8"/>`;
+  if(i >= 3) g += `<path d="M60 4 L55 16 L65 16 Z" fill="${c}"/>`;
+  if(i === 0) g += `<circle cx="60" cy="60" r="40" fill="${dark}" stroke="${c}" stroke-width="7" opacity=".95"/>`;
+  else {
+    g += `<polygon points="${hex(44)}" fill="${dark}" stroke="${c}" stroke-width="7" stroke-linejoin="round"/>`;
+    if(i >= 2) g += `<polygon points="${hex(33)}" fill="none" stroke="${c}" stroke-width="2" opacity=".55"/>`;
+    g += `<path d="M60 100 L67 108 L60 116 L53 108 Z" fill="${c}"/>`;
+  }
+  g += `<g transform="translate(60 61) scale(.5) translate(-60 -64)"><path fill="url(#${id}f)" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="${i===7?'#5F7D00':dark}" opacity="${i===7?.9:.75}" d="M60 104 C50 104 45 96 47 88 C49 80 56 76 58 68 C66 76 72 84 70 94 C69 100 65 104 60 104 Z"/></g>`;
+  return `<svg class="rbadge" width="${size}" height="${size}" viewBox="-4 -4 128 128" aria-hidden="true"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>${g}</svg>`;
+}
+function rankInfo(){
+  const L = levelInfo(), fmt = n => n.toLocaleString('fr-FR');
+  const card = (r, i) => { const end = RANKS[i+1]?.[1], cur = i === L.i, locked = L.xp < r[1];
+    return `<div class="rk ${cur?'cur':''} ${locked?'locked':''}" style="--rc:${r[2]}">${rankBadge(i, 74)}<b>${r[0]}</b><span>${fmt(r[1])}${end ? ' – ' + fmt(end - 1) : ' +'} XP</span><i class="rk-bars">${end ? '<u></u><u></u><u></u>' : '<u class="full"></u>'}</i>${cur ? '<em>Ton rang</em>' : ''}</div>`; };
+  openSheet('Les rangs VOW', `<div class="rinfo">
+    <p class="muted">Chaque habitude tenue, chaque minute de focus et chaque envie vaincue te rapportent des XP. Plus tu tiens tes vœux, plus ta flamme grandit.</p>
+    <div class="rk-me" style="--rc:${L.color}">${rankBadge(L.i, 56)}<div style="flex:1;min-width:0"><div class="row between"><b>${L.name}</b><span class="muted small num">${fmt(L.xp)} XP</span></div>
+      <div class="bar" style="margin:8px 0 6px;height:6px"><i style="width:${L.pct}%;background:var(--rc)"></i></div>
+      <div class="muted small">${L.nextName ? `${fmt(L.toNext)} XP avant ${L.nextName}` : 'Rang maximum atteint. Respect.'}</div></div></div>
+    <div class="rk-grid">${RANKS.map(card).join('')}</div>
+    <div class="rk-stages">${RANK_STAGES.map(t => `<span>${t}</span>`).join('')}</div>
+    <div class="rk-cols">
+      <div class="rk-box"><h4>3 niveaux par rang</h4><div class="rk-tiers">${ROMAN.map((t, k) => `<div><i class="rk-bars" style="--rc:${RANKS[3][2]}">${[0,1,2].map(n => `<u class="${n<=k?'on':''}"></u>`).join('')}</i><b>Brasier ${t}</b><small>${['Tu entres dans le rang','Tu progresses','Prêt à monter'][k]}</small></div>`).join('')}</div>
+        <p class="muted small">Chaque rang se divise en I, II et III. Le dernier rang, Vœu éternel, est unique.</p></div>
+      <div class="rk-box"><h4>Comment gagner des XP</h4><div class="rk-rules">${XP_RULES.map(([l, p]) => `<div><span>${l}</span><b>+${p}</b></div>`).join('')}</div></div>
+    </div></div>`);
+  $('#modal').classList.add('wide');
+}
+
 function journalStreak(){ const set = new Set(S.journal.map(j=>j.entry_date)); let d = localDate(); if(!set.has(d)) d = addDays(d,-1); let n=0; while(set.has(d)){ n++; d = addDays(d,-1); } return n; }
 function badges(){
   const maxStreak = Math.max(0, ...S.habits.map(h => bestStreak(h.id)));
@@ -1153,7 +1258,7 @@ function badges(){
     ['timer','10 h de focus','#40C8E0', totalFocus>=600],
     ['today','50 tâches faites','#0A84FF', S.tasks.filter(t=>t.done).length>=50],
     ['compass','Roue de la vie','#5E5CE6', Object.keys(S.profile.life_wheel||{}).length>0],
-    ['rocket','Niveau 5','#AC8E68', L>=5],
+    ['rocket','Rang Braise','#AC8E68', L>=4],
     ['graduation','Cours terminé','#FF375F', S.courses.some(c=>{ const ls = S.lessons.filter(l=>l.course_id===c.id && !l.optional); return ls.length && ls.every(l=>l.done); })],
     ['award','Certification obtenue','#FFD60A', S.programs.some(p=>p.status==='done')],
   ];
@@ -1214,7 +1319,8 @@ function renderShell(){
 function go(v){ if(v==='progress') v = progLast; jFlush(); if(v==='learn' && view==='learn') learnSel = null; view = v; render(); window.scrollTo({top:0}); }
 function renderSide(){
   const L = levelInfo(); if(!$('#sideLvl')) return;
-  $('#sideLvl').innerHTML = `<div class="row between"><b style="font-size:14px">Niveau ${L.lvl}</b><span class="muted small num">${L.xp} XP</span></div><div class="bar" style="margin:10px 0 6px;height:6px"><i style="width:${L.pct}%;background:var(--accent)"></i></div><div class="muted" style="font-size:12px">${L.toNext} XP avant le niveau ${L.lvl+1}</div>`;
+  $('#sideLvl').innerHTML = `<button type="button" class="lvlbtn" id="sideRank" aria-label="Voir les rangs VOW : ${L.name}, ${L.xp} XP">${rankBadge(L.i, 34)}<span style="flex:1;min-width:0"><span class="row between"><b style="font-size:14px">${L.name}</b><span class="muted small num">${L.xp} XP</span></span><span class="bar" style="display:block;margin:8px 0 5px;height:6px"><i style="width:${L.pct}%;background:var(--accent)"></i></span><span class="muted" style="font-size:12px">${L.nextName ? `${L.toNext} XP avant ${L.nextName}` : 'Rang maximum'}</span></span></button>`;
+  $('#sideRank').onclick = rankInfo;
   const today = localDate();
   const left = activeHabits().filter(h=>hStatus(h,today)==='miss').length + S.tasks.filter(t=>t.task_date===today && !t.done).length;
   $('#cnt-today').textContent = left || '';
@@ -1264,7 +1370,7 @@ function openSheet(title, bodyHtml){
   $('#modal').innerHTML = `<div class="mhead"><span></span><b>${esc(title)}</b><button type="button" class="link strong" id="mclose">OK</button></div><div class="mbody">${bodyHtml}</div>`;
   $('#overlay').classList.add('on'); $('#mclose').onclick = closeModal;
 }
-function closeModal(){ $('#overlay').classList.remove('on'); }
+function closeModal(){ $('#overlay').classList.remove('on'); $('#modal').classList.remove('wide'); }
 $('#overlay').onclick = e => { if(e.target.id==='overlay') closeModal(); };
 function ask(title, msg, ok='Supprimer', danger=true){
   return new Promise(res => {
@@ -1482,7 +1588,7 @@ VIEWS.dashboard = () => {
           <div><div class="k">Focus</div><div class="v" style="color:${R[1]}">${fm}<small>/${focusGoal()} MIN</small></div></div>
           <div><div class="k">Tâches</div><div class="v" style="color:${R[2]}">${tDone}<small>/${tToday.length}</small></div></div>
         </div></div></div>
-    <div class="card kpi"><div class="l">${sq('rocket','#5E5CE6',24)}Niveau</div><div class="v">${L.lvl}</div><div class="bar" style="margin-top:10px;height:6px"><i style="width:${L.pct}%;background:var(--indigo)"></i></div><div class="s num">${L.xp} XP · encore ${L.toNext}</div></div>
+    <div class="card kpi"><div class="l">${sq('rocket','#5E5CE6',24)}Rang</div><div class="v" style="font-size:24px">${L.name}</div><div class="bar" style="margin-top:10px;height:6px"><i style="width:${L.pct}%;background:var(--indigo)"></i></div><div class="s num">${L.xp} XP${L.nextName ? ` · encore ${L.toNext}` : ''}</div></div>
     <div class="card kpi"><div class="l">${sq('flame','#FF453A',24)}Série en cours</div><div class="v">${topStreak}<small>${topStreak>1?'jours':'jour'}</small></div><div class="s">La plus longue parmi tes habitudes</div></div>
     <div class="card kpi"><div class="l">${sq('target','#FF9F0A',24)}Objectifs actifs</div><div class="v">${active.length}</div><div class="s">Progression moyenne ${avg} %</div></div>
     <div class="card kpi"><div class="l">${sq('timer','#40C8E0',24)}Focus · 7 jours</div><div class="v">${Math.round(focusMinutes(7)/6)/10}<small>h</small></div><div class="s">${focusMinutes(30)} min sur 30 jours</div></div>
@@ -1532,15 +1638,7 @@ function editWheel(){
    Partagé : nom affiché, niveau, XP total, XP de la semaine. Rien d'autre. Participation volontaire. */
 const LB = { state:'idle', rows:[], at:0, tab:'week' };
 const lbJoined = () => S.profile.settings?.leaderboard === true;
-function weekXp(){
-  const m = mondayOf(localDate()), inW = d => d && d >= m;
-  return S.logs.filter(l => !l.skipped && inW(l.log_date)).length*10
-    + S.tasks.filter(t => t.done && inW(t.task_date) && t.task_date <= localDate()).length*5
-    + S.journal.filter(j => inW(j.entry_date)).length*15
-    + Math.floor(S.focus.filter(f => inW(localDate(new Date(f.created_at)))).reduce((a,f) => a+f.minutes, 0)/5)*3
-    + S.goals.filter(g => g.status==='done' && g.completed_at && inW(localDate(new Date(g.completed_at)))).length*150
-    + S.lessons.filter(l => l.done && l.done_at && inW(localDate(new Date(l.done_at)))).length*8;
-}
+function weekXp(){ return xpOf(xpParts(mondayOf(localDate()))); }
 const lbMissing = e => /42P01|PGRST205/.test(e?.code||'') || /could not find the table/i.test(e?.message||'');
 const lbDenied = e => (e?.code||'') === '42501' || /permission denied/i.test(e?.message||'');
 async function lbSyncMe(){
@@ -1562,7 +1660,7 @@ async function lbRefresh(force){
 }
 function lbPaint(){ const box = $('#lbBox'); if(box){ box.innerHTML = lbHtml(); lbBind(); } }
 function lbHtml(){
-  const head = `<div class="lb-head"><h3>${ic('trophy',18)}Classement</h3>${lbJoined() && LB.state==='ok' ? `<div class="seg lb-tabs" role="tablist">${[['week','Semaine'],['all','Total']].map(([k,l]) => `<button type="button" role="tab" aria-selected="${LB.tab===k}" class="${LB.tab===k?'on':''}" data-lbtab="${k}">${l}</button>`).join('')}</div>` : ''}</div>`;
+  const head = `<div class="lb-head"><h3>${ic('trophy',18)}Classement<button type="button" class="lb-info" id="lbInfo" aria-label="Les rangs VOW et comment gagner des points" title="Rangs et points">${ic('info',17)}</button></h3>${lbJoined() && LB.state==='ok' ? `<div class="seg lb-tabs" role="tablist">${[['week','Semaine'],['all','Total']].map(([k,l]) => `<button type="button" role="tab" aria-selected="${LB.tab===k}" class="${LB.tab===k?'on':''}" data-lbtab="${k}">${l}</button>`).join('')}</div>` : ''}</div>`;
   if(!lbJoined()) return `<div class="card lb">${head}<p class="muted small">Compare tes progrès avec les autres membres de VOW : XP de la semaine et niveau.</p>
     <p class="muted small">Seuls ton nom, ton niveau et tes XP sont partagés. Jamais ta discipline, ton argent ni ton journal.</p>
     <button class="btn" id="lbJoin" style="width:100%">${ic('trophy',16)}Rejoindre le classement</button></div>`;
@@ -1578,7 +1676,7 @@ on public.leaderboard to authenticated;</pre><button class="btn sm gray" id="lbR
   const shown = rows.slice(0, 10); if(meIdx >= 10) shown.push(rows[meIdx]);
   const row = r => { const i = rows.indexOf(r), me = r.user_id===user.id, nm = esc(r.display_name||'Membre');
     return `<li class="lb-row ${me?'me':''} ${i<3?'top':''}"><span class="lb-rank">${i+1}</span><span class="lb-av" aria-hidden="true">${esc((r.display_name||'?').trim().charAt(0).toUpperCase())}</span>
-      <span class="lb-name"><b>${nm}${me?' <em>(toi)</em>':''}</b><small>Niveau ${r.level}</small></span><span class="lb-xp num">${val(r)}<small> XP</small></span></li>`; };
+      <span class="lb-name"><b>${nm}${me?' <em>(toi)</em>':''}</b><small class="lb-rk">${rankBadge(rankOf(r.xp).i, 16)}${rankOf(r.xp).name}</small></span><span class="lb-xp num">${val(r)}<small> XP</small></span></li>`; };
   const n = rows.length;
   return `<div class="card lb">${head}
     ${n < 2 ? `<p class="muted small">Tu es seul pour l'instant. Invite d'autres membres à rejoindre le classement.</p>` : ''}
@@ -1600,6 +1698,7 @@ function lbBind(){
     LB.rows = []; LB.state = 'idle'; lbPaint();
   });
   $$('[data-lbtab]').forEach(b => b.onclick = () => { LB.tab = b.dataset.lbtab; lbPaint(); });
+  $('#lbInfo') && ($('#lbInfo').onclick = rankInfo);
 }
 
 /* ---------- Objectifs ---------- */
@@ -1620,7 +1719,7 @@ VIEWS.goals = () => {
   $$('[data-f]').forEach(b => b.onclick = () => { goalFilter = b.dataset.f; render(); });
   $$('[data-gmore]').forEach(b => b.onclick = e => { e.stopPropagation(); const open = b.parentElement.querySelector('.g-menu'); gMenuClose(); if(!open) gMenuOpen(b); });
   $$('[data-ms]').forEach(b => b.onclick = () => toggleMilestone(b.dataset.ms));
-  $$('[data-msnext]').forEach(b => b.onclick = () => { toggleMilestone(b.dataset.msnext); toast('Étape faite · +25 XP'); });
+  $$('[data-msnext]').forEach(b => b.onclick = () => { toggleMilestone(b.dataset.msnext); toast(`Étape faite · +${XP_PTS.milestone} XP`); });
   $$('[data-msplan]').forEach(b => b.onclick = () => planMilestone(b.dataset.msplan));
   $$('[data-msdel]').forEach(b => b.onclick = () => deleteMilestone(b.dataset.msdel));
   $$('[data-gai]').forEach(b => b.onclick = () => aiBreakdown(b.dataset.gai, b));
@@ -1725,7 +1824,7 @@ function goalForm(g){
 }
 async function setGoalStatus(id, status){
   const d = await q(sb.from('goals').update({ status, completed_at: status==='done'?new Date().toISOString():null }).eq('id',id).select().single());
-  Object.assign(S.goals.find(g=>g.id===id), d); if(status==='done') toast('Objectif atteint · +150 XP'); render();
+  Object.assign(S.goals.find(g=>g.id===id), d); if(status==='done') toast(`Objectif atteint · +${XP_PTS.goal} XP`); render();
 }
 async function deleteGoal(id){ if(!await ask('Supprimer cet objectif ?','Ses étapes seront aussi supprimées. Cette action est définitive.')) return; await q(sb.from('goals').delete().eq('id',id)); S.goals = S.goals.filter(g=>g.id!==id); S.milestones = S.milestones.filter(m=>m.goal_id!==id); closeModal(); render(); }
 async function addMilestone(goal_id, title){ const pos = goalMs(goal_id).length; const d = await q(sb.from('milestones').insert({goal_id,title,position:pos}).select().single()); S.milestones.push(d); await syncProgress(goal_id); return d; }
@@ -1838,7 +1937,7 @@ async function saveJournal(row, silent){
   const empty = !row.mood && !row.energy && !row.gratitude && !row.content;
   if(!cur && empty) return;
   if(cur) Object.assign(cur, await q(sb.from('journal_entries').update(row).eq('id',cur.id).select().single()));
-  else { S.journal.push(await q(sb.from('journal_entries').insert(row).select().single())); S.journal.sort((a,b)=>b.entry_date.localeCompare(a.entry_date)); if(silent) toast('Entrée créée · +15 XP'); renderSide(); }
+  else { S.journal.push(await q(sb.from('journal_entries').insert(row).select().single())); S.journal.sort((a,b)=>b.entry_date.localeCompare(a.entry_date)); if(silent) toast(`Entrée créée · +${XP_PTS.journal} XP`); renderSide(); }
   const s = $('#jstat'); if(s && view==='journal' && jDay===row.entry_date) s.textContent = 'Enregistré';
 }
 VIEWS.journal = () => {
@@ -3135,7 +3234,7 @@ VIEWS.settings = () => {
     </div>
     <div class="eyebrow">Compte</div>
     <div class="group"><button class="cell btnc red plain" id="logout">Se déconnecter</button></div>
-    <div class="footnote" style="text-align:center;margin-top:26px">VOW · Niveau ${L.lvl} · ${L.xp} XP</div>
+    <div class="footnote" style="text-align:center;margin-top:26px">VOW · ${L.name} · ${L.xp} XP</div>
   </div>`;
   groqModels().then(ids => { if(!$('#models')) return; $('#models').innerHTML = ids.map(id=>`<option value="${esc(id)}">`).join(''); $('#gmodelHint').textContent = ids.length ? `${ids.length} modèles disponibles` : (ls.get('groq_key') ? 'Impossible de lister les modèles' : 'Ajoute une clé pour voir les modèles'); }).catch(()=>{});
   const saveProfile = async () => {
