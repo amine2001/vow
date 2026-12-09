@@ -583,6 +583,17 @@ body.light .alert{background:rgba(242,242,247,.94)}
 .nav.grp.in{color:var(--text)}
 .nav.grp.in .ni{color:var(--accent)}
 .nav.grp .cnt{display:none}
+.navhead{position:relative}
+.navhead .nav.grp{width:100%;padding-right:40px}
+.navchev{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;background:none;color:var(--text2);border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.navchev:hover,.navchev:focus-visible{background:var(--fill2);color:var(--text);outline:none}
+.navchev .ic{transition:transform .2s}
+.navgrp.closed .navchev .ic{transform:rotate(-90deg)}
+.navgrp.closed .navsub{display:none}
+.navgrp.closed .nav.grp .cnt{display:inline-block}
+@media(prefers-reduced-motion:reduce){.navchev .ic{transition:none}}
+body.sidec .navchev{display:none}
+body.sidec .navgrp.closed .navsub{display:flex}
 body.sidec .nav.grp{display:none}
 body.sidec .navsub{margin:0;padding:0;border:0}
 body.sidec .nav.sub{justify-content:center;padding:9px 0}
@@ -763,6 +774,12 @@ body.light .hbar{background:#f2f2f7}
 .pl-now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .pl-blk{position:absolute;left:4px;right:4px;border-radius:10px;padding:5px 8px;font-size:12px;color:#3C5000;background:#EEF9C8;border:1.5px solid #B5DB3A;cursor:grab;overflow:hidden;touch-action:none;transition:box-shadow .15s}
 body:not(.light) .pl-blk{color:#E4F8A6;background:rgba(198,244,50,.14);border-color:rgba(198,244,50,.5)}
+.pl-blk[style*="--pc"]{background:color-mix(in srgb,var(--pc) 28%,#fff);border-color:color-mix(in srgb,var(--pc) 85%,#3C5000)}
+body:not(.light) .pl-blk[style*="--pc"]{background:color-mix(in srgb,var(--pc) 28%,transparent);border-color:color-mix(in srgb,var(--pc) 75%,transparent)}
+.pl-blk .pl-name{display:block;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:36px}
+.pl-blk.named .pl-time{opacity:.8;font-size:11px}
+.pl-blk .pl-ed{position:absolute;top:4px;right:26px;width:20px;height:20px;border-radius:6px;border:0;display:none;place-items:center;background:rgba(0,0,0,.12);color:inherit;cursor:pointer}
+.pl-blk:hover .pl-ed,.pl-blk.sel .pl-ed,.pl-blk:focus-within .pl-ed{display:grid}
 .pl-blk .pl-time{display:block;font-weight:500;white-space:nowrap}
 .pl-blk.dragging{cursor:grabbing;box-shadow:0 8px 20px rgba(0,0,0,.14);z-index:4;transition:none}
 .pl-blk.sel,.pl-blk:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent);outline:none}
@@ -1034,7 +1051,7 @@ function askName(){
   }, 'Enregistrer');
 }
 const appIcon = (s=34) => `<span class="appicon" style="width:${s}px;height:${s}px;border-radius:${Math.round(s*.22)}px"><svg viewBox="0 0 120 120" width="${Math.round(s*.66)}" height="${Math.round(s*.66)}" aria-hidden="true"><path fill="currentColor" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="var(--accent)" d="M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z"/></svg></span>`;
-const wordmark = () => `<span class="wordmark">VOW<svg class="wflame" viewBox="22 16 74 94" aria-hidden="true"><path fill="var(--accent)" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/></svg></span>`;
+const wordmark = () => `<span class="wordmark">VOW</span>`;
 
 function renderSetup(){
   $('#root').innerHTML = `<div class="auth"><div class="box">
@@ -1300,7 +1317,7 @@ function renderShell(){
     <aside class="side">
       <div class="brand">${appIcon(34)}${wordmark()}<button class="sidetg" id="sideTg" type="button"></button></div>
       ${NAV.map(([k,l,i,c])=> k==='progress'
-        ? `<div class="navgrp" role="group" aria-labelledby="nav-progress"><button class="nav grp" id="nav-progress" data-v="progress" title="${l}"><span class="ni">${ic(i,19)}</span><span>${l}</span><span class="cnt" id="cnt-progress"></span></button><div class="navsub">${PROG.map(([pk,,pl,pi]) => `<button class="nav sub" data-v="${pk}" title="${pl}" aria-label="${pl}"><span class="ni">${ic(pi,17)}</span><span>${pl}</span>${pk==='goals' ? '<span class="cnt" id="cnt-goals"></span>' : ''}</button>`).join('')}</div></div>`
+        ? `<div class="navgrp ${ls.get('navsub_closed')?'closed':''}" role="group" aria-labelledby="nav-progress"><div class="navhead"><button class="nav grp" id="nav-progress" data-v="progress" title="${l}"><span class="ni">${ic(i,19)}</span><span>${l}</span><span class="cnt" id="cnt-progress"></span></button><button type="button" class="navchev" id="navChev" aria-controls="navSub" aria-expanded="${!ls.get('navsub_closed')}" aria-label="${ls.get('navsub_closed')?'Afficher':'Masquer'} Objectifs, Habitudes et Discipline">${ic('chevD',16)}</button></div><div class="navsub" id="navSub">${PROG.map(([pk,,pl,pi]) => `<button class="nav sub" data-v="${pk}" title="${pl}" aria-label="${pl}"><span class="ni">${ic(pi,17)}</span><span>${pl}</span>${pk==='goals' ? '<span class="cnt" id="cnt-goals"></span>' : ''}</button>`).join('')}</div></div>`
         : `<button class="nav" data-v="${k}" title="${l}" aria-label="${l}"><span class="ni">${ic(i,19)}</span><span>${l}</span><span class="cnt" id="cnt-${k}"></span></button>`).join('')}
       <div class="lvl" id="sideLvl"></div>
     </aside>
@@ -1311,6 +1328,7 @@ function renderShell(){
   coachBind();
   $$('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
   $('#sideTg').onclick = toggleSide; sideTgSync();
+  $('#navChev') && ($('#navChev').onclick = () => { const g = $('#navChev').closest('.navgrp'), closed = !g.classList.contains('closed'); g.classList.toggle('closed', closed); ls.set('navsub_closed', closed ? 1 : ''); $('#navChev').setAttribute('aria-expanded', String(!closed)); $('#navChev').setAttribute('aria-label', `${closed?'Afficher':'Masquer'} Objectifs, Habitudes et Discipline`); });
   $('#tabMore').onclick = () => {
     openSheet('Plus', `<div class="group" style="margin-top:14px">${NAV.filter(n=>!TABS.includes(n[0])).map(([k,l,i,c])=>`<button class="cell btnc" style="color:var(--text)" data-more="${k}"><span class="ni" style="color:var(--text2)">${ic(i,20)}</span><span class="lab">${l}</span>${ic('chevR',16)}</button>`).join('')}</div>`);
     $$('[data-more]').forEach(b => b.onclick = () => { closeModal(); go(b.dataset.more); });
@@ -2929,7 +2947,20 @@ const plClone = x => JSON.parse(JSON.stringify(x));
 const plStore = () => S.profile.settings?.planning?.weeks || {};
 function plInherited(m){ const w = plStore(), ks = Object.keys(w).filter(k => k < m).sort(); return ks.length ? w[ks[ks.length-1]] : [[],[],[],[],[],[],[]]; }
 const plWeek = (m = plMonday) => plStore()[m] || plInherited(m);
-function plMerge(list){ const out = []; [...list].sort((a,b) => a.s-b.s).forEach(b => { const l = out[out.length-1]; if(l && l.e >= b.s) l.e = Math.max(l.e, b.e); else out.push({ s:b.s, e:b.e }); }); return out; }
+function plMerge(list){ const out = []; [...list].sort((a,b) => a.s-b.s).forEach(b => { const l = out[out.length-1]; if(l && l.e >= b.s){ l.e = Math.max(l.e, b.e); if(!l.n && b.n) l.n = b.n; } else out.push(b.n ? { s:b.s, e:b.e, n:b.n } : { s:b.s, e:b.e }); }); return out; }
+/* shades of green for several slots in one day: lime (first) to dark green (last) */
+function plShade(k, n){ if(n < 2) return '#C6F432'; const t = k/(n-1), a = [0xC6,0xF4,0x32], z = [0x5F,0x7D,0x00]; return '#' + a.map((v,j) => Math.round(v + (z[j]-v)*t).toString(16).padStart(2,'0')).join(''); }
+const PL_NAMES = ['Travail', 'Deep work', 'Études', 'Sport', 'Formation', 'Projet perso', 'Famille'];
+function plName(day, i){
+  const b = plWeek()[day]?.[i]; if(!b) return;
+  const t = `${PL_DAYS_LONG[day]} · ${plFmt(b.s)} – ${plFmt(b.e)}`;
+  openModal('Nommer le créneau', `<p class="muted small" style="margin-top:12px">${cap(t)}</p>
+    <label class="f">Nom ou note</label><input name="n" maxlength="40" value="${esc(b.n||'')}" placeholder="Ex : Travail, Sport, Révisions…" autocomplete="off">
+    <div class="row wrap" style="gap:6px;margin-top:10px">${PL_NAMES.map(x => `<button type="button" class="pill gslot" data-pln="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,
+    async f => { const n = (f.n||'').trim().slice(0,40); plSel = { day, i }; plEdit(w => { const x = w[day][i]; if(!x) return; if(n) x.n = n; else Reflect.deleteProperty(x, 'n'); }); }, 'OK');
+  $$('[data-pln]').forEach(c => c.onclick = () => { const inp = $('#overlay [name=n]'); inp.value = c.dataset.pln; inp.focus(); });
+  setTimeout(() => $('#overlay [name=n]')?.select(), 50);
+}
 const plFmt = m => `${Math.floor(m/60)%24}h${m%60 ? String(m%60).padStart(2,'0') : ''}`;
 const plDur = m => { const h = Math.floor(m/60), r = m%60; return h ? `${h} h${r ? ' ' + String(r).padStart(2,'0') : ''}` : `${r} min`; };
 const plSum = blocks => blocks.reduce((a,b) => a + b.e - b.s, 0);
@@ -2985,7 +3016,7 @@ function plFindSlots(minutes = 60, count = 3, from = localDate(), to = null){
 function plCoachView(){
   const today = localDate();
   return [...Array(7)].map((_, k) => { const d = addDays(today, k), m = mondayOf(d), blocks = plWeek(m)[daysBetween(m, d)] || [];
-    return { date:d, jour:PL_DAYS_LONG[(dow(d)+6)%7], disponibilites:blocks.map(b => `${fromMin(b.s)}-${fromMin(b.e % 1440 === 0 && b.e ? 1439 : b.e)}`), libre:plFree(d).map(f => `${fromMin(f.s)}-${fromMin(f.e >= 1440 ? 1439 : f.e)}`) }; });
+    return { date:d, jour:PL_DAYS_LONG[(dow(d)+6)%7], disponibilites:blocks.map(b => `${fromMin(b.s)}-${fromMin(b.e % 1440 === 0 && b.e ? 1439 : b.e)}${b.n ? ' (' + b.n + ')' : ''}`), libre:plFree(d).map(f => `${fromMin(f.s)}-${fromMin(f.e >= 1440 ? 1439 : f.e)}`) }; });
 }
 
 VIEWS.planning = () => {
@@ -2997,7 +3028,7 @@ VIEWS.planning = () => {
   const cols = week.map((blocks, i) => {
     const d = addDays(m, i);
     const bl = blocks.map((b, bi) => { const sel = plSel && plSel.day===i && plSel.i===bi, t = `${plFmt(b.s)} – ${plFmt(b.e)}`;
-      return `<div class="pl-blk ${sel?'sel':''}" tabindex="0" data-d="${i}" data-i="${bi}" aria-label="Créneau ${PL_DAYS_LONG[i]} ${t}. Flèches pour déplacer, Maj + flèches pour la durée, Suppr pour supprimer." style="top:${(b.s-PL_START)*PL_PX}px;height:${(b.e-b.s)*PL_PX}px"><span class="pl-time">${t}</span><button type="button" class="pl-x" aria-label="Supprimer le créneau ${t}">${ic('x',12,3)}</button><div class="pl-grip" aria-hidden="true"></div></div>`; }).join('');
+      return `<div class="pl-blk ${sel?'sel':''} ${b.n?'named':''}" tabindex="0" data-d="${i}" data-i="${bi}" aria-label="Créneau ${PL_DAYS_LONG[i]} ${t}${b.n ? ', ' + esc(b.n) : ''}. Entrée pour nommer, flèches pour déplacer, Maj + flèches pour la durée, Suppr pour supprimer." style="--pc:${plShade(bi, blocks.length)};top:${(b.s-PL_START)*PL_PX}px;height:${(b.e-b.s)*PL_PX}px">${b.n ? `<span class="pl-name">${esc(b.n)}</span>` : ''}<span class="pl-time">${t}</span><button type="button" class="pl-ed" aria-label="Nommer le créneau ${t}">${ic('pencil',12,2.4)}</button><button type="button" class="pl-x" aria-label="Supprimer le créneau ${t}">${ic('x',12,3)}</button><div class="pl-grip" aria-hidden="true"></div></div>`; }).join('');
     const tk = tasks[i].map(x => { const ok = plInside(blocks, x.s, x.e); if(!ok) out++;
       if(x.e <= PL_START || x.s >= PL_END) return '';
       const s0 = Math.max(x.s, PL_START), e0 = Math.min(x.e, PL_END);
@@ -3047,9 +3078,13 @@ VIEWS.planning = () => {
   $$('.pl-blk:not(.ghost)').forEach(el => {
     const day = +el.dataset.d, i = +el.dataset.i, b = week[day][i];
     el.querySelector('.pl-x').addEventListener('pointerdown', e => e.stopPropagation());
+    el.querySelector('.pl-ed').addEventListener('pointerdown', e => e.stopPropagation());
+    el.querySelector('.pl-ed').onclick = e => { e.stopPropagation(); plName(day, i); };
+    el.addEventListener('dblclick', e => { if(!e.target.closest('.pl-x')) plName(day, i); });
     el.querySelector('.pl-x').onclick = e => { e.stopPropagation(); plRemove(day, i); };
     el.addEventListener('pointerdown', e => {
-      if(e.button !== 0 || e.target.closest('.pl-x')) return;
+      if(e.button !== 0 || e.target.closest('.pl-x') || e.target.closest('.pl-ed')) return;
+      const wasSel = plSel && plSel.day === day && plSel.i === i;
       e.stopPropagation(); plMenuClose();
       const resize = e.target.classList.contains('pl-grip'), y0 = e.clientY; let s = b.s, en = b.e, moved = false;
       el.setPointerCapture(e.pointerId); el.classList.add('dragging');
@@ -3063,20 +3098,21 @@ VIEWS.planning = () => {
       const up = () => {
         el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
         el.classList.remove('dragging');
-        if(!moved){ plSel = { day, i }; render(); $(`.pl-blk[data-d="${day}"][data-i="${i}"]`)?.focus(); return; }
-        plSel = null; plEdit(w => { w[day].splice(i, 1, { s, e:en }); });
+        if(!moved){ if(wasSel && !resize) return plName(day, i); plSel = { day, i }; render(); $(`.pl-blk[data-d="${day}"][data-i="${i}"]`)?.focus(); return; }
+        plSel = null; plEdit(w => { w[day].splice(i, 1, { ...b, s, e:en }); });
       };
       el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     });
     el.addEventListener('keydown', e => {
       if(e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); e.stopPropagation(); return plRemove(day, i); }
+      if(e.key === 'Enter' && plSel && plSel.day === day && plSel.i === i){ e.preventDefault(); return plName(day, i); }
       if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); plSel = { day, i }; render(); $(`.pl-blk[data-d="${day}"][data-i="${i}"]`)?.focus(); return; }
       const d = e.key === 'ArrowDown' ? PL_STEP : e.key === 'ArrowUp' ? -PL_STEP : 0; if(!d) return;
       e.preventDefault();
       let s = b.s, en = b.e;
       if(e.shiftKey) en = Math.max(b.s + PL_STEP*2, Math.min(PL_END, b.e + d));
       else { s = Math.max(PL_START, Math.min(PL_END - (b.e - b.s), b.s + d)); en = s + (b.e - b.s); }
-      plSel = { day, i }; plEdit(w => { w[day].splice(i, 1, { s, e:en }); });
+      plSel = { day, i }; plEdit(w => { w[day].splice(i, 1, { ...b, s, e:en }); });
       const again = [...$$(`.pl-blk[data-d="${day}"]`)].find(x => x.querySelector('.pl-time').textContent === `${plFmt(s)} – ${plFmt(en)}`); again?.focus();
     });
   });
