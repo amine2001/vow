@@ -451,7 +451,29 @@ body.light .alert{background:rgba(242,242,247,.94)}
 .nav .ni{width:28px;height:28px;display:grid;place-items:center;color:var(--text2);flex:none}
 .nav.on .ni{color:var(--accent)}
 /* Calm Today */
-.today-wrap{max-width:780px}
+.today-wrap{max-width:780px;min-width:0}
+.today-grid{display:grid;grid-template-columns:minmax(0,780px) minmax(270px,330px);gap:30px;align-items:start}
+.today-side{position:sticky;top:24px}
+@media(max-width:1250px){.today-grid{grid-template-columns:minmax(0,1fr)}.today-side{position:static;max-width:780px;margin-top:8px}}
+.lb{display:flex;flex-direction:column;gap:12px;padding:18px}
+.lb p{margin:0}
+.lb-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lb-head h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0}
+.lb-tabs button{font-size:12px;padding:4px 10px}
+.lb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px}
+.lb-row.me{background:var(--fill2)}
+.lb-rank{width:20px;text-align:center;font-weight:700;font-size:13px;color:var(--text2);flex:none}
+.lb-row.top .lb-rank{color:var(--text)}
+.lb-row:first-child.top .lb-rank{color:var(--accent)}
+.lb-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-weight:700;font-size:14px;flex:none}
+.lb-row:first-child .lb-av{background:var(--cta,var(--accent));color:var(--oncta,#0E0F12)}
+.lb-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.lb-name b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-name em{font-style:normal;font-weight:400;color:var(--text2)}
+.lb-name small{font-size:12px;color:var(--text2)}
+.lb-xp{font-weight:700;font-size:15px;flex:none}.lb-xp small{font-weight:500;color:var(--text2);font-size:11px}
+.lb-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--sep);padding-top:10px}
 .weeknav.compact{margin:0 0 16px}
 .weeknav.compact .wd{background:none;box-shadow:none;padding:4px 2px 6px}
 .weeknav.compact .wd b{font-size:17px;width:32px;height:32px}
@@ -1303,7 +1325,7 @@ VIEWS.today = () => {
   const ms = S.money.length ? dailyBudget(today.slice(0,7)) : null;
   const spentToday = S.money.filter(t=>t.tx_date===today && t.type==='expense').reduce((a,t)=>a+(+t.amount),0);
 
-  $('#main').innerHTML = `<div class="today-wrap">
+  $('#main').innerHTML = `<div class="today-grid"><div class="today-wrap">
   <div class="head" style="margin-bottom:14px"><div><h1>${isToday ? "Aujourd'hui" : cap(fmtDate(d,{weekday:'long'}))}</h1><div class="sub">${isToday ? `${hello}${name?', '+name:''} · ` : ''}${cap(fmtDate(d,{weekday:'long',day:'numeric',month:'long'}))}${active.length ? ` · ${doneN} sur ${active.length} faits` : ''}</div>${active.length ? `<div class="dayprog"><i style="width:${pct}%"></i></div>` : ''}</div></div>
   <div class="weeknav compact"><button class="btn sm gray icon" data-wk="-7" aria-label="Semaine précédente">${ic('chevL',16)}</button><div class="week">${strip.map(x=>`<button class="wd ${x===d?'on':''} ${x===today?'today':''}" data-day="${x}"><small>${DOWS[dow(x)]}</small><b>${+x.slice(8)}</b></button>`).join('')}</div><button class="btn sm gray icon" data-wk="7" aria-label="Semaine suivante">${ic('chevR',16)}</button></div>
   ${!isToday ? `<div style="margin:-6px 0 14px"><button class="link small" data-day="${today}">Revenir à aujourd'hui</button></div>` : ''}
@@ -1319,10 +1341,11 @@ VIEWS.today = () => {
   ${!items.length && !fresh ? `<div class="empty">${ic('calendar',30)}Rien de prévu ${isToday ? "aujourd'hui" : 'ce jour-là'}.<br>Ajoute une tâche avec la barre ci-dessus.</div>` : ''}
   ${finished.length ? `<details class="dsec donebox"><summary><h4>${ic('check',14,2.4)}Terminé · ${finished.length}</h4></summary><div class="dlist">${finished.map(row).join('')}</div></details>` : ''}
   ${ms && isToday ? `<button class="mline" data-go="money">${ic('wallet',17)}<span>Vous avez <b>${(ms.st.income - ms.st.spent) < 0 ? '−' : ''}${fmtMoney(Math.abs(ms.st.income - ms.st.spent))}</b></span>${ic('chevR',15)}</button>` : ''}
-  </div>`;
+  </div><aside class="today-side" id="lbBox" aria-label="Classement">${lbHtml()}</aside></div>`;
 
   bindCommon();
   if($('#tSos')) $('#tSos').onclick = nfSos;
+  lbBind(); lbRefresh();
   $$('[data-day]').forEach(b => b.onclick = () => { selDay = b.dataset.day; render(); });
   $$('[data-wk]').forEach(b => b.onclick = () => { selDay = addDays(selDay, +b.dataset.wk); render(); });
   $$('[data-onb]').forEach(b => b.onclick = () => ({ habit:()=>habitForm(), goal:()=>goalForm() })[b.dataset.onb]());
@@ -1502,6 +1525,77 @@ function editWheel(){
   openModal('Roue de la vie', `<p class="muted small" style="margin-top:14px">Note ta satisfaction actuelle dans chaque domaine (1 = très faible, 10 = excellent).</p>` +
     WHEEL.map(k=>`<div class="slider"><span>${k}</span><input type="range" min="1" max="10" name="${k}" value="${w[k]||5}" oninput="this.nextElementSibling.textContent=this.value"><b class="num">${w[k]||5}</b></div>`).join(''),
     async f => { const lw = Object.fromEntries(Object.entries(f).map(([k,v])=>[k,+v])); await q(sb.from('profiles').update({life_wheel:lw}).eq('id',user.id)); S.profile.life_wheel = lw; toast('Roue de la vie mise à jour'); });
+}
+
+/* ---------- Classement entre membres (table leaderboard, migration_v6.sql) ----------
+   Partagé : nom affiché, niveau, XP total, XP de la semaine. Rien d'autre. Participation volontaire. */
+const LB = { state:'idle', rows:[], at:0, tab:'week' };
+const lbJoined = () => S.profile.settings?.leaderboard === true;
+function weekXp(){
+  const m = mondayOf(localDate()), inW = d => d && d >= m;
+  return S.logs.filter(l => !l.skipped && inW(l.log_date)).length*10
+    + S.tasks.filter(t => t.done && inW(t.task_date) && t.task_date <= localDate()).length*5
+    + S.journal.filter(j => inW(j.entry_date)).length*15
+    + Math.floor(S.focus.filter(f => inW(localDate(new Date(f.created_at)))).reduce((a,f) => a+f.minutes, 0)/5)*3
+    + S.goals.filter(g => g.status==='done' && g.completed_at && inW(localDate(new Date(g.completed_at)))).length*150
+    + S.lessons.filter(l => l.done && l.done_at && inW(localDate(new Date(l.done_at)))).length*8;
+}
+const lbMissing = e => /42P01|PGRST205|leaderboard|schema cache/i.test((e?.code||'') + ' ' + (e?.message||''));
+async function lbSyncMe(){
+  const L = levelInfo();
+  const { error } = await sb.from('leaderboard').upsert({ user_id:user.id, display_name:(dispName() || 'Membre').slice(0,40), level:L.lvl, xp:L.xp, week_start:mondayOf(localDate()), week_xp:weekXp(), updated_at:new Date().toISOString() });
+  if(error) throw error;
+}
+async function lbRefresh(force){
+  if(!lbJoined() || !user) return;
+  if(!force && (LB.state==='loading' || Date.now() - LB.at < 60000)) return;
+  LB.state = 'loading'; LB.at = Date.now();
+  try {
+    await lbSyncMe();
+    const { data, error } = await sb.from('leaderboard').select('user_id,display_name,level,xp,week_start,week_xp').order('xp', { ascending:false }).limit(100);
+    if(error) throw error;
+    LB.rows = data || []; LB.state = 'ok';
+  } catch(e){ LB.state = lbMissing(e) ? 'missing' : 'err'; LB.err = e?.message || ''; }
+  lbPaint();
+}
+function lbPaint(){ const box = $('#lbBox'); if(box){ box.innerHTML = lbHtml(); lbBind(); } }
+function lbHtml(){
+  const head = `<div class="lb-head"><h3>${ic('trophy',18)}Classement</h3>${lbJoined() && LB.state==='ok' ? `<div class="seg lb-tabs" role="tablist">${[['week','Semaine'],['all','Total']].map(([k,l]) => `<button type="button" role="tab" aria-selected="${LB.tab===k}" class="${LB.tab===k?'on':''}" data-lbtab="${k}">${l}</button>`).join('')}</div>` : ''}</div>`;
+  if(!lbJoined()) return `<div class="card lb">${head}<p class="muted small">Compare tes progrès avec les autres membres de VOW : XP de la semaine et niveau.</p>
+    <p class="muted small">Seuls ton nom, ton niveau et tes XP sont partagés. Jamais ta discipline, ton argent ni ton journal.</p>
+    <button class="btn" id="lbJoin" style="width:100%">${ic('trophy',16)}Rejoindre le classement</button></div>`;
+  if(LB.state==='missing') return `<div class="card lb">${head}<p class="muted small">Le classement n'est pas encore activé sur la base de données.</p><p class="small">Exécute <b>migration_v6.sql</b> dans Supabase → SQL Editor, puis recharge la page.</p><button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
+  if(LB.state==='err') return `<div class="card lb">${head}<p class="muted small">Impossible de charger le classement.</p><button class="btn sm gray" id="lbRetry">Réessayer</button></div>`;
+  if(LB.state!=='ok') return `<div class="card lb">${head}<p class="muted small">Chargement…</p></div>`;
+  const m = mondayOf(localDate()), wk = LB.tab==='week';
+  const val = r => wk ? (r.week_start===m ? r.week_xp : 0) : r.xp;
+  const rows = [...LB.rows].sort((a,b) => val(b)-val(a) || b.xp-a.xp);
+  const meIdx = rows.findIndex(r => r.user_id===user.id);
+  const shown = rows.slice(0, 10); if(meIdx >= 10) shown.push(rows[meIdx]);
+  const row = r => { const i = rows.indexOf(r), me = r.user_id===user.id, nm = esc(r.display_name||'Membre');
+    return `<li class="lb-row ${me?'me':''} ${i<3?'top':''}"><span class="lb-rank">${i+1}</span><span class="lb-av" aria-hidden="true">${esc((r.display_name||'?').trim().charAt(0).toUpperCase())}</span>
+      <span class="lb-name"><b>${nm}${me?' <em>(toi)</em>':''}</b><small>Niveau ${r.level}</small></span><span class="lb-xp num">${val(r)}<small> XP</small></span></li>`; };
+  const n = rows.length;
+  return `<div class="card lb">${head}
+    ${n < 2 ? `<p class="muted small">Tu es seul pour l'instant. Invite d'autres membres à rejoindre le classement.</p>` : ''}
+    <ol class="lb-list">${shown.map(row).join('')}</ol>
+    <div class="lb-foot"><span class="muted small">${meIdx>=0 ? `Ta position : <b>${meIdx+1}${meIdx===0?'er':'e'}</b> sur ${n}` : ''}${wk ? ' · remis à zéro chaque lundi' : ''}</span><button class="link small" id="lbLeave">Quitter</button></div></div>`;
+}
+function lbBind(){
+  $('#lbJoin') && ($('#lbJoin').onclick = async () => {
+    const settings = { ...(S.profile.settings||{}), leaderboard:true };
+    try { const d = await q(sb.from('profiles').update({ settings }).eq('id', user.id).select().single()); S.profile.settings = d.settings || settings; } catch { return; }
+    LB.state = 'idle'; lbRefresh(true); lbPaint();
+  });
+  $('#lbRetry') && ($('#lbRetry').onclick = () => lbRefresh(true));
+  $('#lbLeave') && ($('#lbLeave').onclick = async () => {
+    if(!await ask('Quitter le classement ?', "Ton nom et tes XP ne seront plus visibles par les autres membres. Tes données dans VOW ne changent pas.", 'Quitter')) return;
+    await sb.from('leaderboard').delete().eq('user_id', user.id);
+    const settings = { ...(S.profile.settings||{}), leaderboard:false };
+    try { const d = await q(sb.from('profiles').update({ settings }).eq('id', user.id).select().single()); S.profile.settings = d.settings || settings; } catch {}
+    LB.rows = []; LB.state = 'idle'; lbPaint();
+  });
+  $$('[data-lbtab]').forEach(b => b.onclick = () => { LB.tab = b.dataset.lbtab; lbPaint(); });
 }
 
 /* ---------- Objectifs ---------- */
