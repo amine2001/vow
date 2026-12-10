@@ -1083,10 +1083,24 @@ function renderAuth(){
   </div></div>`;
   const creds = () => ({ email: $('#ae').value.trim(), password: $('#ap').value });
   const busy = async (btn, fn) => { btn.disabled = true; try{ await fn(); } finally { btn.disabled = false; } };
-  $('#ain').onclick = e => busy(e.currentTarget, async () => { const { error } = await sb.auth.signInWithPassword(creds()); if(error) toast(error.message,'err'); });
-  $('#aup').onclick = e => busy(e.currentTarget, async () => {
-    const { data, error } = await sb.auth.signUp(creds());
-    if(error) return toast(error.message,'err');
+  /* An empty email makes Supabase attempt an anonymous sign-in ("Anonymous sign-ins are disabled"): check first. */
+  const valid = signup => {
+    const { email, password } = creds();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Entre une adresse e-mail valide.','err'); $('#ae').focus(); return false; }
+    if(!password){ toast('Entre ton mot de passe.','err'); $('#ap').focus(); return false; }
+    if(signup && password.length < 6){ toast('Le mot de passe doit faire au moins 6 caractères.','err'); $('#ap').focus(); return false; }
+    return true;
+  };
+  const authErr = m => toast(({
+    'Invalid login credentials':'E-mail ou mot de passe incorrect.',
+    'Email not confirmed':'Confirme ton e-mail (regarde tes spams), puis connecte-toi.',
+    'User already registered':'Un compte existe déjà avec cet e-mail. Connecte-toi.',
+    'Anonymous sign-ins are disabled':'Entre une adresse e-mail et un mot de passe.',
+  })[m] || m, 'err');
+  $('#ain').onclick = e => valid(false) && busy(e.currentTarget, async () => { const { error } = await sb.auth.signInWithPassword(creds()); if(error) authErr(error.message); });
+  $('#aup').onclick = e => valid(true) && busy(e.currentTarget, async () => {
+    const { data, error } = await sb.auth.signUp({ ...creds(), options:{ emailRedirectTo: location.origin + location.pathname } });
+    if(error) return authErr(error.message);
     if(!data.session) toast('Compte créé. Confirme ton e-mail puis connecte-toi.');
   });
   $('#ap').onkeydown = e => { if(e.key==='Enter') $('#ain').click(); };
