@@ -384,6 +384,42 @@ body.light .modal{background:#f2f2f7}
 .auth .group input:focus{box-shadow:none}
 .auth .group input+input{border-top:1px solid var(--sep)}
 .auth .btn{width:100%;padding:14px;border-radius:14px;font-size:16px}
+.auth .box.wide{width:min(460px,100%)}
+.auth .box>h2:not(.wordmark){font-size:28px}
+.af{display:grid;gap:14px;text-align:left}
+.af .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.af .row2{grid-template-columns:1fr}}
+.af label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 6px}
+.af .opt{font-weight:400;color:var(--text3)}
+.af input,.af select{padding:12px 14px;border-radius:12px;min-height:46px}
+.af [aria-invalid=true]{box-shadow:0 0 0 2px var(--red,#FF453A)}
+.auth .af .link{justify-self:center;font-weight:600}
+.otp-in{font-family:var(--head);font-size:28px!important;font-weight:700;letter-spacing:.35em;text-align:center;padding:16px!important}
+.otp-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.otp-links .link{font-size:14px}
+.ob{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 20px 32px}
+.ob-top{width:min(580px,100%);display:flex;align-items:center;gap:14px}
+.ob-top .link{display:grid;place-items:center;min-width:52px;min-height:40px;font-weight:600}
+.ob-bar{flex:1;height:6px;border-radius:6px;background:var(--fill2);overflow:hidden}
+.ob-bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.ob-body{width:min(580px,100%);flex:1;display:flex;flex-direction:column;justify-content:center;padding:36px 0 12px}
+.ob-step{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--accent)}
+.ob h2{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.6px;margin:10px 0 8px;outline:none}
+.ob .sub{color:var(--text2);margin:0 0 26px}
+.ob-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ob-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:54px;border-radius:14px;background:var(--fill2);border:1.5px solid transparent;text-align:left;font:inherit;font-weight:500;color:var(--text);cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.ob-opt:hover{background:var(--fill)}
+.ob-opt:active{transform:scale(.98)}
+.ob-opt[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ob-tick{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--fill);color:transparent;transition:background .15s,color .15s}
+.ob-opt[aria-pressed=true] .ob-tick{background:var(--accent);color:var(--oncta,#0E0F12)}
+.ob-scale{grid-template-columns:repeat(5,1fr)}
+.ob-scale .ob-opt{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:14px 8px;font-size:14px}
+@media (max-width:560px){.ob-scale{grid-template-columns:1fr}.ob-scale .ob-opt{flex-direction:row;justify-content:flex-start;text-align:left;padding:14px 16px}}
+.ob-check{display:flex!important;align-items:center;gap:10px;font-size:14px!important;font-weight:500!important;color:var(--text)!important;cursor:pointer}
+.ob-check input{width:18px;height:18px;min-height:0;accent-color:var(--accent)}
+.ob-next{margin-top:28px;padding:14px 28px;border-radius:14px;font-size:16px;align-self:flex-start;min-width:180px}
+@media (max-width:560px){.ob-next{align-self:stretch}}
 .loader{width:28px;height:28px;border-radius:50%;border:3px solid var(--fill);border-top-color:var(--text2);animation:spin .8s linear infinite;margin:0 auto 12px}
 @keyframes spin{to{transform:rotate(360deg)}}
 canvas{max-width:100%}
@@ -1073,37 +1109,269 @@ function renderSetup(){
   };
 }
 
-function renderAuth(){
+/* ---------- Auth: login, detailed signup, email code (OTP) ---------- */
+let authMode = 'login', authEmail = '', resendAt = 0, resendTick = null;
+const signupDraft = {};
+const COUNTRY_TOP = ['MA', 'FR', 'DZ', 'TN', 'BE', 'CH', 'CA', 'SN', 'CI'];
+let countryCache = null;
+function countryList(){
+  if(countryCache) return countryCache;
+  let dn; try { dn = new Intl.DisplayNames(['fr'], { type:'region', fallback:'none' }); } catch { return countryCache = COUNTRY_TOP.map(c => [c, c]); }
+  const skip = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AC', 'CP', 'DG', 'EA', 'IC', 'TA', 'CQ']), out = [];
+  for(let i = 65; i < 91; i++) for(let j = 65; j < 91; j++){
+    const c = String.fromCharCode(i, j); if(skip.has(c)) continue;
+    let n; try { n = dn.of(c); } catch { n = null; }
+    if(n && n !== c) out.push([c, n]);
+  }
+  return countryCache = out.sort((a, b) => a[1].localeCompare(b[1], 'fr'));
+}
+const countryName = c => (countryList().find(x => x[0] === c) || [c, c])[1];
+const guessCountry = () => { const m = (navigator.language || '').match(/-([A-Z]{2})$/i); const c = m ? m[1].toUpperCase() : ''; return countryList().some(x => x[0] === c) ? c : ''; };
+function countryOptions(sel){
+  const all = countryList(), top = COUNTRY_TOP.filter(c => all.some(x => x[0] === c));
+  const o = c => `<option value="${c}"${c === sel ? ' selected' : ''}>${esc(countryName(c))}</option>`;
+  return `<option value="">Choisis ton pays</option><optgroup label="Fréquents">${top.map(o).join('')}</optgroup><optgroup label="Tous les pays">${all.map(x => o(x[0])).join('')}</optgroup>`;
+}
+const GENDERS = [['homme', 'Homme'], ['femme', 'Femme'], ['autre', 'Autre'], ['na', 'Je préfère ne pas dire']];
+const ageOf = d => { const b = new Date(d + 'T12:00:00'), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if(n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
+/* Clean identity fields (from the form or from the account metadata) into a member_info row. */
+function cleanInfo(m){
+  const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '') || null;
+  const bd = /^\d{4}-\d{2}-\d{2}$/.test(m.birth_date || '') && ageOf(m.birth_date) >= 13 && ageOf(m.birth_date) <= 110 ? m.birth_date : null;
+  const c = (m.country || '').toUpperCase();
+  return { first_name:s(m.first_name, 40), last_name:s(m.last_name, 60), country:/^[A-Z]{2}$/.test(c) ? c : null, birth_date:bd, gender:GENDERS.some(g => g[0] === m.gender) ? m.gender : null };
+}
+const AUTH_ERR = {
+  'Invalid login credentials':'E-mail ou mot de passe incorrect.',
+  'Email not confirmed':'Ton compte n\'est pas encore confirmé.',
+  'User already registered':'Un compte existe déjà avec cet e-mail. Connecte-toi.',
+  'Anonymous sign-ins are disabled':'Entre une adresse e-mail et un mot de passe.',
+  'Token has expired or is invalid':'Code incorrect ou expiré.',
+  'Error sending confirmation email':'L\'e-mail n\'a pas pu partir. Vérifie la configuration SMTP (Brevo) dans Supabase.',
+  'Email rate limit exceeded':'Trop d\'e-mails envoyés. Réessaie dans quelques minutes.',
+};
+const authErr = m => toast(AUTH_ERR[m] || (/only request this after (\d+) seconds/.exec(m) ? `Attends ${RegExp.$1} secondes avant de redemander un code.` : /password should be/i.test(m) ? 'Mot de passe trop faible : 6 caractères minimum.' : m), 'err');
+const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch(e){ toast(e.message || 'Erreur', 'err'); } finally { btn.disabled = false; } };
+function fieldErr(id, msg){ const el = $('#' + id); toast(msg, 'err'); if(el){ el.setAttribute('aria-invalid', 'true'); el.focus(); el.addEventListener('input', () => el.removeAttribute('aria-invalid'), { once:true }); } return false; }
+
+function renderAuth(mode = authMode){
+  authMode = mode; clearInterval(resendTick);
+  if(mode === 'signup') return authSignup();
+  if(mode === 'otp') return authOtp();
   $('#root').innerHTML = `<div class="auth"><div class="box">
     ${appIcon(84)}
     <h2 class="wordmark" style="font-size:38px">VOW<i></i></h2>
     <p>Objectifs, habitudes, planning, journal et coach IA.<br>Tout au même endroit.</p>
-    <div class="group"><input id="ae" type="email" placeholder="Adresse e-mail" autocomplete="email"><input id="ap" type="password" placeholder="Mot de passe" autocomplete="current-password"></div>
-    <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px"><button class="btn" id="ain">Se connecter</button><button class="btn gray" id="aup">Créer un compte</button></div>
+    <form id="alog" novalidate>
+      <div class="group"><input id="ae" type="email" placeholder="Adresse e-mail" autocomplete="email" aria-label="Adresse e-mail" value="${esc(authEmail)}"><input id="ap" type="password" placeholder="Mot de passe" autocomplete="current-password" aria-label="Mot de passe"></div>
+      <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px"><button class="btn" id="ain">Se connecter</button><button class="btn gray" type="button" id="aup">Créer un compte</button></div>
+    </form>
   </div></div>`;
-  const creds = () => ({ email: $('#ae').value.trim(), password: $('#ap').value });
-  const busy = async (btn, fn) => { btn.disabled = true; try{ await fn(); } finally { btn.disabled = false; } };
-  /* An empty email makes Supabase attempt an anonymous sign-in ("Anonymous sign-ins are disabled"): check first. */
-  const valid = signup => {
-    const { email, password } = creds();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Entre une adresse e-mail valide.','err'); $('#ae').focus(); return false; }
-    if(!password){ toast('Entre ton mot de passe.','err'); $('#ap').focus(); return false; }
-    if(signup && password.length < 6){ toast('Le mot de passe doit faire au moins 6 caractères.','err'); $('#ap').focus(); return false; }
-    return true;
+  $('#aup').onclick = () => { const e = $('#ae').value.trim(); if(e) signupDraft.email = e; renderAuth('signup'); };
+  $('#alog').onsubmit = e => { e.preventDefault();
+    const email = $('#ae').value.trim(), password = $('#ap').value;
+    if(!emailOk(email)) return fieldErr('ae', 'Entre une adresse e-mail valide.');
+    if(!password) return fieldErr('ap', 'Entre ton mot de passe.');
+    busy($('#ain'), async () => {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if(!error) return;
+      if(error.message === 'Email not confirmed'){
+        authEmail = email;
+        const r = await sb.auth.resend({ type:'signup', email });
+        toast(r.error ? 'Ton compte n\'est pas encore confirmé. Entre le code reçu par e-mail.' : 'Ton compte n\'est pas encore confirmé. On t\'a renvoyé un code.');
+        if(!r.error) resendAt = Date.now() + 60000;
+        return renderAuth('otp');
+      }
+      authErr(error.message);
+    });
   };
-  const authErr = m => toast(({
-    'Invalid login credentials':'E-mail ou mot de passe incorrect.',
-    'Email not confirmed':'Confirme ton e-mail (regarde tes spams), puis connecte-toi.',
-    'User already registered':'Un compte existe déjà avec cet e-mail. Connecte-toi.',
-    'Anonymous sign-ins are disabled':'Entre une adresse e-mail et un mot de passe.',
-  })[m] || m, 'err');
-  $('#ain').onclick = e => valid(false) && busy(e.currentTarget, async () => { const { error } = await sb.auth.signInWithPassword(creds()); if(error) authErr(error.message); });
-  $('#aup').onclick = e => valid(true) && busy(e.currentTarget, async () => {
-    const { data, error } = await sb.auth.signUp({ ...creds(), options:{ emailRedirectTo: location.origin + location.pathname } });
+}
+
+function authSignup(){
+  const d = signupDraft, max = addDays(localDate(), -13 * 365.25 | 0), min = addDays(localDate(), -110 * 365.25 | 0);
+  $('#root').innerHTML = `<div class="auth"><div class="box wide">
+    ${appIcon(56)}
+    <h2>Créer ton compte</h2>
+    <p>Quelques infos pour personnaliser VOW. Elles restent privées.</p>
+    <form id="asign" class="af" novalidate>
+      <div class="row2">
+        <div><label for="sf">Prénom</label><input id="sf" autocomplete="given-name" maxlength="40" value="${esc(d.first_name || '')}" required></div>
+        <div><label for="sl">Nom <span class="opt">(facultatif)</span></label><input id="sl" autocomplete="family-name" maxlength="60" value="${esc(d.last_name || '')}"></div>
+      </div>
+      <div><label for="sc">Pays</label><select id="sc" autocomplete="country" required>${countryOptions(d.country ?? guessCountry())}</select></div>
+      <div class="row2">
+        <div><label for="sbd">Date de naissance</label><input id="sbd" type="date" min="${min}" max="${max}" value="${esc(d.birth_date || '')}" required></div>
+        <div><label for="sg">Genre <span class="opt">(facultatif)</span></label><select id="sg"><option value="">—</option>${GENDERS.map(g => `<option value="${g[0]}"${d.gender === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></div>
+      </div>
+      <div><label for="se">Adresse e-mail</label><input id="se" type="email" autocomplete="email" value="${esc(d.email || '')}" required></div>
+      <div><label for="sp">Mot de passe <span class="opt">(6 caractères minimum)</span></label><input id="sp" type="password" autocomplete="new-password" minlength="6" required></div>
+      <button class="btn" id="sgo" style="margin-top:6px">Recevoir mon code</button>
+      <button class="link" type="button" id="sback">J'ai déjà un compte</button>
+    </form>
+  </div></div>`;
+  const read = () => Object.assign(signupDraft, { first_name:$('#sf').value.trim(), last_name:$('#sl').value.trim(), country:$('#sc').value, birth_date:$('#sbd').value, gender:$('#sg').value, email:$('#se').value.trim() });
+  $('#sback').onclick = () => { read(); authEmail = signupDraft.email; renderAuth('login'); };
+  $('#sf').focus();
+  $('#asign').onsubmit = e => { e.preventDefault();
+    const v = read(), password = $('#sp').value;
+    if(!v.first_name) return fieldErr('sf', 'Entre ton prénom.');
+    if(!v.country) return fieldErr('sc', 'Choisis ton pays.');
+    if(!v.birth_date) return fieldErr('sbd', 'Entre ta date de naissance.');
+    const age = ageOf(v.birth_date);
+    if(!(age >= 13)) return fieldErr('sbd', 'Il faut avoir au moins 13 ans pour utiliser VOW.');
+    if(age > 110) return fieldErr('sbd', 'Vérifie ta date de naissance.');
+    if(!emailOk(v.email)) return fieldErr('se', 'Entre une adresse e-mail valide.');
+    if(password.length < 6) return fieldErr('sp', 'Le mot de passe doit faire au moins 6 caractères.');
+    busy($('#sgo'), async () => {
+      const info = cleanInfo(v);
+      const { data, error } = await sb.auth.signUp({ email:v.email, password, options:{ data:info, emailRedirectTo:location.origin + location.pathname } });
+      if(error) return authErr(error.message);
+      authEmail = v.email;
+      if(data.session) return;                                   // email confirmation is off: already signed in
+      if(data.user && Array.isArray(data.user.identities) && !data.user.identities.length){
+        toast('Un compte existe déjà avec cet e-mail. Connecte-toi.', 'err'); return renderAuth('login');
+      }
+      resendAt = Date.now() + 60000;
+      renderAuth('otp');
+    });
+  };
+}
+
+function authOtp(){
+  $('#root').innerHTML = `<div class="auth"><div class="box">
+    ${appIcon(56)}
+    <h2>Vérifie ta boîte mail</h2>
+    <p>On a envoyé un code à <b>${esc(authEmail)}</b>.<br>Entre-le ici pour activer ton compte.</p>
+    <form id="aotp" class="af" novalidate>
+      <div><label for="oc" class="sr">Code reçu par e-mail</label><input id="oc" class="otp-in" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" aria-describedby="ohint"></div>
+      <p class="small muted" id="ohint" style="margin:0;text-align:center">Pas reçu ? Regarde dans tes spams.</p>
+      <button class="btn" id="ogo">Valider</button>
+      <div class="otp-links"><button class="link" type="button" id="ore"></button><button class="link" type="button" id="oback">Changer d'adresse</button></div>
+    </form>
+  </div></div>`;
+  const inp = $('#oc'), re = $('#ore');
+  inp.focus();
+  inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 10); };
+  const tick = () => { const s = Math.ceil((resendAt - Date.now()) / 1000); re.disabled = s > 0; re.textContent = s > 0 ? `Renvoyer le code (${s} s)` : 'Renvoyer le code'; if(s <= 0) clearInterval(resendTick); };
+  clearInterval(resendTick); resendTick = setInterval(tick, 1000); tick();
+  re.onclick = () => busy(re, async () => {
+    const { error } = await sb.auth.resend({ type:'signup', email:authEmail });
     if(error) return authErr(error.message);
-    if(!data.session) toast('Compte créé. Confirme ton e-mail puis connecte-toi.');
+    resendAt = Date.now() + 60000; tick(); toast('Nouveau code envoyé.');
   });
-  $('#ap').onkeydown = e => { if(e.key==='Enter') $('#ain').click(); };
+  $('#oback').onclick = () => { signupDraft.email = authEmail; renderAuth('signup'); };
+  $('#aotp').onsubmit = e => { e.preventDefault();
+    const token = inp.value;
+    if(token.length < 6) return fieldErr('oc', 'Entre le code complet reçu par e-mail.');
+    busy($('#ogo'), async () => {
+      let { error } = await sb.auth.verifyOtp({ email:authEmail, token, type:'email' });
+      if(error) ({ error } = await sb.auth.verifyOtp({ email:authEmail, token, type:'signup' }));
+      if(error) return authErr(error.message);
+      clearInterval(resendTick); toast('Compte activé. Bienvenue !');   // onAuthStateChange takes over
+    });
+  };
+}
+
+/* ---------- Onboarding (once, after the first sign-in) ---------- */
+const OB_FOCUS = [['sport', 'Sport et forme'], ['etudes', 'Études'], ['travail', 'Travail et projets'], ['sommeil', 'Sommeil'], ['argent', 'Argent'], ['discipline', 'Discipline et envies'], ['mental', 'Mental et calme'], ['lecture', 'Lecture']];
+const OB_OBST = [['procrastination', 'Je repousse à plus tard'], ['telephone', 'Téléphone et réseaux'], ['motivation', 'La motivation retombe vite'], ['temps', 'Pas assez de temps'], ['plan', 'Pas de plan clair'], ['fatigue', 'Fatigue et sommeil']];
+const OB_LEVEL = [[1, 'Au plus bas'], [2, 'Fragile'], [3, 'Moyen'], [4, 'Solide'], [5, 'Inarrêtable']];
+const OB_HEARD = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['linkedin', 'LinkedIn'], ['ami', 'Un ami'], ['autre', 'Autre']];
+const OB_CAT = { sport:'Santé', sommeil:'Santé', etudes:'Apprentissage', lecture:'Apprentissage', travail:'Carrière', argent:'Finances', mental:'Personnel', discipline:'Personnel' };
+
+/* Returns null when migration_v8 is not applied (the app never blocks on it). */
+async function obState(){
+  const [o, m] = await Promise.all([
+    sb.from('onboarding').select('user_id').eq('user_id', user.id).maybeSingle(),
+    sb.from('member_info').select('*').eq('user_id', user.id).maybeSingle(),
+  ]);
+  if(o.error || m.error) return null;
+  let info = m.data;
+  if(!info){
+    const row = cleanInfo(user.user_metadata || {});
+    if(row.first_name){ const r = await sb.from('member_info').upsert(row).select().maybeSingle(); if(!r.error) info = r.data; }
+  }
+  if(info?.first_name && !dispName()){
+    const r = await sb.from('profiles').update({ display_name:info.first_name }).eq('id', user.id).select().single();
+    if(!r.error) S.profile = { ...r.data, life_wheel:r.data.life_wheel || {}, settings:r.data.settings || {} };
+  }
+  return { done:!!o.data, info };
+}
+
+function renderOnboarding(info, done){
+  const A = { focus:[], obstacle:'', level:0, wake:'07:00', sleep:'23:00', goal:'', addGoal:true, heard:'' };
+  const me = { ...(info || cleanInfo(user.user_metadata || {})) };
+  const steps = [...(info?.first_name && info?.country && info?.birth_date ? [] : ['me']), 'focus', 'obstacle', 'level', 'rhythm', 'goal', 'heard'];
+  let k = 0;
+  const opt = (val, label, on, multi) => `<button type="button" class="ob-opt" data-v="${esc(String(val))}" aria-pressed="${on}"${multi ? '' : ' role="radio" aria-checked="' + on + '"'}><span class="ob-tick" aria-hidden="true">${ic('check', 14, 3)}</span><span>${esc(label)}</span></button>`;
+  const name = () => esc(me.first_name || dispName() || '');
+  const Q = {
+    me: () => ({ t:'Faisons connaissance', s:'Ces infos restent privées.', h:`<div class="af">
+      <div class="row2"><div><label for="of">Prénom</label><input id="of" maxlength="40" autocomplete="given-name" value="${esc(me.first_name || dispName() || '')}"></div>
+      <div><label for="ol">Nom <span class="opt">(facultatif)</span></label><input id="ol" maxlength="60" autocomplete="family-name" value="${esc(me.last_name || '')}"></div></div>
+      <div><label for="oco">Pays</label><select id="oco">${countryOptions(me.country || guessCountry())}</select></div>
+      <div class="row2"><div><label for="ob">Date de naissance</label><input id="ob" type="date" max="${addDays(localDate(), -13 * 365.25 | 0)}" value="${esc(me.birth_date || '')}"></div>
+      <div><label for="og">Genre <span class="opt">(facultatif)</span></label><select id="og"><option value="">—</option>${GENDERS.map(g => `<option value="${g[0]}"${me.gender === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></div></div></div>`,
+      read: () => Object.assign(me, { first_name:$('#of').value.trim(), last_name:$('#ol').value.trim(), country:$('#oco').value, birth_date:$('#ob').value, gender:$('#og').value }),
+      ok: () => !me.first_name ? fieldErr('of', 'Entre ton prénom.') : !me.country ? fieldErr('oco', 'Choisis ton pays.') : !me.birth_date ? fieldErr('ob', 'Entre ta date de naissance.') : !(ageOf(me.birth_date) >= 13 && ageOf(me.birth_date) <= 110) ? fieldErr('ob', 'Vérifie ta date de naissance (13 ans minimum).') : true }),
+    focus: () => ({ t:`${name() ? name() + ', q' : 'Q'}u'est-ce que tu veux améliorer ?`, s:'Choisis tout ce qui compte pour toi en ce moment.', h:`<div class="ob-opts" role="group" aria-label="Domaines à améliorer">${OB_FOCUS.map(([v, l]) => opt(v, l, A.focus.includes(v), true)).join('')}</div>`,
+      pick: v => { A.focus = A.focus.includes(v) ? A.focus.filter(x => x !== v) : [...A.focus, v]; }, ok: () => A.focus.length ? true : (toast('Choisis au moins un domaine.', 'err'), false) }),
+    obstacle: () => ({ t:'Qu\'est-ce qui te freine le plus ?', s:'Ton coach s\'en servira pour t\'aider au bon moment.', h:`<div class="ob-opts" role="radiogroup" aria-label="Principal frein">${OB_OBST.map(([v, l]) => opt(v, l, A.obstacle === v)).join('')}</div>`,
+      pick: v => { A.obstacle = v; }, ok: () => A.obstacle ? true : (toast('Choisis une réponse.', 'err'), false) }),
+    level: () => ({ t:'Ta discipline aujourd\'hui ?', s:'Sois honnête : c\'est ton point de départ, pas une note.', h:`<div class="ob-opts ob-scale" role="radiogroup" aria-label="Niveau de discipline">${OB_LEVEL.map(([v, l]) => opt(v, `${v} · ${l}`, A.level === v)).join('')}</div>`,
+      pick: v => { A.level = +v; }, ok: () => A.level ? true : (toast('Choisis un niveau.', 'err'), false) }),
+    rhythm: () => ({ t:'Quel est ton rythme ?', s:'Pour placer tes journées au bon moment dans le planning.', h:`<div class="af"><div class="row2">
+      <div><label for="ow">Je me lève vers</label><input id="ow" type="time" value="${A.wake}"></div>
+      <div><label for="osl">Je me couche vers</label><input id="osl" type="time" value="${A.sleep}"></div></div></div>`,
+      read: () => { A.wake = $('#ow').value || ''; A.sleep = $('#osl').value || ''; }, ok: () => true }),
+    goal: () => ({ t:'Ton objectif n°1 pour les 3 prochains mois ?', s:'Une phrase suffit. Tu pourras le découper en étapes avec le coach.', h:`<div class="af">
+      <div><label for="ogl" class="sr">Objectif principal</label><input id="ogl" maxlength="200" placeholder="Ex. Courir un 10 km, réussir mon semestre…" value="${esc(A.goal)}"></div>
+      <label class="ob-check"><input type="checkbox" id="oadd"${A.addGoal ? ' checked' : ''}> L'ajouter à mes objectifs VOW</label></div>`,
+      read: () => { A.goal = $('#ogl').value.trim(); A.addGoal = $('#oadd').checked; }, ok: () => true }),
+    heard: () => ({ t:'Comment as-tu connu VOW ?', s:'Dernière question.', h:`<div class="ob-opts" role="radiogroup" aria-label="Origine">${OB_HEARD.map(([v, l]) => opt(v, l, A.heard === v)).join('')}</div>`,
+      pick: v => { A.heard = v; }, ok: () => true }),
+  };
+  async function finish(skipped){
+    if(steps.includes('me') && cleanInfo(me).first_name){
+      const r = await sb.from('member_info').upsert({ ...cleanInfo(me), updated_at:new Date().toISOString() }).select().maybeSingle();
+      if(r.error) return toast(r.error.message, 'err');
+      if(!dispName() || !info){ const p = await sb.from('profiles').update({ display_name:cleanInfo(me).first_name }).eq('id', user.id).select().single(); if(!p.error) S.profile = { ...p.data, life_wheel:p.data.life_wheel || {}, settings:p.data.settings || {} }; }
+    }
+    const row = skipped ? { skipped:true } : { focus_areas:A.focus, main_obstacle:A.obstacle || null, discipline_level:A.level || null, wake_time:A.wake || null, sleep_time:A.sleep || null, main_goal:A.goal || null, heard_from:A.heard || null, skipped:false };
+    const r = await sb.from('onboarding').upsert({ ...row, completed_at:new Date().toISOString() });
+    if(r.error) return toast(r.error.message, 'err');
+    if(!skipped && A.goal && A.addGoal){
+      try { S.goals.unshift(await q(sb.from('goals').insert({ title:A.goal, category:OB_CAT[A.focus[0]] || 'Personnel' }).select().single())); } catch {}
+    }
+    toast(skipped ? 'Tu pourras compléter ton profil plus tard.' : 'C\'est parti. Tiens tes vœux !');
+    done();
+  }
+  function paint(){
+    const id = steps[k], st = Q[id]();
+    $('#root').innerHTML = `<div class="ob">
+      <div class="ob-top">
+        <button type="button" class="link" id="obk" ${k ? '' : 'style="visibility:hidden"'} aria-label="Question précédente">${ic('chevL', 18, 2.4)}</button>
+        <div class="ob-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${k + 1}" aria-label="Étape ${k + 1} sur ${steps.length}"><i style="width:${(k + 1) / steps.length * 100}%"></i></div>
+        ${id === 'me' ? '<span style="width:52px"></span>' : '<button type="button" class="link" id="oskip">Passer</button>'}
+      </div>
+      <form class="ob-body" id="obf" novalidate>
+        <span class="ob-step">${k + 1} / ${steps.length}</span>
+        <h2 id="obt" tabindex="-1">${st.t}</h2>
+        <p class="sub">${st.s}</p>
+        ${st.h}
+        <button class="btn ob-next" id="obn">${k === steps.length - 1 ? 'Terminer' : 'Continuer'}</button>
+      </form>
+    </div>`;
+    $('#obt').focus();
+    $$('.ob-opt').forEach(b => b.onclick = () => { st.pick(b.dataset.v); const multi = id === 'focus';
+      $$('.ob-opt').forEach(x => { const on = multi ? A.focus.includes(x.dataset.v) : x === b; x.setAttribute('aria-pressed', on); if(!multi) x.setAttribute('aria-checked', on); }); });
+    $('#obk').onclick = () => { st.read?.(); k = Math.max(0, k - 1); paint(); };
+    const sk = $('#oskip'); if(sk) sk.onclick = () => busy(sk, () => finish(true));
+    $('#obf').onsubmit = e => { e.preventDefault(); st.read?.(); if(st.ok() !== true) return;
+      if(k < steps.length - 1){ k++; paint(); } else busy($('#obn'), () => finish(false)); };
+  }
+  paint();
 }
 
 async function start(){
@@ -1117,8 +1385,10 @@ async function start(){
     return;
   }
   try { await ensureRecurring(); } catch {}
-  { const hv = viewFromHash(); if(hv) view = hv; }
-  renderShell(); render(); resumeTimer(); askName();
+  const enter = () => { { const hv = viewFromHash(); if(hv) view = hv; } renderShell(); render(); resumeTimer(); askName(); };
+  let ob = null; try { ob = await obState(); } catch {}
+  if(ob && !ob.done) return renderOnboarding(ob.info, enter);
+  enter();
 }
 
 async function loadAll(){
