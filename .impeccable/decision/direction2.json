@@ -1,0 +1,234 @@
+{
+ "title": "VOW landing: choose the visual world",
+ "question": "Re-roll 1: the roll assigned La piste de nuit. Keep it, take an alternate, or re-roll.",
+ "options": [
+  {
+   "id": "assigned2",
+   "kind": "assigned",
+   "label": "La piste de nuit",
+   "kicker": "THE ROLL",
+   "lineage": "athletics track lanes and the official results sheet (Rang, Couloir, Perf, RP, DNS)",
+   "thesis": "A race where distance is counted in kept days, not speed: 8 lanes for 8 ranks, and a results sheet where the most regular wins.",
+   "palette": [
+    "#0E0F12",
+    "#F2F2EE",
+    "#C6F432",
+    "#5F7D00",
+    "#E5484D"
+   ],
+   "materials": [
+    "black night track with painted white lane lines",
+    "wide painted lane numerals",
+    "timing-sheet tabular figures"
+   ],
+   "viewport": "Eight horizontal lanes fill the screen with 'Tiens tes vœux.' painted on the track. Fictional members advance by kept days, a Régularité / XP switch re-orders the lanes, and the lime 'Prendre le départ' sits at the finish line.",
+   "risk": "A track can read as a sports costume, and 'race' can imply speed, so the copy has to keep saying 'régularité, pas vitesse'. Red only for DNS.",
+   "raised": [
+    {
+     "from": "challenger-algorave",
+     "raise": "The next cycle is visible ahead of time: a live countdown to 20:00, when today's lap closes and the board rolls over."
+    },
+    {
+     "from": "challenger-hardware",
+     "raise": "One action key: lime is reserved for the commit action and the kept state, never decoration."
+    },
+    {
+     "from": "challenger-silk",
+     "raise": "States are labeled beyond colour: kept, missed and skipped each carry a glyph and a word (✓, DNS, —), not just a hue."
+    },
+    {
+     "from": "challenger-angura",
+     "raise": "A dense ledger at the edge: the page border carries the running date ledger of the vow day, 20:00 → 20:00."
+    },
+    {
+     "from": "challenger-quarry",
+     "raise": "Every section carries its own measurement, like a tally board (distance, laps, %), so no section is a mood."
+    }
+   ]
+  },
+  {
+   "id": "model-pick2",
+   "kind": "pick",
+   "label": "Le tableau blanc de la box",
+   "kicker": "IMPECCABLE’S PICK",
+   "lineage": "gym and CrossFit whiteboards: today's workout, names and scores in marker",
+   "thesis": "VOW as the gym whiteboard: the day's vows written up, everyone's score in marker, and the most regular circled.",
+   "palette": [
+    "#F4F5F2",
+    "#0E0F12",
+    "#C6F432",
+    "#5F7D00"
+   ],
+   "materials": [
+    "white board with eraser ghosts",
+    "marker strokes",
+    "magnetic name tags"
+   ],
+   "viewport": "A full-width whiteboard shows 'Tiens tes vœux' in marker, the day's vows listed, the member scores circled, and a magnet button 'Commencer'.",
+   "risk": "The most familiar of my candidates. Marker lettering turns gimmicky fast, and a white ground breaks continuity with the dark app."
+  },
+  {
+   "id": "challenger-teletext",
+   "kind": "challenger",
+   "catalogId": "broadcast-programming-teletext-service",
+   "label": "Télétexte",
+   "verdict": "competitive",
+   "lineage": "broadcast teletext magazines, football results pages",
+   "thesis": "VOW as teletext pages: the leaderboard is page 301, scores build in blocks, and REVEAL shows your rank.",
+   "palette": [
+    "#0E0F12",
+    "#FFFFFF",
+    "#C6F432",
+    "#5FD7E6",
+    "#E5484D"
+   ],
+   "materials": [
+    "40 × 24 character grid",
+    "block-mosaic graphics",
+    "double-height headers"
+   ],
+   "viewport": "Page 100 is VOW's index: numbered rows, the 'P301 CLASSEMENT' header, and digits you type to navigate.",
+   "case": "Holds product clarity, since a results page is exactly what teletext was for, but loses identification: young French users know neither Ceefax nor Antiope.",
+   "risk": "Retro novelty if the grid isn't strict.",
+   "hero": "https://impeccable.style/worlds/cards/broadcast-programming-teletext-service-hero.webp"
+  },
+  {
+   "id": "challenger-algorave",
+   "kind": "challenger",
+   "catalogId": "medium-native-algorave-source-floor",
+   "label": "Algorave",
+   "verdict": "declined",
+   "lineage": "live-coded music",
+   "thesis": "Code that edits the music live.",
+   "palette": [
+    "#0E0F12",
+    "#39FF88",
+    "#FF3FB4"
+   ],
+   "materials": [
+    "projected code",
+    "terminal type"
+   ],
+   "viewport": "One code buffer as the stage.",
+   "case": "Fuses poorly: nothing to do with personal discipline.",
+   "risk": "Tech costume.",
+   "kept": "Upcoming changes are visible before they happen."
+  },
+  {
+   "id": "challenger-hardware",
+   "kind": "challenger",
+   "catalogId": "design-canon-creator-hardware-bench",
+   "label": "Creator hardware",
+   "verdict": "declined",
+   "lineage": "desk instruments",
+   "thesis": "Keys, knobs, one orange key.",
+   "palette": [
+    "#D9D4C7",
+    "#3A3D42",
+    "#FF6A13"
+   ],
+   "materials": [
+    "keycaps",
+    "knurled aluminium"
+   ],
+   "viewport": "A grid of keys.",
+   "case": "Fuses poorly: a tool's costume, not the athlete's world.",
+   "risk": "Gadget.",
+   "kept": "A single action colour, reserved."
+  },
+  {
+   "id": "challenger-silk",
+   "kind": "challenger",
+   "catalogId": "generative-art-computational-color-chord-counterpoint",
+   "label": "Silk canopy",
+   "verdict": "declined",
+   "lineage": "overlapping silk banners",
+   "thesis": "Overlapping colours as joint states.",
+   "palette": [
+    "#2B3A8C",
+    "#A3242E",
+    "#F2B02A"
+   ],
+   "materials": [
+    "translucent silk"
+   ],
+   "viewport": "Coloured lanes overlapping.",
+   "case": "Fuses poorly: abstract, and off-brand in colour.",
+   "risk": "Decorative.",
+   "kept": "States labeled beyond colour."
+  },
+  {
+   "id": "challenger-angura",
+   "kind": "challenger",
+   "catalogId": "posters-covers-sleeves-angura-theatre-poster",
+   "label": "Angura poster",
+   "verdict": "declined",
+   "lineage": "underground theatre posters",
+   "thesis": "A dense poster with a border of dates.",
+   "palette": [
+    "#E2401C",
+    "#1E9E7A",
+    "#F5C518"
+   ],
+   "materials": [
+    "silkscreen"
+   ],
+   "viewport": "Collage and a packed border.",
+   "case": "Fuses poorly, and its central ray burst is a motif to avoid.",
+   "risk": "Costume.",
+   "kept": "A border packed with a ledger of dates."
+  },
+  {
+   "id": "challenger-quarry",
+   "kind": "challenger",
+   "catalogId": "dream-surreal-impossible-worlds-cloud-quarry",
+   "label": "Cloud quarry",
+   "verdict": "declined",
+   "lineage": "surreal worlds",
+   "thesis": "Cutting blocks out of clouds.",
+   "palette": [
+    "#F4F6F8",
+    "#6FA8DC",
+    "#6B7078"
+   ],
+   "materials": [
+    "cumulus",
+    "stencils"
+   ],
+   "viewport": "A cloud cliff cut into blocks.",
+   "case": "Fuses poorly: dreamy where the product is measurable.",
+   "risk": "Abstract.",
+   "kept": "Every block carries its own measurement."
+  }
+ ],
+ "reroll": {
+  "registers": [
+   "safer",
+   "bolder"
+  ]
+ },
+ "buildPath": {
+  "value": "code",
+  "toggle": false
+ },
+ "canon": true,
+ "canonCard": {
+  "kind": "canon",
+  "label": "Le standard de la catégorie",
+  "thesis": "A dark product page with a lime accent, screenshots and feature sections, executed impeccably.",
+  "palette": [
+   "#0E0F12",
+   "#1A1D23",
+   "#C6F432",
+   "#F2F2EE"
+  ],
+  "materials": [
+   "clean grid",
+   "app screenshots",
+   "sport photography"
+  ],
+  "viewport": "Headline and CTA on the left, the app on the right, features below.",
+  "risk": "Close to your current page by design, and indistinguishable from other habit apps."
+ },
+ "steer": true
+}

@@ -1,3 +1,10 @@
 # Sauvegardes manuelles (historique avant git)
 index.v*.html
 index.backup.html
+
+# Local-only settings and generated output
+.claude/settings.local.json
+.impeccable/config.local.json
+Ascend-devperso/graphify-out/
+node_modules/
+.impeccable/tmp/

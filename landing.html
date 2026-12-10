@@ -1,597 +1,725 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>VOW — Tiens tes vœux</title>
-<meta name="description" content="VOW : habitudes, planning, objectifs, discipline et coach IA dans une seule app. Un classement juste entre membres." />
+<title data-fr="VOW — Tiens tes vœux">VOW — Keep your vows</title>
+<meta name="description" content="VOW brings your day, habits, planning, goals and an AI coach together. A leaderboard where the most consistent wins, computed by the server." data-fr-content="VOW réunit ta journée, tes habitudes, ton planning, tes objectifs et un coach IA. Un classement où le plus régulier gagne, calculé par le serveur." />
+<meta name="theme-color" content="#0E0F12" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="VOW" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="fr_FR" />
+<meta property="og:title" content="VOW — Keep your vows. The most consistent wins." />
+<meta property="og:description" content="Your day, habits, planning, goals and an AI coach in one app. A leaderboard where the most consistent wins, computed by the server." />
+<meta property="og:image" content="landing/img/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="An athlete in the starting blocks on a running track" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='224' fill='%230E0F12'/%3E%3Cg transform='translate(192 192) scale(5.3333)'%3E%3Cpath fill='%23F2F2EE' d='M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z'/%3E%3Cpath fill='%23C6F432' d='M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
+/* Same tokens as the app (index.html) */
 :root{
-  --bg:#0E0F12; --bg2:#15171C; --card:#1A1D23; --line:#262A31; --tx:#F2F2EE; --mut:#9BA1AB;
-  --lime:#C6F432; --lime2:#5F7D00; --head:"Space Grotesk", Inter, system-ui, sans-serif;
-  --r:18px; --ease:cubic-bezier(.2,.8,.2,1);
+  --bg:#0E0F12; --bg2:#17181C; --bg3:#202127;
+  --fill:rgba(242,242,238,.13); --fill2:rgba(242,242,238,.07); --sep:rgba(242,242,238,.1);
+  --text:#F2F2EE; --text2:rgba(242,242,238,.62); --text3:rgba(242,242,238,.56);
+  --lime:#C6F432; --olive:#5F7D00; --red:#FF453A;
+  --slot:color-mix(in srgb,#C6F432 20%,#17181C); --slot-line:color-mix(in srgb,#C6F432 62%,transparent); --slot-tx:#E2F5A6;
+  --head:"Space Grotesk",Inter,system-ui,sans-serif;
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --r:18px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-io:cubic-bezier(.77,0,.175,1);
+  --wrap:min(1240px, 100% - 48px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{display:block;max-width:100%}
-a{color:inherit}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;color-scheme:dark}
+section[id]{scroll-margin-top:96px}
+body{background:var(--bg);color:var(--text);font:16px/1.55 var(--font);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+::selection{background:color-mix(in srgb,var(--lime) 38%,transparent);color:var(--text)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--fill);border-radius:99px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:var(--bg)}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:3px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
-.wrap{width:min(1200px,92vw);margin:0 auto}
-h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;line-height:1.05}
-h2{font-size:clamp(32px,4.6vw,56px);font-weight:700}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
-.eyebrow::before{content:"";width:18px;height:2px;background:var(--lime);border-radius:2px}
-.lead{color:var(--mut);font-size:clamp(16px,1.4vw,19px);max-width:620px}
-.lime{color:var(--lime)}
-section{padding:clamp(80px,10vw,140px) 0;position:relative}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--lime) 55%,transparent);outline-offset:2px;border-radius:10px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{width:var(--wrap);margin-inline:auto}
+h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,62px)}
+.lede{color:var(--text2);font-size:clamp(16px,1.35vw,19px);line-height:1.55;max-width:56ch;text-wrap:pretty}
+section{padding-block:clamp(96px,12vw,168px)}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:600;text-decoration:none;transition:transform .25s var(--ease),background .25s,box-shadow .25s}
-.btn.pri{background:var(--lime);color:#0E0F12;box-shadow:0 10px 40px -10px rgba(198,244,50,.55)}
-.btn.pri:hover{transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(198,244,50,.7)}
-.btn.ghost{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);backdrop-filter:blur(8px)}
-.btn.ghost:hover{background:rgba(255,255,255,.1)}
-.btn svg{width:18px;height:18px}
+/* Buttons — same shape as the app */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 18px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform 160ms var(--ease-out),background-color 200ms ease,opacity 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--lime);color:var(--bg)}
+.btn.gray{background:var(--fill);color:var(--text)}
+.btn.lg{padding:15px 22px;font-size:16px;border-radius:14px}
+.btn svg{width:17px;height:17px}
+@media (hover:hover) and (pointer:fine){
+  .btn.pri:hover{background:#D3FA5C}
+  .btn.gray:hover{background:rgba(242,242,238,.18)}
+}
+.tlink{color:var(--text2);font-weight:500;text-decoration:underline;text-decoration-color:var(--sep);transition:color 200ms ease,text-decoration-color 200ms ease}
+@media (hover:hover){.tlink:hover{color:var(--text);text-decoration-color:var(--text3)}}
 
-/* nav */
-nav.top{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
-nav.top.solid{background:rgba(14,15,18,.78);backdrop-filter:blur(14px);border-color:var(--line)}
-nav.top .wrap{display:flex;align-items:center;gap:28px;height:72px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:700;font-size:22px;letter-spacing:.04em}
-.logo svg{width:30px;height:30px}
-nav.top ul{display:flex;gap:26px;list-style:none;margin-left:auto;font-size:14px;color:var(--mut)}
-nav.top ul a{text-decoration:none;transition:color .2s}
-nav.top ul a:hover{color:var(--tx)}
-nav.top .btn{padding:10px 18px;font-size:14px}
-@media (max-width:820px){nav.top ul{display:none} nav.top .btn{margin-left:auto}}
+/* Nav */
+.top{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid transparent;transition:border-color 200ms ease}
+.top.edge{border-color:var(--sep)}
+.top .wrap{display:flex;align-items:center;gap:32px;height:68px}
+.mark{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--head);font-weight:700;font-size:21px;letter-spacing:-.02em}
+.mark svg{width:22px;height:22px;margin-top:-2px}
+.top nav{margin-left:auto}
+.top ul{display:flex;gap:28px;list-style:none;font-size:15px}
+.top ul a{text-decoration:none;color:var(--text2);transition:color 200ms ease}
+@media (hover:hover){.top ul a:hover{color:var(--text)}}
+.top .btn{padding:9px 15px;font-size:14px;border-radius:11px}
+@media (max-width:860px){.top nav{display:none}.top .lang{margin-left:auto}.top .wrap{gap:12px}}
+.lang{display:flex;padding:3px;border-radius:11px;background:var(--fill2)}
+.lang button{padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--text3);transition:color 200ms ease,background-color 200ms ease}
+.lang button[aria-pressed=true]{background:var(--fill);color:var(--text)}
+@media (hover:hover){.lang button[aria-pressed=false]:hover{color:var(--text)}}
+@media (pointer:coarse){.lang button{min-height:36px;padding-inline:11px}}
 
-/* hero */
-.hero{position:relative;min-height:min(100vh,980px);display:flex;align-items:center;padding:120px 0 80px;overflow:hidden}
-.hero-bg{position:absolute;inset:0;background:url(landing/img/hero-sprint.jpg) center/cover;transform:scale(1.08);will-change:transform}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,15,18,.96) 0%,rgba(14,15,18,.82) 42%,rgba(14,15,18,.45) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
-.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
-.hero h1{font-size:clamp(48px,7.4vw,104px);font-weight:700;margin:18px 0 22px}
-.hero h1 .w{display:inline-block;opacity:0;transform:translateY(40px);animation:up .9s var(--ease) forwards}
-.hero h1 .w:nth-child(2){animation-delay:.12s}
-.hero h1 .w:nth-child(3){animation-delay:.24s}
-@keyframes up{to{opacity:1;transform:none}}
-.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
-.facts{display:flex;gap:28px;margin-top:44px;flex-wrap:wrap}
-.facts div{font-size:13px;color:var(--mut)}
-.facts b{display:block;font-family:var(--head);font-size:26px;color:var(--tx);font-weight:700}
-.shot3d{perspective:1400px}
-.frame{border-radius:16px;background:#0b0c0f;border:1px solid rgba(255,255,255,.1);box-shadow:0 50px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(198,244,50,.06),0 0 120px -40px rgba(198,244,50,.35);overflow:hidden;transform:rotateY(-14deg) rotateX(6deg);transition:transform .5s var(--ease);transform-style:preserve-3d}
-.frame .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
-.frame .bar i{width:10px;height:10px;border-radius:50%;background:#2a2d34}
-.frame .bar i:first-child{background:#3a3d44}
-.frame .bar span{margin-left:10px;font-size:11px;color:#6b717b}
-.float-chip{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(21,23,28,.86);backdrop-filter:blur(10px);border:1px solid var(--line);font-size:13px;box-shadow:0 20px 40px -20px rgba(0,0,0,.8);animation:bob 5s ease-in-out infinite}
-.float-chip b{font-family:var(--head)}
-.float-chip .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(198,244,50,.14);color:var(--lime)}
-.float-chip .dot svg{width:16px;height:16px}
-.chip1{left:-26px;bottom:14%}
-.chip2{right:-14px;top:8%;animation-delay:-2.5s}
-@keyframes bob{50%{transform:translateY(-10px)}}
-.scroll-hint{position:absolute;left:50%;bottom:26px;z-index:2;transform:translateX(-50%);font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:8px}
-.scroll-hint i{width:1px;height:38px;background:linear-gradient(var(--lime),transparent);animation:drip 1.8s infinite}
-@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-@media (max-width:960px){
-  .hero .wrap{grid-template-columns:1fr}
-  .frame{transform:none}
-  .chip1{left:8px}.chip2{right:8px}
+/* Hero */
+.hero{position:relative;isolation:isolate;padding:clamp(64px,9vw,128px) 0 0}
+.hero-photo{position:absolute;inset:0 0 auto 0;height:min(94vh,900px);z-index:-1;overflow:hidden}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:62% 45%}
+.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,15,18,.95) 0%,rgba(14,15,18,.82) 38%,rgba(14,15,18,.56) 70%,rgba(14,15,18,.48) 100%),linear-gradient(0deg,#0E0F12 2%,rgba(14,15,18,0) 48%)}
+.hero-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px 64px;align-items:end}
+.hero .lede{color:var(--text)}
+.acct{margin-top:14px;font-size:14px;color:var(--text)}
+.hero h1 .dim{color:rgba(242,242,238,.6)!important}
+@media (max-width:980px){.hero{padding-top:min(56vw,300px)}.hero-photo{height:min(150vw,760px)}.hero-photo img{object-position:24% 70%}.hero-photo::after{background:linear-gradient(180deg,rgba(14,15,18,.1) 0%,rgba(14,15,18,.3) 30%,rgba(14,15,18,.88) 58%,#0E0F12 80%)}}
+.hero h1{font-size:clamp(44px,5.6vw,84px);letter-spacing:-.045em;line-height:.96}
+.hero h1 span{display:block}
+.hero h1 .dim{color:var(--text3)}
+.hero-side .lede{max-width:44ch}
+.hero-side .acts{display:flex;align-items:center;gap:22px;margin-top:28px;flex-wrap:wrap}
+@media (max-width:980px){.hero-head{grid-template-columns:1fr}}
+
+/* Live app window */
+.win{margin-top:clamp(40px,5vw,64px);border-radius:24px;background:var(--bg2);border:1px solid var(--sep);box-shadow:0 30px 80px -30px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.25);overflow:hidden}
+.win-bar{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--sep);font-size:13px;color:var(--text3)}
+.win-bar .dots{display:flex;gap:7px}
+.win-bar .dots i{width:11px;height:11px;border-radius:50%;background:var(--fill)}
+.win-bar .hint{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--text2)}
+.win-bar .hint b{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.win-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:28px;padding:30px}
+.win-body>*{min-width:0}
+@media (max-width:980px){.win-body{grid-template-columns:1fr;padding:16px;gap:0}.today{display:contents}.lb{order:1;margin-top:16px;padding:16px}.vows{order:2}.win-bar .hint .long{display:none}.win-bar>span:nth-child(2){display:none}}
+@media (max-width:520px){.now{padding:18px}.now .h4{font-size:22px}.today .ttl{font-size:26px}.vow{padding:11px 12px;gap:12px}.vow .xp{display:none}}
+.ttl{font-family:var(--head);font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.today .ttl{font-size:30px}
+.today .sub{color:var(--text2);font-size:15px;margin-top:4px}
+.meter{height:5px;border-radius:5px;background:var(--fill);margin-top:14px;max-width:420px;overflow:hidden}
+.meter i{display:block;height:100%;width:100%;background:var(--lime);border-radius:5px;transform-origin:left;transition:transform 500ms var(--ease-out)}
+.now{margin-top:22px;border-radius:var(--r);background:var(--bg3);padding:22px 24px;position:relative}
+.now .k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+.now-swap{transition:opacity 220ms ease,filter 220ms ease,transform 220ms var(--ease-out)}
+.now-swap.out{opacity:0;filter:blur(3px);transform:translateY(4px)}
+.now .h4{font-weight:700;font-family:var(--head);font-size:26px;letter-spacing:-.025em;margin-top:6px;line-height:1.15}
+.now p:not(.h4){color:var(--text2);font-size:15px;margin-top:2px}
+.now .acts{display:flex;gap:10px;margin-top:18px;position:relative}
+.xp-pop{position:absolute;left:14px;top:-6px;font-family:var(--head);font-weight:700;font-size:15px;color:var(--lime);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity 260ms var(--ease-out),transform 700ms var(--ease-out)}
+.xp-pop.go{opacity:1;transform:translateY(-26px)}
+.xp-pop.fade{opacity:0;transition:opacity 300ms ease,transform 700ms var(--ease-out)}
+.vows{list-style:none;margin-top:18px;display:grid;gap:8px}
+.vow{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:var(--fill2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vow .ck{position:relative}
+.vow .ck::before{content:"";position:absolute;inset:-8px}
+.vow .ck{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--text3);display:grid;place-items:center;transition:background-color 200ms ease,box-shadow 200ms ease,transform 160ms var(--ease-out)}
+.vow .ck:active{transform:scale(.95)}
+.vow .ck svg{width:15px;height:15px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 260ms var(--ease-out) 60ms}
+.vow.done .ck{background:var(--lime);box-shadow:inset 0 0 0 2px var(--lime)}
+.vow.done .ck svg{stroke-dashoffset:0}
+@media (hover:hover){.vow:not(.done) .ck:hover{box-shadow:inset 0 0 0 2px var(--lime)}}
+.vow .t{flex:1;min-width:0}
+.vow .t b{display:block;font-weight:500;font-size:15px;transition:color 200ms ease}
+.vow .t small{display:block;color:var(--text3);font-size:13px}
+.vow.done .t b{color:var(--text3);text-decoration:line-through;text-decoration-color:var(--text3)}
+.vow .xp{font-size:13px;color:var(--text3);font-weight:500}
+
+.lb{border-radius:var(--r);background:var(--bg3);padding:20px;align-self:start}
+.lb-h{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:600;color:var(--text2);background:var(--fill2);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.lb-h .ttl{font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.lb-h .ttl svg{width:19px;height:19px}
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n,2),1fr);padding:3px;border-radius:11px;background:var(--fill2);margin:16px 0 10px}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n,2));border-radius:8px;background:var(--fill);transition:transform 300ms var(--ease-out)}
+.seg button{position:relative;padding:8px 6px;font-size:13.5px;font-weight:500;color:var(--text2);border-radius:8px;transition:color 200ms ease}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{color:var(--text)}
+@media (pointer:coarse){.seg button{min-height:44px}}
+.lb ol{list-style:none;display:grid;gap:2px}
+.row{display:grid;grid-template-columns:22px 34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;will-change:transform}
+.row.me{background:var(--fill2)}
+.row .pos{font-family:var(--head);font-weight:700;font-size:15px;color:var(--text2);text-align:center}
+.row:first-child .pos{color:var(--lime)}
+.row .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-weight:600;font-size:14px}
+.row:first-child .av{background:var(--lime);color:var(--bg)}
+.row .nm{min-width:0}
+.row .nm b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm b em{font-style:normal;color:var(--text3);font-weight:400}
+.row .nm small{display:block;font-size:12.5px;color:var(--text3)}
+.row .sc{text-align:right}
+.row .sc b{display:block;font-family:var(--head);font-weight:700;font-size:17px;transition:color 300ms ease}
+.row .sc small{display:block;font-size:12px;color:var(--text3)}
+.row.bump .sc b{color:var(--lime)}
+.lb .foot{border-top:1px solid var(--sep);margin-top:12px;padding-top:12px;font-size:13px;color:var(--text2);min-height:3.6em}
+.lb .foot strong{color:var(--text);font-weight:600}
+.lb .fict{font-size:12px;color:var(--text3);margin-top:8px}
+
+/* Regularity vs volume */
+.duel-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+@media (max-width:900px){.duel-head{grid-template-columns:1fr}}
+.duel{margin-top:56px;display:grid;gap:14px}
+.who{display:grid;grid-template-columns:200px minmax(0,1fr) 210px;gap:28px;align-items:end;padding:26px 28px;border-radius:22px;background:var(--bg2);border:1px solid var(--sep)}
+.who .id b{display:block;font-family:var(--head);font-size:24px;letter-spacing:-.02em}
+.who .id span{color:var(--text2);font-size:14px}
+.cols{position:relative;height:132px;display:grid;grid-template-columns:repeat(28,1fr);gap:4px;align-items:end;padding-top:10px}
+.cols i{display:block;border-radius:4px 4px 2px 2px;background:var(--lime);transform-origin:bottom;transform:scaleY(1);transition:transform 700ms var(--ease-out)}
+.cols i.miss{background:transparent;height:6px!important;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--text3)}
+.cols .cap{position:absolute;left:0;right:0;top:10px;border-top:1.5px dashed rgba(242,242,238,.28)}
+.cols .cap span{position:absolute;right:0;top:-22px;font-size:11.5px;color:var(--text3)}
+.duel.pre .cols i{transform:scaleY(.02)}
+.who .res{display:grid;gap:10px}
+.who .res div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--text2)}
+.who .res b{font-family:var(--head);font-size:22px;color:var(--text);letter-spacing:-.02em}
+.who .res .reg b{font-size:34px}
+.who.win-reg .res .reg b{color:var(--lime)}
+.axis{display:grid;grid-template-columns:200px minmax(0,1fr) 210px;gap:28px;padding:0 28px;font-size:12.5px;color:var(--text3)}
+.axis div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.duel-note{margin-top:22px;font-size:13px;color:var(--text3)}
+@media (max-width:900px){
+  .who{grid-template-columns:1fr;gap:18px;padding:22px}
+  .axis{display:none}
+  .who .res{grid-template-columns:1fr;gap:6px}
+  .who .res .reg b{font-size:28px}
+  .cols{gap:2px;height:110px}
 }
 
-/* marquee */
-.strip{padding:30px 0 0;overflow:hidden}
-.strip-title{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:34px;flex-wrap:wrap}
-.track{display:flex;gap:18px;width:max-content;animation:slide 60s linear infinite}
-.strip:hover .track,.track:focus-within{animation-play-state:paused}
-@keyframes slide{to{transform:translateX(-50%)}}
-.ph{position:relative;width:300px;height:400px;border-radius:var(--r);overflow:hidden;flex:none;background:var(--card)}
-.ph:nth-child(even){height:340px;margin-top:30px}
-.ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease),filter .6s;filter:grayscale(.35) contrast(1.05)}
-.ph:hover img{transform:scale(1.07);filter:none}
-.ph figcaption{position:absolute;inset:auto 0 0;padding:44px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
-.ph figcaption b{display:block;font-family:var(--head);font-size:20px}
-.ph figcaption span{font-size:13px;color:#c9ccd2}
-.ph .tag{position:absolute;top:14px;left:14px;padding:5px 10px;border-radius:999px;background:rgba(14,15,18,.7);backdrop-filter:blur(6px);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+/* The day 20h → 20h */
+.day-head{display:grid;gap:22px;max-width:820px}
+.track-scroll{margin-top:56px;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}
+.track{position:relative;min-width:1100px;border-radius:22px;background:var(--bg2);border:1px solid var(--sep);padding:20px 20px 18px}
+.hours{position:relative;height:20px;font-size:12px;color:var(--text3)}
+.hours span{position:absolute;transform:translateX(-50%)}
+.lane{position:relative;height:128px;margin-top:10px;background:repeating-linear-gradient(90deg,var(--sep) 0 1px,transparent 1px calc(100% / 24));border-radius:4px}
+.slot{position:absolute;top:10px;bottom:10px;border-radius:12px;background:var(--slot);box-shadow:inset 0 0 0 1.5px var(--slot-line);color:var(--slot-tx);padding:10px 12px;font-size:13px;line-height:1.3;overflow:hidden;clip-path:inset(0 0 0 0 round 12px);transition:clip-path 800ms var(--ease-out)}
+.slot b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot span{display:block;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.short{bottom:46px;padding:0}
+.slot-lbl{position:absolute;bottom:4px;font-size:12.5px;font-weight:600;color:var(--slot-tx);white-space:nowrap}
+.slot-lbl small{display:block;font-weight:400;color:var(--text3);font-size:11.5px}
+.slot.sleep{background:var(--fill2);box-shadow:inset 0 0 0 1.5px var(--fill);color:var(--text2)}
+.track.pre .slot{clip-path:inset(0 100% 0 0 round 12px)}
+.midnight{position:absolute;top:-4px;bottom:-4px;border-left:1.5px dashed rgba(242,242,238,.3)}
+.midnight span{position:absolute;bottom:-22px;left:-20px;font-size:11.5px;color:var(--text3)}
+.nowline{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--text);border-radius:2px}
+.nowline::before{content:"";position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--text)}
+.nowline span{position:absolute;z-index:2;top:-30px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;background:var(--text);color:var(--bg);padding:2px 7px;border-radius:6px}
+@media (max-width:900px){.track{min-width:1300px}}
+.track-legend{display:flex;justify-content:space-between;gap:16px;margin-top:30px;font-size:13px;color:var(--text3)}
+.day-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
+.day-points b{display:block;font-family:var(--head);font-size:19px;letter-spacing:-.02em;margin-bottom:6px}
+.day-points p{color:var(--text2);font-size:15px;max-width:38ch}
+@media (max-width:820px){.day-points{grid-template-columns:1fr;gap:26px}}
 
-/* features tabs */
-.feat-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:46px}
-@media (max-width:860px){.feat-head{grid-template-columns:1fr}}
-.feat{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
-@media (max-width:960px){.feat{grid-template-columns:1fr}}
-.tabs{display:flex;flex-direction:column;gap:6px}
-@media (max-width:960px){.tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}}
-.tab{position:relative;text-align:left;padding:16px 18px;border-radius:14px;border:1px solid transparent;transition:background .25s,border-color .25s;overflow:hidden;flex:none}
-.tab:hover{background:rgba(255,255,255,.03)}
-.tab[aria-selected=true]{background:var(--card);border-color:var(--line)}
-.tab .t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
-.tab .t svg{width:18px;height:18px;color:var(--mut);transition:color .25s}
-.tab[aria-selected=true] .t svg{color:var(--lime)}
-.tab p{font-size:14px;color:var(--mut);margin-top:6px;display:none}
-.tab[aria-selected=true] p{display:block}
-@media (max-width:960px){.tab[aria-selected=true] p{display:none}}
-.tab .prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--lime)}
-.tab[aria-selected=true] .prog{animation:fill var(--dur,6s) linear forwards}
-.feat.paused .tab .prog{animation-play-state:paused}
-@keyframes fill{to{width:100%}}
-.stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0b0c0f;aspect-ratio:16/10;box-shadow:0 40px 100px -40px rgba(0,0,0,.9)}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transform:scale(1.03);transition:opacity .6s var(--ease),transform .9s var(--ease)}
-.stage img.on{opacity:1;transform:none}
-.stage .cap{position:absolute;right:16px;bottom:16px;z-index:2;padding:8px 12px;border-radius:10px;background:rgba(14,15,18,.82);backdrop-filter:blur(8px);font-size:12px;color:var(--mut);border:1px solid var(--line)}
+/* App tour */
+.tour-head{display:flex;justify-content:space-between;align-items:end;gap:24px 64px;flex-wrap:wrap}
+.tour-head .lede{max-width:46ch}
+.tabs-wrap{margin-top:48px;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.tabs-wrap::-webkit-scrollbar{display:none}
+@media (min-width:900px){.tabs-wrap{-webkit-mask:none}}
+.tabs{--n:7;width:max-content;min-width:min(100%,860px);margin:0;display:grid;grid-template-columns:repeat(7,minmax(108px,1fr))}
+.tabs button{padding:10px 14px;font-size:14.5px}
+.stage{position:relative;margin-top:16px;border-radius:24px;overflow:hidden;background:var(--bg2);border:1px solid var(--sep);aspect-ratio:16/10;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;filter:blur(6px);transform:scale(1.012);transition:opacity 360ms ease,filter 360ms ease,transform 500ms var(--ease-out)}
+.stage img.on{opacity:1;filter:none;transform:none}
+.pan-hint{display:none}
+@media (max-width:700px){
+  .stage{aspect-ratio:auto;overflow-x:auto;scrollbar-width:none}
+  .stage::-webkit-scrollbar{display:none}
+  .stage img{display:none;position:static;width:1000px;max-width:none;height:auto;filter:none;transform:none;opacity:1}
+  .stage img.on{display:block}
+  .pan-hint{display:block}
+}
+.tour-cap{display:flex;justify-content:space-between;gap:20px;margin-top:18px;align-items:baseline;flex-wrap:wrap}
+.tour-cap p{font-size:17px;max-width:62ch;transition:opacity 200ms ease}
+.tour-cap small{color:var(--text3);font-size:13px}
 
-/* bento */
-.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(260px,auto);gap:18px;margin-top:50px}
-.cell{position:relative;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
-.cell h3{font-size:26px;margin-bottom:8px}
-.cell p{color:#c9ccd2;font-size:15px;max-width:420px}
-.cell .bgimg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
-.cell:hover .bgimg{transform:scale(1.05)}
-.cell.photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,15,18,.25) 0%,rgba(14,15,18,.7) 45%,rgba(14,15,18,.96) 100%)}
-.cell.photo h3,.cell.photo p{text-shadow:0 2px 12px rgba(0,0,0,.6)}
-.c-a{grid-column:span 7;grid-row:span 2}
-.c-b{grid-column:span 5}
-.c-c{grid-column:span 5}
-.c-d{grid-column:span 4}
-.c-e{grid-column:span 8}
-@media (max-width:900px){.c-a,.c-b,.c-c,.c-d,.c-e{grid-column:span 12}.c-a{grid-row:span 1;min-height:420px}}
-.c-e{flex-direction:row;align-items:center;gap:28px;justify-content:space-between}
-.c-e img.phone{width:180px;border-radius:22px;border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);transform:rotate(4deg)}
-@media (max-width:600px){.c-e{flex-direction:column;align-items:flex-start}.c-e img.phone{width:150px}}
-.c-d img.shot{border-radius:12px;border:1px solid var(--line);margin-bottom:22px}
-.counter{font-family:var(--head);font-size:64px;font-weight:700;color:var(--lime);line-height:1}
+/* Ranks */
+.ranks-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px 72px;align-items:start}
+@media (max-width:980px){.ranks-grid{grid-template-columns:1fr}}
+.ladder{list-style:none;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:56px}
+.ladder button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px 12px;border-radius:16px;width:100%;color:var(--text2);transition:color 300ms ease,background-color 300ms ease,transform 160ms var(--ease-out)}
+.ladder button svg{opacity:.35;filter:grayscale(.6);transition:opacity 300ms ease,filter 300ms ease}
+.ladder button:active{transform:scale(.97)}
+.ladder button.reached{color:var(--text)}
+.ladder button.reached svg{opacity:1;filter:none}
+.ladder button.cur{background:var(--bg2);box-shadow:inset 0 0 0 1px var(--sep)}
+.ladder b{font-size:13px;font-weight:600;text-align:center}
+.ladder span{font-size:11.5px;color:var(--text3)}
+@media (max-width:760px){.ladder{grid-template-columns:repeat(4,1fr)}}
+.sim{border-radius:22px;background:var(--bg2);border:1px solid var(--sep);padding:28px}
+.sim h3{font-size:20px;letter-spacing:-.02em}
+.sim .sub{font-size:14px;color:var(--text3);margin-top:4px}
+.rng{margin-top:22px}
+.rng label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:12px;color:var(--text2)}
+.rng output{font-family:var(--head);font-weight:700;color:var(--text)}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--lime) var(--p,50%),var(--fill) var(--p,50%));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--text);box-shadow:0 0 0 4px var(--bg2),0 2px 8px rgba(0,0,0,.5);cursor:grab;transition:transform 160ms var(--ease-out)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12);cursor:grabbing}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--text);box-shadow:0 0 0 4px var(--bg2)}
+.sim-out{display:flex;align-items:center;gap:20px;margin-top:28px;padding-top:24px;border-top:1px solid var(--sep)}
+.sim-out .nm{font-family:var(--head);font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.sim-out .meta{color:var(--text2);font-size:14px;margin-top:4px}
+.sim-out .meter{max-width:none;margin-top:12px}
 
-/* ranks */
-.ranks{background:radial-gradient(800px 400px at 50% 0%,rgba(198,244,50,.07),transparent 70%)}
-.rank-row{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:52px 0 36px}
-@media (max-width:760px){.rank-row{grid-template-columns:repeat(4,1fr)}}
-.rk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:16px;border:1px solid transparent;transition:background .3s,border-color .3s,transform .3s var(--ease);opacity:.45}
-.rk.reached{opacity:1}
-.rk:hover{transform:translateY(-4px)}
-.rk.cur{background:var(--card);border-color:var(--line);transform:translateY(-6px)}
-.rk.cur svg{filter:drop-shadow(0 0 18px var(--c))}
-.rk b{font-size:13px;font-weight:600}
-.rk span{font-size:11px;color:var(--mut)}
-.sim{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media (max-width:860px){.sim{grid-template-columns:1fr}}
-.panel{border-radius:var(--r);background:var(--card);border:1px solid var(--line);padding:26px}
-.panel h3{font-size:20px;margin-bottom:6px}
-.panel .sub{font-size:14px;color:var(--mut);margin-bottom:20px}
-.rng{margin:18px 0}
-.rng label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
-.rng label output{font-family:var(--head);font-weight:700;color:var(--lime)}
-input[type=range]{width:100%;appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--lime) var(--p,50%),#2a2e36 var(--p,50%));outline-offset:6px}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--tx);border:4px solid var(--lime);box-shadow:0 0 0 6px rgba(198,244,50,.15);cursor:grab}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--tx);border:4px solid var(--lime)}
-.result{display:flex;align-items:center;gap:20px}
-.result .big{font-family:var(--head);font-size:34px;font-weight:700;line-height:1.1}
-.result .meta{color:var(--mut);font-size:14px;margin-top:4px}
-.bar2{height:8px;border-radius:8px;background:#2a2e36;overflow:hidden;margin-top:14px}
-.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));transition:width .5s var(--ease)}
-.rules{list-style:none;display:grid;gap:10px}
-.rules li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--bg2);font-size:14px}
-.rules li span{color:var(--mut)}
-.rules li b{font-family:var(--head);color:var(--lime);white-space:nowrap}
 
-/* fair */
-.fair{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
-@media (max-width:960px){.fair{grid-template-columns:1fr}}
-.pillars{display:grid;gap:14px;margin-top:34px}
-.pillar{display:flex;gap:16px;padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.015)}
-.pillar .n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(198,244,50,.12);color:var(--lime);font-family:var(--head);font-weight:700}
-.pillar b{display:block;margin-bottom:2px}
-.pillar span{color:var(--mut);font-size:14px}
-.lb{border-radius:20px;background:var(--card);border:1px solid var(--line);padding:22px;position:relative;overflow:hidden}
-.lb::before{content:"";position:absolute;inset:0;background:url(landing/img/stairs.jpg) center/cover;opacity:.08;z-index:0}
-.lb>*{position:relative}
-.lb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap}
-.lb-top h3{font-size:18px}
-.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
-.seg button{padding:7px 12px;border-radius:9px;font-size:13px;color:var(--mut);transition:background .2s,color .2s}
-.seg button[aria-pressed=true]{background:var(--lime);color:#0E0F12;font-weight:600}
-.lb ol{list-style:none;display:grid;gap:6px}
-.lb li{display:grid;grid-template-columns:28px 34px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(14,15,18,.55);transition:transform .45s var(--ease),background .3s}
-.lb li.me{background:rgba(198,244,50,.1);outline:1px solid rgba(198,244,50,.35)}
-.lb li .pos{font-family:var(--head);font-weight:700;color:var(--mut);text-align:center}
-.lb li:nth-child(1) .pos{color:var(--lime)}
-.lb li .nm{font-weight:600;font-size:14px}
-.lb li .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
-.lb li .sc{font-family:var(--head);font-weight:700}
-.lb .note{font-size:12px;color:var(--mut);margin-top:14px}
+/* Photo frames */
+.ph{position:relative;overflow:hidden;border-radius:22px;background:var(--bg2)}
+img.grade{filter:saturate(.6) contrast(1.06) brightness(.9)}
+img.grade.cool{filter:saturate(.28) contrast(1.08) brightness(.82)}
+.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 500ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.ph:hover>img{transform:scale(1.03)}}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:56px 22px 18px;background:linear-gradient(0deg,rgba(14,15,18,.88),rgba(14,15,18,0));font-size:14px;color:rgba(242,242,238,.85)}
+.ph figcaption b{color:var(--text);font-weight:600}
 
-/* coach */
-.coach{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
-@media (max-width:960px){.coach{grid-template-columns:1fr}}
-.chat{border-radius:20px;background:var(--card);border:1px solid var(--line);padding:20px;min-height:430px;display:flex;flex-direction:column;gap:12px;position:relative}
-.chat .hd{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}
-.chat .hd .av{width:34px;height:34px;border-radius:10px;background:var(--bg);display:grid;place-items:center}
-.chat .hd .av svg{width:22px;height:22px}
-.chat .hd small{display:block;color:var(--lime);font-size:12px}
-.msg{max-width:84%;padding:12px 15px;border-radius:16px;font-size:14px;line-height:1.5;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s var(--ease)}
-.msg.in{opacity:1;transform:none}
-.msg.u{align-self:flex-end;background:var(--lime);color:#0E0F12;border-bottom-right-radius:4px}
-.msg.a{align-self:flex-start;background:var(--bg2);border:1px solid var(--line);border-bottom-left-radius:4px}
-.msg.a ul{margin:6px 0 0 18px}
-.typing{align-self:flex-start;display:flex;gap:4px;padding:14px;border-radius:14px;background:var(--bg2)}
-.typing i{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:blink 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes blink{50%{opacity:.25}}
-.prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.prompts button{padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;transition:border-color .2s,background .2s}
-.prompts button:hover,.prompts button[aria-pressed=true]{border-color:var(--lime);background:rgba(198,244,50,.08)}
-.coach-photo{border-radius:var(--r);overflow:hidden;margin-top:28px;height:180px;position:relative}
-.coach-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.3)}
+/* Uses mosaic */
+.uses-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+@media (max-width:900px){.uses-head{grid-template-columns:1fr}}
+.mosaic{margin-top:56px;display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:300px;gap:14px}
+.tile{position:relative;overflow:hidden;border-radius:22px;background:var(--bg2);display:flex;flex-direction:column;justify-content:flex-end;padding:26px;isolation:isolate}
+.tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 500ms var(--ease-out)}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(14,15,18,.94) 0%,rgba(14,15,18,.7) 38%,rgba(14,15,18,.08) 72%)}
+@media (hover:hover) and (pointer:fine){.tile:hover>img{transform:scale(1.04)}}
+.tile h3{font-size:clamp(24px,2.2vw,32px);letter-spacing:-.03em}
+.tile p{color:rgba(242,242,238,.8);font-size:15px;margin-top:8px;max-width:44ch}
+.tile .mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tile .mods span{font-size:12.5px;font-weight:500;padding:4px 10px;border-radius:999px;background:rgba(14,15,18,.6);box-shadow:inset 0 0 0 1px rgba(242,242,238,.16)}
+.t-study{grid-column:span 5;grid-row:span 2}
+.t-sport{grid-column:span 7}
+.t-mind{grid-column:span 4}
+.t-goals{grid-column:span 3}
+.t-study>img{object-position:50% 30%}
+@media (max-width:900px){.mosaic{grid-auto-rows:340px}.t-study,.t-sport,.t-mind,.t-goals{grid-column:span 12;grid-row:span 1}.t-study{grid-row:span 2}.mosaic{grid-auto-rows:240px}}
 
-/* cta */
-.cta{text-align:center;overflow:hidden;padding:clamp(120px,14vw,200px) 0}
-.cta-bg{position:absolute;inset:0;background:url(landing/img/sunrise.jpg) center/cover;will-change:transform}
-.cta::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(14,15,18,.55),rgba(14,15,18,.95) 75%),linear-gradient(var(--bg),transparent 25%,transparent 75%,var(--bg))}
-.cta .wrap{position:relative;z-index:2}
-.cta h2{font-size:clamp(42px,6.5vw,88px);margin:18px 0 20px}
-.cta .lead{margin:0 auto 34px}
-footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-size:13px}
-footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
-footer a{color:var(--tx)}
+/* How it works */
+.how{margin-top:64px;display:grid;gap:clamp(64px,8vw,112px)}
+.step{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:32px 72px;align-items:center}
+.step:nth-child(even) .txt{order:2}
+.step .n{font-family:var(--head);font-weight:700;font-size:15px;color:var(--text3)}
+.step h3{font-size:clamp(30px,3vw,42px);letter-spacing:-.035em;margin-top:10px}
+.step p{color:var(--text2);font-size:17px;margin-top:12px;max-width:40ch}
+.step .shot{border-radius:20px;overflow:hidden;border:1px solid var(--sep);background:var(--bg2);box-shadow:0 30px 80px -40px rgba(0,0,0,.8)}
+.step .shot img{display:block;width:100%;height:auto}
+.scene{position:relative;aspect-ratio:16/11;border-radius:20px;overflow:hidden;background:var(--bg2)}
+.scene>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,15,18,.15),rgba(14,15,18,.55))}
+.phone{position:absolute;z-index:1;right:9%;bottom:-18%;width:min(38%,240px);aspect-ratio:9/18;border-radius:30px;overflow:hidden;background:#0E0F12;box-shadow:0 0 0 7px #202127,0 0 0 8px rgba(242,242,238,.14),0 40px 70px -20px rgba(0,0,0,.85)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+@media (max-width:900px){.step{grid-template-columns:1fr;gap:24px}.step:nth-child(even) .txt{order:0}.scene{aspect-ratio:4/5;margin-bottom:0!important}.phone{width:50%;right:auto;left:50%;bottom:6%;transform:translateX(-50%)}}
 
-/* reveal */
-.rv{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.rv.in{opacity:1;transform:none}
-.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+/* Day photo */
+.day-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 64px;align-items:center}
+.day-top .ph{aspect-ratio:16/11}
+@media (max-width:900px){.day-top{grid-template-columns:1fr}}
+
+/* Ranks photo */
+.rank-photo{margin-top:32px;aspect-ratio:16/9}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 72px;align-items:start}
+@media (max-width:900px){.faq{grid-template-columns:1fr}}
+.qs{border-top:1px solid var(--sep)}
+.qs details{border-bottom:1px solid var(--sep)}
+.qs summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;cursor:pointer;font-family:var(--head);font-weight:600;font-size:19px;letter-spacing:-.02em}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary::after{content:"";flex:none;width:10px;height:10px;margin-right:4px;border-right:2px solid var(--text3);border-bottom:2px solid var(--text3);transform:translateY(-3px) rotate(45deg);transition:transform 200ms var(--ease-out)}
+.qs details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+@media (hover:hover){.qs summary:hover::after{border-color:var(--text)}}
+.qs p{color:var(--text2);font-size:16px;max-width:62ch;padding:0 0 24px;text-wrap:pretty}
+
+/* Close over sunrise */
+.close{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(110px,13vw,180px)}
+.close-photo{position:absolute;inset:0;z-index:-1}
+.close-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.close-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0E0F12 0%,rgba(14,15,18,.3) 14%,rgba(14,15,18,.3) 80%,#0E0F12 100%),radial-gradient(ellipse at 50% 45%,rgba(14,15,18,.5),rgba(14,15,18,.2) 70%)}
+.close .lede{color:rgba(242,242,238,.82)}
+.close h2 span{color:rgba(242,242,238,.72)!important}
+.clock{background:rgba(14,15,18,.72)!important}
+
+/* Close */
+.close{text-align:center}
+.close h2{font-size:clamp(44px,7vw,104px);letter-spacing:-.045em;line-height:.96}
+.close h2 span{display:block;color:var(--text3)}
+.close .lede{margin:26px auto 0;max-width:50ch}
+.close .acts{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:36px;flex-wrap:wrap}
+.clock{display:inline-flex;align-items:center;gap:10px;margin-top:44px;padding:9px 16px;border-radius:16px;text-align:left;background:var(--bg2);border:1px solid var(--sep);font-size:14px;color:var(--text2)}
+.clock b{color:var(--text);font-weight:600}
+.clock i{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+footer{border-top:1px solid var(--sep);padding:28px 0 40px;font-size:13.5px;color:var(--text3)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* One authored entrance: the hero, on load */
+@keyframes rise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+@keyframes rise-win{from{opacity:0;transform:translateY(16px)}}
+.hero h1 span,.hero-side,.win{animation:rise 800ms var(--ease-out) both}
+.hero h1 span:nth-child(2){animation-delay:70ms}
+.hero-side{animation-delay:160ms}
+.win{animation-name:rise-win;animation-delay:200ms;animation-duration:520ms}
 
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .rv,.hero h1 .w{opacity:1;transform:none}
-  .track{flex-wrap:wrap;width:auto;justify-content:center}
-  .track .dup{display:none}
   html{scroll-behavior:auto}
+  .hero h1 span,.hero-side,.win{animation:fadein 300ms ease both}
+  @keyframes fadein{from{opacity:0}}
+  .row{transition:none!important}
+  .duel.pre .cols i{transform:none}
+  .track.pre .slot{clip-path:inset(0 0 0 0 round 12px)}
+  .stage img{filter:none;transform:none}
+  .xp-pop{transition:opacity 200ms ease}
+  .xp-pop.go{transform:translateY(-20px)}
 }
 </style>
 </head>
 <body>
 
-<nav class="top" id="nav" aria-label="Navigation principale">
+<header class="top" id="top">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="VOW, accueil">
-      <svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#F2F2EE" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="#C6F432" d="M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z"/></svg>
+    <a class="mark" href="#" aria-label="VOW, back to top" data-fr-aria-label="VOW, haut de page">
+      <svg viewBox="20 14 80 98" aria-hidden="true"><path fill="#F2F2EE" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="#C6F432" d="M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z"/></svg>
       VOW
     </a>
-    <ul>
-      <li><a href="#produit">Produit</a></li>
-      <li><a href="#rangs">Rangs</a></li>
-      <li><a href="#classement">Classement</a></li>
-      <li><a href="#coach">Coach IA</a></li>
-    </ul>
-    <a class="btn pri" href="index.html">Ouvrir l'app</a>
-  </div>
-</nav>
-
-<main id="top">
-<!-- HERO -->
-<header class="hero">
-  <div class="hero-bg" id="heroBg" role="img" aria-label="Sprinteur au départ sur une piste d'athlétisme"></div>
-  <div class="wrap">
-    <div>
-      <span class="eyebrow">Discipline · Habitudes · Objectifs</span>
-      <h1><span class="w">Tiens</span> <span class="w">tes</span> <span class="w lime">vœux.</span></h1>
-      <p class="lead">VOW réunit ta journée, tes habitudes, ton planning, tes objectifs et un coach IA dans une seule app. Tu promets, tu planifies, tu tiens — et chaque jour tenu te fait monter en rang.</p>
-      <div class="ctas">
-        <a class="btn pri" href="index.html">Commencer maintenant
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn ghost" href="#produit">Voir l'app</a>
-      </div>
-      <div class="facts" aria-label="VOW en chiffres">
-        <div><b data-count="8">8</b>rangs à gravir</div>
-        <div><b data-count="250">250</b>XP max par jour</div>
-        <div><b>20h→20h</b>une journée de planning</div>
-      </div>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#principe" data-fr="Le classement">The leaderboard</a></li>
+        <li><a href="#pour-qui" data-fr="Pour qui">Who it's for</a></li>
+        <li><a href="#comment" data-fr="Comment ça marche">How it works</a></li>
+        <li><a href="#rangs" data-fr="Rangs">Ranks</a></li>
+        <li><a href="#faq" data-fr="Questions">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="lang" role="group" aria-label="Language" data-fr-aria-label="Langue">
+      <button type="button" data-l="en" aria-pressed="true" lang="en">EN</button>
+      <button type="button" data-l="fr" aria-pressed="false" lang="fr">FR</button>
     </div>
-    <div class="shot3d" style="position:relative">
-      <div class="frame" id="heroFrame">
-        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>vow · Aujourd'hui</span></div>
-        <img src="landing/img/app-today.jpg" width="1440" height="900" alt="Capture de l'écran Aujourd'hui de VOW : tâches du jour, habitudes et classement des membres" />
-      </div>
-      <div class="float-chip chip1" aria-hidden="true"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div><b>Habitude tenue</b><br><span style="color:var(--mut)">+10 XP</span></div></div>
-      <div class="float-chip chip2" aria-hidden="true"><span class="dot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c-4.4 0-7-3-6.3-7 .6-3 3-4.4 3.3-8.2 2 2 3 4 2.7 6.4 1.4-1 2-2.4 2-3.8 2.7 2.7 4.2 6.2 3.2 8.9C16.2 20.6 14.4 22 12 22z"/></svg></span><div><b>Série : 21 jours</b><br><span style="color:var(--mut)">Rang Flamme II</span></div></div>
-    </div>
+    <a class="btn pri" href="index.html" data-fr="Ouvrir VOW">Open VOW</a>
   </div>
-  <div class="scroll-hint" aria-hidden="true">Défiler<i></i></div>
 </header>
 
-<!-- PHOTO STRIP -->
-<section class="strip" aria-labelledby="stripT">
-  <div class="wrap strip-title">
-    <div>
-      <span class="eyebrow rv">La vraie vie</span>
-      <h2 id="stripT" class="rv d1" style="margin-top:14px">Chaque vœu se joue<br>hors de l'écran.</h2>
-    </div>
-    <p class="lead rv d2" style="max-width:420px">Soulever, courir, étudier, se lever avant le soleil. VOW ne remplace pas l'effort : il le rend visible, régulier et mesurable.</p>
-  </div>
-  <div class="track" id="track"></div>
-</section>
-
-<!-- PRODUCT TABS -->
-<section id="produit" aria-labelledby="prodT">
+<main>
+<section class="hero" aria-labelledby="h1" style="padding-bottom:0">
+  <div class="hero-photo"><img class="grade" src="landing/img/hero-sprint-crop.jpg" width="2000" height="1144" alt="An athlete in the starting blocks on a running track" data-fr-alt="Une athlète dans les starting-blocks, sur une piste d'athlétisme" fetchpriority="high" /></div>
   <div class="wrap">
-    <div class="feat-head">
-      <div>
-        <span class="eyebrow rv">Le produit, tel qu'il est</span>
-        <h2 id="prodT" class="rv d1" style="margin-top:14px">Un seul endroit pour<br>toute ta discipline.</h2>
-      </div>
-      <p class="lead rv d2">Ces captures viennent directement de l'app VOW. Clique sur un module — ou laisse-les défiler.</p>
-    </div>
-    <div class="feat rv" id="feat">
-      <div class="tabs" role="tablist" aria-label="Modules de VOW" id="tabs"></div>
-      <div class="stage" id="stage" role="tabpanel" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
-<!-- BENTO -->
-<section style="padding-top:0" aria-labelledby="bentoT">
-  <div class="wrap">
-    <span class="eyebrow rv">Pourquoi ça tient</span>
-    <h2 id="bentoT" class="rv d1" style="margin-top:14px">Conçu pour les jours<br>où tu n'as pas envie.</h2>
-    <div class="bento">
-      <article class="cell photo c-a rv">
-        <img class="bgimg" src="landing/img/deadlift.jpg" alt="" loading="lazy" />
-        <span class="eyebrow">Habitudes</span>
-        <h3 style="margin-top:10px">Coche. Recommence. Demain aussi.</h3>
-        <p>Sport, lecture, sommeil, hydratation : chaque habitude a sa série. Une case cochée le jour même compte ; tricher sur la date ne rapporte rien.</p>
-      </article>
-      <article class="cell photo c-b rv d1">
-        <img class="bgimg" src="landing/img/run-dawn.jpg" alt="" loading="lazy" />
-        <span class="eyebrow">Planning</span>
-        <h3 style="margin-top:10px">Ta journée commence la veille à 20h.</h3>
-        <p>Le planning suit ton vrai rythme : soirée, nuit, matin — sur une seule colonne.</p>
-      </article>
-      <article class="cell photo c-c rv d2">
-        <img class="bgimg" src="landing/img/yoga.jpg" alt="" loading="lazy" />
-        <span class="eyebrow">Discipline</span>
-        <h3 style="margin-top:10px">Une envie ? Tiens 10 minutes.</h3>
-        <p>Le module discipline t'accompagne pendant l'envie et compte chaque victoire.</p>
-      </article>
-      <article class="cell c-d rv">
-        <img class="shot" src="landing/img/app-habits.jpg" alt="Écran Habitudes de VOW en thème clair" loading="lazy" />
-        <span class="counter" data-count="2">2</span>
-        <h3 style="margin-top:6px">thèmes</h3>
-        <p>Sombre pour la nuit, clair pour le jour. Même identité, même énergie.</p>
-      </article>
-      <article class="cell c-e rv d1">
-        <div>
-          <span class="eyebrow">Mobile</span>
-          <h3 style="margin-top:10px">Dans ta poche, toute la journée.</h3>
-          <p>VOW s'installe comme une app sur ton téléphone. Ta liste, ton planning et ton coach te suivent partout — sur la piste comme à la bibliothèque.</p>
+    <div class="hero-head">
+      <h1 id="h1"><span data-fr="Tiens tes vœux.">Keep your vows.</span><span class="dim" data-fr="Le plus régulier gagne.">The most consistent wins.</span></h1>
+      <div class="hero-side">
+        <p class="lede" data-fr="VOW réunit ta journée, tes habitudes, ton planning, tes objectifs et un coach IA. Chaque engagement tenu compte, et le classement récompense ceux qui tiennent, pas ceux qui en font trop un seul jour.">VOW brings your day, habits, planning, goals and an AI coach together. Every commitment you keep counts, and the leaderboard rewards the people who keep going, not the ones who overdo it for a single day.</p>
+        <div class="acts">
+          <a class="btn pri lg" href="index.html"><span data-fr="Ouvrir VOW">Open VOW</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="tlink" href="#principe" data-fr="Pourquoi le plus régulier gagne">Why the most consistent wins</a>
         </div>
-        <img class="phone" src="landing/img/app-mobile.jpg" alt="VOW affiché sur un écran de téléphone" loading="lazy" />
+        <p class="acct" data-fr="Il te faut un compte : un e-mail et un mot de passe.">You need an account: an email and a password.</p>
+      </div>
+    </div>
+
+    <div class="win" role="region" aria-label="Interactive demo of the Today screen" data-fr-aria-label="Démonstration interactive de l'écran Aujourd'hui">
+      <div class="win-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span data-fr="vow · Aujourd'hui">vow · Today</span>
+        <span class="hint"><b aria-hidden="true"></b><span data-fr="Démo interactive<span class=long> : coche tes vœux et regarde le classement</span>">Interactive demo<span class="long">: check off your vows and watch the leaderboard</span></span></span>
+      </div>
+      <div class="win-body">
+        <div class="today">
+          <p class="ttl" data-fr="Aujourd'hui">Today</p>
+          <p class="sub num" id="todaySub">Wednesday · 0 of 4 done</p>
+          <div class="meter" aria-hidden="true"><i id="todayMeter" style="transform:scaleX(0)"></i></div>
+
+          <div class="now" id="nowCard">
+            <div class="now-swap" id="nowSwap">
+              <div class="k" data-fr="À faire maintenant">Do it now</div>
+              <p class="h4" id="nowTitle"></p>
+              <p id="nowMeta"></p>
+            </div>
+            <div class="acts">
+              <button type="button" class="btn pri" id="doneBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <span data-fr="C'est fait">Done</span></button>
+              <button type="button" class="btn gray" id="resetBtn" hidden data-fr="Recommencer la démo">Restart the demo</button>
+              <span class="xp-pop num" id="xpPop" aria-hidden="true">+10 XP</span>
+            </div>
+          </div>
+
+          <ul class="vows" id="vows"></ul>
+        </div>
+
+        <div class="lb" aria-labelledby="lbT">
+          <div class="lb-h">
+            <p class="ttl" id="lbT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span data-fr="Classement">Leaderboard</span></p>
+            <span class="tag" data-fr="Exemple · membres fictifs">Example · fictional members</span>
+          </div>
+          <div class="seg" role="group" aria-label="Sort the leaderboard" data-fr-aria-label="Trier le classement" id="lbSeg" style="--n:2">
+            <span class="thumb" aria-hidden="true"></span>
+            <button type="button" data-k="reg" aria-pressed="true" data-fr="Régularité">Consistency</button>
+            <button type="button" data-k="xp" aria-pressed="false" data-fr="XP semaine">Weekly XP</button>
+          </div>
+          <ol id="lbList"></ol>
+          <p class="foot" id="lbFoot" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="principe" aria-labelledby="pT">
+  <div class="wrap">
+    <div class="duel-head">
+      <h2 id="pT" data-fr="Régularité,<br>pas volume.">Consistency,<br>not volume.</h2>
+      <p class="lede" data-fr="Deux membres, quatre semaines. Adam force cinq jours d'affilée puis décroche. Nora en fait moins chaque jour, mais tous les jours. Au total d'XP, ils sont presque à égalité. Au classement par défaut, il n'y a pas de match.">Two members, four weeks. Adam goes all out for five days straight, then drops off. Nora does less each day, but every day. In total XP they're almost tied. On the default leaderboard, it's no contest.</p>
+    </div>
+
+    <div class="duel pre" id="duel">
+      <div class="axis" aria-hidden="true"><span></span><div><span data-fr="Semaine 1">Week 1</span><span data-fr="Semaine 2">Week 2</span><span data-fr="Semaine 3">Week 3</span><span data-fr="Semaine 4">Week 4</span></div><span></span></div>
+    </div>
+    <p class="duel-note" data-fr="Membres fictifs. Une barre = les XP d'une journée, toutes actions comprises ; un trait vide = une journée sans rien tenu. Ici, la régularité compte les jours tenus sur quatre semaines ; dans l'app, elle compte tes engagements, semaine par semaine.">Fictional members. One bar = one day's XP, all actions included; an empty dash = a day with nothing kept. Here, consistency counts the days kept over four weeks; in the app, it counts your commitments, week by week.</p>
+  </div>
+</section>
+
+<section id="pour-qui" aria-labelledby="uT">
+  <div class="wrap">
+    <div class="uses-head">
+      <h2 id="uT" data-fr="Pour toutes tes promesses.">For every promise you make.</h2>
+      <p class="lede" data-fr="Le sport, les études, la discipline, tes projets. VOW ne fait pas l'effort à ta place : il te donne un plan pour chaque jour, et il compte ce que tu tiens vraiment.">Sport, study, discipline, your projects. VOW doesn't do the work for you: it gives you a plan for every day, and counts what you actually keep.</p>
+    </div>
+    <div class="mosaic">
+      <article class="tile t-study">
+        <img class="grade" src="landing/img/study.jpg" width="1000" height="1498" alt="A student taking notes at her desk" data-fr-alt="Une étudiante prend des notes à son bureau" loading="lazy" />
+        <h3 data-fr="Les études">Study</h3>
+        <p data-fr="Lance une session de focus : 1 XP par minute, jusqu'à 120 par jour. Le coach IA te trouve un créneau pour réviser, et tes formations avancent leçon par leçon.">Start a focus session: 1 XP per minute, up to 120 a day. The AI coach finds you a slot to revise, and your courses move forward lesson by lesson.</p>
+        <div class="mods"><span>Focus</span><span data-fr="Coach IA">AI coach</span><span data-fr="Formations">Courses</span></div>
+      </article>
+      <article class="tile t-sport">
+        <img class="grade" src="landing/img/deadlift.jpg" width="1200" height="800" alt="An athlete lifting a loaded barbell in a gym" data-fr-alt="Un sportif soulève une barre chargée dans une salle" loading="lazy" />
+        <h3 data-fr="Le sport">Sport</h3>
+        <p data-fr="Place tes séances dans le planning et coche-les le jour même. Chaque habitude tient sa série, et chaque séance tenue te rapproche du rang suivant.">Put your workouts in the planner and check them off the same day. Every habit keeps its streak, and every workout you keep brings you closer to the next rank.</p>
+        <div class="mods"><span data-fr="Habitudes">Habits</span><span>Planning</span></div>
+      </article>
+      <article class="tile t-mind">
+        <img class="grade" src="landing/img/yoga.jpg" width="1000" height="630" alt="A silhouette in a yoga pose at sunset" data-fr-alt="Une silhouette en posture de yoga au coucher du soleil" loading="lazy" />
+        <h3 data-fr="La discipline">Discipline</h3>
+        <p data-fr="Une envie forte ? Le mode urgence t'aide à tenir. Chaque envie vaincue compte.">A strong urge? Emergency mode helps you hold on. Every urge you beat counts.</p>
+        <div class="mods"><span>Discipline</span></div>
+      </article>
+      <article class="tile t-goals">
+        <img class="grade" src="landing/img/checklist.jpg" width="1000" height="665" alt="A hand ticking a list in a notebook" data-fr-alt="Une main coche une liste dans un carnet" loading="lazy" />
+        <h3 data-fr="Tes objectifs">Your goals</h3>
+        <p data-fr="Découpés en étapes, avec la prochaine action toujours visible.">Broken into steps, with the next action always in sight.</p>
+        <div class="mods"><span data-fr="Objectifs">Goals</span><span data-fr="Journal">Journal</span></div>
       </article>
     </div>
   </div>
 </section>
 
-<!-- RANKS -->
-<section id="rangs" class="ranks" aria-labelledby="rankT">
+<section id="comment" aria-labelledby="hT" style="padding-top:0">
   <div class="wrap">
-    <div style="text-align:center;max-width:760px;margin:0 auto">
-      <span class="eyebrow rv">Les rangs VOW</span>
-      <h2 id="rankT" class="rv d1" style="margin-top:14px">De l'Étincelle au <span class="lime">Vœu éternel</span>.</h2>
-      <p class="lead rv d2" style="margin:18px auto 0">Huit rangs, trois paliers chacun. Joue avec le simulateur : combien de temps pour atteindre ton prochain rang ?</p>
+    <h2 id="hT" data-fr="Promets. Planifie. Tiens.">Promise. Plan. Keep.</h2>
+    <div class="how">
+      <div class="step">
+        <div class="txt">
+          <span class="n">1</span>
+          <h3 data-fr="Promets">Promise</h3>
+          <p data-fr="Écris ton objectif, puis découpe-le en étapes. Chaque étape franchie rapporte 20 XP, et la prochaine reste toujours visible.">Write your goal, then break it into steps. Every step you complete earns 20 XP, and the next one always stays in sight.</p>
+        </div>
+        <div class="shot"><img src="landing/img/step-goals.jpg" width="927" height="524" alt="VOW, Goals screen: the five steps of the goal “Get my AI certification”" data-fr-alt="VOW, écran Objectifs : les cinq étapes de l'objectif « Obtenir ma certification IA »" loading="lazy" /></div>
+      </div>
+      <div class="step">
+        <div class="txt">
+          <span class="n">2</span>
+          <h3 data-fr="Planifie">Plan</h3>
+          <p data-fr="Le soir, place tes créneaux pour demain. La journée va de 20h la veille à 20h, et chaque jour affiche ses heures disponibles.">In the evening, lay out your slots for tomorrow. The day runs from 8pm the night before to 8pm, and each day shows its free hours.</p>
+        </div>
+        <div class="shot"><img src="landing/img/step-planning.jpg" width="1000" height="583" alt="VOW, Planning screen: a study slot from 8 to 10pm and each day's free hours" data-fr-alt="VOW, écran Planning : un créneau Révisions de 20h à 22h et les heures disponibles de chaque jour" loading="lazy" /></div>
+      </div>
+      <div class="step">
+        <div class="txt">
+          <span class="n">3</span>
+          <h3 data-fr="Tiens">Keep</h3>
+          <p data-fr="Coche ce qui est fait, depuis ton téléphone ou ton ordinateur. Le serveur compte, et tu montes en rang.">Check off what's done, from your phone or your computer. The server keeps count, and you climb the ranks.</p>
+        </div>
+        <div class="scene" style="margin-bottom:12%">
+          <img class="grade" src="landing/img/pushup-crop.jpg" width="740" height="667" alt="An athlete doing push-ups on dumbbells" data-fr-alt="Un sportif fait des pompes sur des haltères" loading="lazy" />
+          <div class="phone"><img src="landing/img/app-mobile.jpg" width="1000" height="2000" alt="VOW on a phone: the Today screen" data-fr-alt="VOW sur téléphone : l'écran Aujourd'hui" loading="lazy" /></div>
+        </div>
+      </div>
     </div>
-    <div class="rank-row rv" id="rankRow"></div>
-    <div class="sim">
-      <div class="panel rv">
-        <h3>Simulateur de progression</h3>
-        <p class="sub">Une estimation à partir des vraies règles de l'app.</p>
+  </div>
+</section>
+
+<section id="journee" aria-labelledby="dT" style="padding-top:0">
+  <div class="wrap">
+    <div class="day-top">
+      <div class="day-head">
+        <h2 id="dT" data-fr="Ta journée commence<br>la veille à 20h.">Your day starts<br>the night before at 8pm.</h2>
+        <p class="lede" data-fr="Le planning de VOW suit le vrai rythme d'une journée : la soirée qui la prépare, la nuit d'un seul tenant, puis le matin. Tu planifies demain ce soir, et tu te réveilles avec une journée déjà décidée.">VOW's planner follows the real rhythm of a day: the evening that prepares it, the night in one piece, then the morning. You plan tomorrow tonight, and wake up to a day that's already decided.</p>
+      </div>
+      <figure class="ph"><img class="grade cool" src="landing/img/run-dawn.jpg" width="1200" height="800" alt="Three runners in silhouette at dawn" data-fr-alt="Trois coureurs en silhouette au lever du jour" loading="lazy" /><figcaption data-fr="<b>7h00.</b> Le créneau Sport était prévu depuis la veille."><b>7:00am.</b> The workout slot was planned the night before.</figcaption></figure>
+    </div>
+    <div class="track-scroll">
+      <div class="track pre" id="track" role="img" aria-label="Example VOW day from 8pm the night before to 8pm: study 8–10pm, sleep 11pm–7am, workout 7–8am, deep work 9am–12pm, work 2–6pm, reading 6:30–7:30pm." data-fr-aria-label="Exemple de journée VOW de 20h la veille à 20h : révisions de 20h à 22h, sommeil de 23h à 7h, sport de 7h à 8h, deep work de 9h à 12h, travail de 14h à 18h, lecture de 18h30 à 19h30.">
+        <div class="hours" id="hours" aria-hidden="true"></div>
+        <div class="lane" id="lane" aria-hidden="true"></div>
+        <div class="track-legend" aria-hidden="true"><span data-fr="Veille · 20h">Night before · 8pm</span><span data-fr="Jour J · 20h">The day · 8pm</span></div>
+      </div>
+    </div>
+    <div class="day-points">
+      <div><b data-fr="Un seul créneau pour la nuit">One slot for the night</b><p data-fr="Le sommeil n'est plus coupé en deux par minuit. Tu vois enfin combien tu dors vraiment.">Sleep is no longer cut in two by midnight. You finally see how much you really sleep.</p></div>
+      <div><b data-fr="Des créneaux que tu nommes">Slots you name</b><p data-fr="Glisse pour créer un créneau, nomme-le, et les tâches viennent s'y ranger.">Drag to create a slot, name it, and your tasks fall into place inside it.</p></div>
+      <div><b data-fr="Les heures disponibles, d'avance">Free hours, in advance</b><p data-fr="Chaque jour affiche ses heures libres. Tu sais avant de promettre si la journée peut tenir.">Each day shows its free hours. You know before you promise whether the day can hold it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="app" aria-labelledby="aT" style="padding-top:0">
+  <div class="wrap">
+    <div class="tour-head">
+      <h2 id="aT" data-fr="Toute ta journée,<br>au même endroit.">Your whole day,<br>in one place.</h2>
+      <p class="lede" data-fr="Aujourd'hui, planning, objectifs, habitudes, discipline, journal, focus et coach IA. Ces captures viennent de l'app, avec un compte de démonstration.">Today, planning, goals, habits, discipline, journal, focus and AI coach. These screenshots come from the app, in French, using a demo account.</p>
+    </div>
+    <div class="tabs-wrap">
+      <div class="seg tabs" role="tablist" aria-label="VOW screens" data-fr-aria-label="Écrans de VOW" id="tabs">
+        <span class="thumb" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="stage" id="stage" role="tabpanel"></div>
+    <div class="tour-cap"><p id="tourCap"></p><small id="tourNote"></small><small class="pan-hint" data-fr="Fais glisser la capture pour l'explorer.">Drag the screenshot to explore it.</small></div>
+  </div>
+</section>
+
+<section id="rangs" aria-labelledby="rT" style="padding-top:0;padding-bottom:clamp(56px,6vw,88px)">
+  <div class="wrap">
+    <div class="ranks-grid">
+      <div>
+        <h2 id="rT" data-fr="Huit rangs.<br>Aucun raccourci.">Eight ranks.<br>No shortcuts.</h2>
+        <p class="lede" style="margin-top:22px" data-fr="De l'Étincelle au Vœu éternel, trois paliers par rang jusqu'au dernier. Avec 250 XP maximum par jour, même une discipline parfaite demande plus de dix semaines pour atteindre le sommet. Choisis ton rythme et regarde où il te mène.">From Spark to Eternal Vow, three tiers per rank until the last. With 250 XP max per day, even perfect discipline takes more than ten weeks to reach the top. Pick your pace and see where it takes you.</p>
+        <figure class="ph rank-photo"><img class="grade" src="landing/img/stairs.jpg" width="1000" height="667" alt="Sneakers climbing concrete stairs" data-fr-alt="Des baskets montent un escalier de béton" loading="lazy" /><figcaption data-fr="<b>Une marche après l'autre.</b> Trois paliers à chaque rang."><b>One step at a time.</b> Three tiers in every rank.</figcaption></figure>
+      </div>
+      <div class="sim">
+        <h3 data-fr="Simulateur de progression">Progress simulator</h3>
+        <p class="sub" data-fr="Calculé avec les vrais seuils de l'app.">Calculated with the app's real thresholds.</p>
         <div class="rng">
-          <label for="xpd">XP gagnés par jour <output id="xpdO">80</output></label>
+          <label for="xpd"><span data-fr="XP par jour">XP per day</span> <output id="xpdO" class="num">80</output></label>
           <input type="range" id="xpd" min="20" max="250" step="10" value="80" />
         </div>
         <div class="rng">
-          <label for="days">Jours tenus <output id="daysO">60</output></label>
+          <label for="days"><span data-fr="Jours tenus">Days kept</span> <output id="daysO" class="num">60 days</output></label>
           <input type="range" id="days" min="1" max="365" step="1" value="60" />
         </div>
-        <div class="result" style="margin-top:26px">
-          <div id="simBadge"></div>
-          <div style="flex:1">
-            <div class="big" id="simName">—</div>
-            <div class="meta" id="simMeta">—</div>
-            <div class="bar2"><i id="simBar" style="width:0"></i></div>
+        <div class="sim-out">
+          <div id="simBadge" aria-hidden="true"></div>
+          <div style="flex:1;min-width:0">
+            <div class="nm" id="simName" aria-live="polite">—</div>
+            <div class="meta num" id="simMeta">—</div>
+            <div class="meter" aria-hidden="true"><i id="simBar" style="transform:scaleX(0)"></i></div>
           </div>
         </div>
       </div>
-      <div class="panel rv d1">
-        <h3>Comment on gagne de l'XP</h3>
-        <p class="sub">Chaque action est plafonnée par jour. Personne ne monte en spammant.</p>
-        <ul class="rules">
-          <li><span>Habitude cochée le jour même</span><b>10 XP · max 5/j</b></li>
-          <li><span>Tâche de 15 min ou plus terminée</span><b>15 XP · max 4/j</b></li>
-          <li><span>Minute de focus</span><b>1 XP · max 120/j</b></li>
-          <li><span>Envie surmontée</span><b>10 XP · max 3/j</b></li>
-          <li><span>Étape d'objectif franchie</span><b>20 XP · max 2/j</b></li>
-          <li><span>Plafond journalier total</span><b>250 XP</b></li>
-        </ul>
-      </div>
+    </div>
+    <ol class="ladder" id="ladder" aria-label="The eight ranks" data-fr-aria-label="Les huit rangs"></ol>
+  </div>
+</section>
+
+<section id="faq" aria-labelledby="fT" style="padding-top:clamp(56px,6vw,88px)">
+  <div class="wrap faq">
+    <h2 id="fT" data-fr="Avant de commencer.">Before you start.</h2>
+    <div class="qs">
+      <details>
+        <summary data-fr="Faut-il un compte ?">Do I need an account?</summary>
+        <p data-fr="Oui : un e-mail et un mot de passe. Tu reçois un lien de confirmation par e-mail, puis tu te connectes. Tes objectifs, ton planning et tes habitudes sont liés à ce compte, sur ton téléphone comme sur ton ordinateur.">Yes: an email and a password. You get a confirmation link by email, then you sign in. Your goals, planning and habits are tied to that account, on your phone and on your computer.</p>
+      </details>
+      <details>
+        <summary data-fr="Qui voit mon nom et mon score ?">Who sees my name and score?</summary>
+        <p data-fr="Personne, tant que tu ne rejoins pas le classement : c'est toi qui le décides, depuis l'app. Une fois dedans, seuls ton nom, tes XP et ta régularité sont partagés avec les autres membres. Jamais le détail de ta discipline, ton argent ni ton journal. Tu peux quitter le classement à tout moment ; tes données dans VOW ne changent pas.">No one, until you join the leaderboard: you decide that, from the app. Once you're in, only your name, your XP and your consistency are shared with other members. Never the details of your discipline, your money or your journal. You can leave the leaderboard at any time; your data in VOW doesn't change.</p>
+      </details>
+      <details>
+        <summary data-fr="Que lit le coach IA ?">What does the AI coach read?</summary>
+        <p data-fr="Ton planning, tes habitudes et tes objectifs, pour te trouver un créneau, découper un objectif ou replanifier ta journée. Il fonctionne avec ta propre clé Groq, gratuite, que tu ajoutes dans les Réglages. Sans clé, le coach reste éteint et le reste de l'app fonctionne normalement.">Your planning, habits and goals, to find you a slot, break down a goal or reschedule your day. It runs on your own free Groq key, which you add in Settings. Without a key, the coach stays off and the rest of the app works as usual.</p>
+      </details>
+      <details>
+        <summary data-fr="Pourquoi ma journée commence-t-elle à 20h ?">Why does my day start at 8pm?</summary>
+        <p data-fr="C'est le rythme du planning : la soirée prépare le lendemain, et la nuit tient en un seul créneau au lieu d'être coupée par minuit. Les XP, eux, suivent la date du calendrier, notée par le serveur.">That's the planner's rhythm: the evening prepares the next day, and the night fits in one slot instead of being cut by midnight. XP, on the other hand, follows the calendar date, recorded by the server.</p>
+      </details>
     </div>
   </div>
 </section>
 
-<!-- FAIR LEADERBOARD -->
-<section id="classement" aria-labelledby="lbT">
-  <div class="wrap fair">
-    <div>
-      <span class="eyebrow rv">Classement entre membres</span>
-      <h2 id="lbT" class="rv d1" style="margin-top:14px">Juste, pas<br>juste rapide.</h2>
-      <p class="lead rv d2" style="margin-top:18px">Le classement récompense la régularité, pas le volume. Les points sont calculés par le serveur, pas par ton navigateur.</p>
-      <div class="pillars">
-        <div class="pillar rv"><span class="n">1</span><div><b>Calculé côté serveur</b><span>Dates horodatées par la base : impossible de cocher hier pour gonfler son score.</span></div></div>
-        <div class="pillar rv d1"><span class="n">2</span><div><b>Plafonds journaliers</b><span>250 XP maximum par jour. Celui qui tient 30 jours bat celui qui force 3 jours.</span></div></div>
-        <div class="pillar rv d2"><span class="n">3</span><div><b>Régularité d'abord</b><span>Le classement par défaut compare le % d'engagements tenus sur la semaine.</span></div></div>
-      </div>
-    </div>
-    <div class="lb rv d1" aria-labelledby="lbBoxT">
-      <div class="lb-top">
-        <h3 id="lbBoxT">Classement de la semaine</h3>
-        <div class="seg" role="group" aria-label="Trier le classement">
-          <button type="button" data-k="reg" aria-pressed="true">Régularité</button>
-          <button type="button" data-k="week" aria-pressed="false">XP semaine</button>
-          <button type="button" data-k="tot" aria-pressed="false">XP total</button>
-        </div>
-      </div>
-      <ol id="lbList"></ol>
-      <p class="note">Aperçu avec des membres fictifs, pour illustrer le fonctionnement.</p>
-    </div>
-  </div>
-</section>
-
-<!-- COACH -->
-<section id="coach" aria-labelledby="coachT" style="padding-top:0">
-  <div class="wrap coach">
-    <div class="chat rv" id="chat" aria-live="polite" aria-label="Démonstration du coach IA">
-      <div class="hd">
-        <span class="av"><svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#F2F2EE" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="#C6F432" d="M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z"/></svg></span>
-        <div><b>Coach VOW</b><small>connaît ton planning et tes objectifs</small></div>
-      </div>
-    </div>
-    <div>
-      <span class="eyebrow rv">Coach IA</span>
-      <h2 id="coachT" class="rv d1" style="margin-top:14px">Un coach qui<br>connaît ta semaine.</h2>
-      <p class="lead rv d2" style="margin-top:18px">Il lit ton planning, tes habitudes et tes objectifs, puis agit : trouver un créneau, découper un objectif, replanifier une journée ratée.</p>
-      <div class="prompts rv d3" id="prompts" role="group" aria-label="Exemples de questions au coach"></div>
-      <div class="coach-photo rv d3"><img src="landing/img/study.jpg" alt="Étudiant concentré à son bureau" loading="lazy" /></div>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="cta" aria-labelledby="ctaT">
-  <div class="cta-bg" id="ctaBg" role="img" aria-label="Lever de soleil"></div>
+<section class="close" aria-labelledby="cT">
+  <div class="close-photo"><img class="grade" src="landing/img/startline.jpg" width="2000" height="694" alt="A hand on the starting line of a track, holding a relay baton" data-fr-alt="Une main posée sur la ligne de départ d'une piste, un témoin entre les doigts" loading="lazy" /></div>
   <div class="wrap">
-    <span class="eyebrow rv">Ton premier vœu</span>
-    <h2 id="ctaT" class="rv d1">Demain commence<br><span class="lime">ce soir à 20h.</span></h2>
-    <p class="lead rv d2">Écris un objectif, choisis trois habitudes, planifie ta première journée. Le reste, c'est de la régularité.</p>
-    <a class="btn pri rv d3" href="index.html">Ouvrir VOW
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <h2 id="cT" data-fr="Demain commence<span>ce soir à 20h.</span>">Tomorrow starts<span>tonight at 8pm.</span></h2>
+    <p class="lede" data-fr="Écris un objectif, choisis trois habitudes, planifie ta première journée. Sur téléphone, ajoute VOW à ton écran d'accueil.">Write a goal, pick three habits, plan your first day. On your phone, add VOW to your home screen.</p>
+    <div class="acts">
+      <a class="btn pri lg" href="index.html"><span data-fr="Ouvrir VOW">Open VOW</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <p class="acct" data-fr="Il te faut un compte : un e-mail et un mot de passe.">You need an account: an email and a password.</p>
+    <p class="clock num" id="clock"><i aria-hidden="true"></i><span></span></p>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr"></span> VOW — Tiens tes vœux.</span>
-    <span>Photos : <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (licence Unsplash). Captures : app VOW.</span>
+    <span>© <span id="yr"></span> VOW · <span data-fr="Tiens tes vœux.">Keep your vows.</span></span>
+    <span><span data-fr="Captures : app VOW, compte de démonstration. Membres du classement fictifs. Photos :">Screenshots: VOW app, demo account. Leaderboard members are fictional. Photos:</span> <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</span>
   </div>
 </footer>
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let FR = false;
+const L = (en, fr) => FR ? fr : en;
+const tx = a => FR ? a[1] : a[0];
+const fmt = n => Math.round(n).toLocaleString(FR ? 'fr-FR' : 'en-US');
+const pc = n => n + (FR ? ' %' : '%');
+const hr = h => { const H = Math.floor(h), m = Math.round((h - H) * 60), mm = m ? String(m).padStart(2, '0') : '';
+  return FR ? `${H}h${mm}` : `${H % 12 || 12}${mm ? ':' + mm : ''}${H < 12 ? 'am' : 'pm'}`; };
 $('#yr').textContent = new Date().getFullYear();
 
-/* nav */
-const nav = $('#nav');
-const onScroll = () => {
-  const y = scrollY;
-  nav.classList.toggle('solid', y > 30);
-  if(!RM){
-    $('#heroBg').style.transform = `scale(1.08) translateY(${y * .25}px)`;
-    const c = $('#ctaBg'), r = c.parentElement.getBoundingClientRect();
-    if(r.top < innerHeight && r.bottom > 0) c.style.transform = `scale(1.15) translateY(${(r.top - innerHeight/2) * -.12}px)`;
-  }
-};
-addEventListener('scroll', onScroll, { passive:true }); onScroll();
+/* nav edge */
+const top_ = $('#top');
+addEventListener('scroll', () => top_.classList.toggle('edge', scrollY > 8), { passive:true });
 
-/* hero tilt */
-const frame = $('#heroFrame'), hero = $('.hero');
-if(!RM && matchMedia('(pointer:fine)').matches && innerWidth > 960){
-  hero.addEventListener('pointermove', e => {
-    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-    frame.style.transform = `rotateY(${-14 + x*16}deg) rotateX(${6 - y*10}deg)`;
-  });
-  hero.addEventListener('pointerleave', () => frame.style.transform = '');
+/* segmented controls: sliding thumb by transform only */
+function segSet(seg, idx){
+  seg.querySelector('.thumb').style.transform = `translateX(${idx * 100}%)`;
 }
 
-/* photo strip */
-const PHOTOS = [
-  ['deadlift', 'Force', 'Soulevé de terre', 'Tenir la barre, tenir la promesse.'],
-  ['run-dawn', 'Cardio', 'Course à l\'aube', 'Avant que la ville se réveille.'],
-  ['study', 'Focus', 'Étude profonde', '90 minutes sans téléphone.'],
-  ['squat', 'Force', 'Squat', 'La répétition fait le caractère.'],
-  ['yoga', 'Mental', 'Respiration', 'Le calme aussi se travaille.'],
-  ['checklist', 'Organisation', 'La liste du jour', 'Écrire, puis exécuter.'],
-  ['pushup', 'Corps', 'Pompes', 'Pas d\'équipement, pas d\'excuse.'],
-  ['stairs', 'Endurance', 'Escaliers', 'Une marche après l\'autre.'],
-  ['sunrise', 'Rituel', 'Lever de soleil', 'Gagner sa matinée.'],
-];
-const fig = (p, dup) => `<figure class="ph${dup ? ' dup' : ''}"${dup ? ' aria-hidden="true"' : ''}><img src="landing/img/${p[0]}.jpg" alt="${dup ? '' : p[2]}" loading="lazy" /><span class="tag">${p[1]}</span><figcaption><b>${p[2]}</b><span>${p[3]}</span></figcaption></figure>`;
-$('#track').innerHTML = PHOTOS.map(p => fig(p)).join('') + PHOTOS.map(p => fig(p, 1)).join('');
-
-/* product tabs */
-const I = {
-  today:'<path d="M3 10h18M7 3v4M17 3v4"/><rect x="3" y="5" width="18" height="16" rx="3"/>',
-  plan:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 10h3M8 14h6M8 18h4"/>',
-  goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
-  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
-  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
-  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-};
-const TABS = [
-  ['today', 'Aujourd\'hui', 'Ta journée en un coup d\'œil : tâches, habitudes, progression et classement des membres.', 'app-today'],
-  ['plan', 'Planning', 'Glisse des créneaux sur la semaine, nomme-les, et vois ta journée de 20h la veille à 20h.', 'app-planning'],
-  ['goal', 'Objectifs', 'Découpe chaque objectif en étapes, avec la prochaine action toujours visible.', 'app-goals'],
-  ['shield', 'Discipline', 'Compteur de jours, envies surmontées, et un mode urgence quand ça devient dur.', 'app-discipline'],
-  ['chat', 'Coach IA', 'Pose une question : le coach lit ton contexte et agit directement dans l\'app.', 'app-coach'],
-  ['star', 'Rangs', 'Huit rangs, de l\'Étincelle au Vœu éternel, calculés avec des règles justes.', 'app-ranks'],
-];
-const tabs = $('#tabs'), stage = $('#stage'), feat = $('#feat');
-tabs.innerHTML = TABS.map((t, i) => `<button class="tab" role="tab" id="tab-${t[0]}" aria-controls="stage" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[t[0]]}</svg>${t[1]}</span><p>${t[2]}</p><span class="prog"></span></button>`).join('');
-stage.innerHTML = TABS.map((t, i) => `<img src="landing/img/${t[3]}.jpg" alt="Capture VOW : ${t[1]}" class="${i ? '' : 'on'}" ${i ? 'loading="lazy"' : ''} />`).join('') + `<span class="cap" id="cap">Capture réelle · ${TABS[0][1]}</span>`;
-let cur = 0, timer = null;
-const DUR = 6000;
-function show(i, focus){
-  cur = (i + TABS.length) % TABS.length;
-  $$('.tab').forEach((b, k) => { b.setAttribute('aria-selected', k === cur); b.tabIndex = k === cur ? 0 : -1; const p = b.querySelector('.prog'); p.style.animation = 'none'; p.offsetWidth; p.style.animation = ''; });
-  $$('#stage img').forEach((im, k) => im.classList.toggle('on', k === cur));
-  stage.setAttribute('aria-labelledby', 'tab-' + TABS[cur][0]);
-  $('#cap').textContent = 'Capture réelle · ' + TABS[cur][1];
-  if(focus) $$('.tab')[cur].focus();
-  if(innerWidth <= 960) $$('.tab')[cur].scrollIntoView({ block:'nearest', inline:'center', behavior: RM ? 'auto' : 'smooth' });
-  arm();
-}
-function arm(){ clearTimeout(timer); if(RM || feat.classList.contains('paused')) return; timer = setTimeout(() => show(cur + 1), DUR); }
-feat.style.setProperty('--dur', DUR / 1000 + 's');
-tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if(b) show($$('.tab').indexOf(b)); });
-tabs.addEventListener('keydown', e => {
-  const k = { ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1 }[e.key];
-  if(k){ e.preventDefault(); show(cur + k, true); }
-  if(e.key === 'Home'){ e.preventDefault(); show(0, true); }
-  if(e.key === 'End'){ e.preventDefault(); show(TABS.length - 1, true); }
-});
-feat.addEventListener('pointerenter', () => { feat.classList.add('paused'); clearTimeout(timer); });
-feat.addEventListener('pointerleave', () => { feat.classList.remove('paused'); arm(); });
-feat.addEventListener('focusin', () => { feat.classList.add('paused'); clearTimeout(timer); });
-feat.addEventListener('focusout', () => { feat.classList.remove('paused'); arm(); });
-if(RM) feat.classList.add('paused');
-
-/* ranks — same badge drawing as the app */
+/* ---------- Ranks (same thresholds and badge drawing as the app) ---------- */
 const RANKS = [
-  ['Étincelle', 0, '#9AA0A6'], ['Braise', 300, '#D0844F'], ['Flamme', 900, '#C9D3DE'], ['Brasier', 2000, '#EDB23A'],
-  ['Foyer', 4000, '#2EC4B0'], ['Phénix', 7000, '#8E6CF2'], ['Soleil', 12000, '#F26A4B'], ['Vœu éternel', 20000, '#C6F432'],
+  ['Étincelle', 0, '#9AA0A6', 'Spark'], ['Braise', 300, '#D0844F', 'Ember'], ['Flamme', 900, '#C9D3DE', 'Flame'], ['Brasier', 2000, '#EDB23A', 'Blaze'],
+  ['Foyer', 4000, '#2EC4B0', 'Hearth'], ['Phénix', 7000, '#8E6CF2', 'Phoenix'], ['Soleil', 12000, '#F26A4B', 'Sun'], ['Vœu éternel', 20000, '#C6F432', 'Eternal Vow'],
 ];
+const rname = i => L(RANKS[i][3], RANKS[i][0]);
 const ROMAN = ['I', 'II', 'III'];
 function rankOf(x){
   x = Math.max(0, +x || 0);
   let i = RANKS.length - 1; while(i > 0 && x < RANKS[i][1]) i--;
-  const [name, start, color] = RANKS[i];
+  const [, start, color] = RANKS[i], name = rname(i);
   if(i === RANKS.length - 1) return { i, name, color, pct:100, toNext:0, nextName:null };
   const end = RANKS[i+1][1], span = (end - start) / 3, tier = Math.min(2, Math.floor((x - start) / span));
   const tStart = Math.round(start + span*tier), tEnd = tier < 2 ? Math.round(start + span*(tier+1)) : end;
-  return { i, name:`${name} ${ROMAN[tier]}`, color, pct:Math.round((x - tStart) / (tEnd - tStart) * 100), toNext:tEnd - x, nextName: tier < 2 ? `${name} ${ROMAN[tier+1]}` : `${RANKS[i+1][0]}${i+1 < RANKS.length-1 ? ' I' : ''}` };
+  return { i, name:`${name} ${ROMAN[tier]}`, color, pct:Math.round((x - tStart) / (tEnd - tStart) * 100), toNext:tEnd - x,
+    nextName: tier < 2 ? `${name} ${ROMAN[tier+1]}` : `${rname(i+1)}${i+1 < RANKS.length-1 ? ' I' : ''}` };
 }
 let rbSeq = 0;
 function rankBadge(i, size = 40){
@@ -611,85 +739,299 @@ function rankBadge(i, size = 40){
     g += `<path d="M60 100 L67 108 L60 116 L53 108 Z" fill="${c}"/>`;
   }
   g += `<g transform="translate(60 61) scale(.5) translate(-60 -64)"><path fill="url(#${id}f)" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/><path fill="${i===7?'#5F7D00':dark}" opacity="${i===7?.9:.75}" d="M60 104 C50 104 45 96 47 88 C49 80 56 76 58 68 C66 76 72 84 70 94 C69 100 65 104 60 104 Z"/></g>`;
-  return `<svg class="rbadge" width="${size}" height="${size}" viewBox="-4 -4 128 128" aria-hidden="true"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>${g}</svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="-4 -4 128 128" aria-hidden="true"><defs><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>${g}</svg>`;
 }
-const fmt = n => Math.round(n).toLocaleString('fr-FR');
-$('#rankRow').innerHTML = RANKS.map((r, i) => `<button type="button" class="rk" data-i="${i}" style="--c:${r[2]}" aria-label="${r[0]} : à partir de ${fmt(r[1])} XP"><span>${rankBadge(i, 64)}</span><b>${r[0]}</b><span>${fmt(r[1])} XP</span></button>`).join('');
+
+/* ---------- Hero demo: today + leaderboard ---------- */
+const VOWS = [
+  { t:['Meditate 10 min', 'Méditer 10 min'], m:['Habit · 20-day streak', 'Habitude · 20 j de suite'], xp:10 },
+  { t:['Deep work', 'Deep work'], m:['9:30 – 11:00am · 1h30', '09:30 – 11:00 · 1 h 30'], xp:15 },
+  { t:['Workout', 'Séance sport'], m:['6 – 7pm · 1h', '18:00 – 19:00 · 1 h'], xp:15 },
+  { t:['Read 20 pages', 'Lire 20 pages'], m:['Habit · 6-day streak', 'Habitude · 6 j de suite'], xp:10 },
+];
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const done = VOWS.map(() => false);
+const M = [
+  { n:'Lina', k:21, t:23, xp:470, tot:3400 },
+  { n:'Yanis', k:18, t:23, xp:520, tot:2650 },
+  { n:'Inès', k:13, t:17, xp:380, tot:1500 },
+  { n:'Sami', me:true, k:8, t:11, xp:300, tot:655 },
+  { n:'Karim', k:11, t:21, xp:740, tot:6900 },
+];
+const me = M.find(m => m.me);
+const base = { k:me.k, t:me.t, xp:me.xp, tot:me.tot };
+let lbKey = 'reg';
+const list = $('#lbList');
+M.forEach(m => {
+  const li = document.createElement('li');
+  li.className = 'row' + (m.me ? ' me' : '');
+  li.innerHTML = `<span class="pos num"></span><span class="av">${m.n[0]}</span><span class="nm"><b></b><small class="num"></small></span><span class="sc num"><b></b><small></small></span>`;
+  m.el = li; list.appendChild(li);
+});
+const ratio = m => m.k / m.t;
+const ordEN = n => n + ({ 1:'st', 2:'nd', 3:'rd' }[n] || 'th');
+function renderLB(animate){
+  const sorted = [...M].sort((a, b) => lbKey === 'reg' ? ratio(b) - ratio(a) : b.xp - a.xp);
+  const first = new Map(M.map(m => [m, m.el.getBoundingClientRect().top]));
+  sorted.forEach((m, p) => {
+    list.appendChild(m.el);
+    m.el.querySelector('.pos').textContent = p + 1;
+    m.el.querySelector('.nm b').innerHTML = m.n + (m.me ? ` <em>${L('(you)', '(toi)')}</em>` : '');
+    m.el.querySelector('.nm small').textContent = `${rankOf(m.tot).name} · ${m.k}/${m.t}`;
+    m.el.querySelector('.sc b').textContent = lbKey === 'reg' ? pc(Math.round(ratio(m) * 100)) : fmt(m.xp);
+    m.el.querySelector('.sc small').textContent = lbKey === 'reg' ? `${m.k}/${m.t}` : 'XP';
+  });
+  if(animate && !RM){
+    M.forEach(m => {
+      const d = first.get(m) - m.el.getBoundingClientRect().top;
+      if(!d) return;
+      m.el.style.transition = 'none';
+      m.el.style.transform = `translateY(${d}px)`;
+      m.el.offsetHeight;
+      m.el.style.transition = 'transform 300ms var(--ease-io)';
+      m.el.style.transform = '';
+    });
+  }
+  const pos = sorted.indexOf(me) + 1;
+  const foot = $('#lbFoot');
+  if(lbKey === 'xp') foot.innerHTML = L(`In XP, <strong>Karim leads</strong>: he maxed out Monday and Tuesday, 250 XP a day. Switch to Consistency: he's last.`,
+    `En XP, <strong>Karim mène</strong> : il a fait le plein lundi et mardi, 250 XP par jour. Passe en Régularité : il est dernier.`);
+  else if(pos === 1) foot.innerHTML = L(`Your position: <strong>1st</strong>.`, `Ta position : <strong>1<sup>er</sup></strong>.`);
+  else {
+    const ahead = sorted[pos - 2], all = done.every(Boolean);
+    foot.innerHTML = FR
+      ? `Ta position : <strong>${pos}<sup>e</sup></strong> sur ${M.length}. ` + (all ? `Journée tenue. Pour dépasser ${ahead.n}, il faudra une semaine sans faute.` : `Coche tes vœux du jour pour dépasser ${ahead.n}.`)
+      : `Your position: <strong>${ordEN(pos)}</strong> of ${M.length}. ` + (all ? `Day kept. To pass ${ahead.n}, you'll need a perfect week.` : `Check off today's vows to pass ${ahead.n}.`);
+  }
+}
+$$('#lbSeg button').forEach((b, i) => b.addEventListener('click', () => {
+  lbKey = b.dataset.k;
+  $$('#lbSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  segSet($('#lbSeg'), i);
+  renderLB(true);
+}));
+
+const vowsEl = $('#vows');
+function renderVows(){
+  vowsEl.innerHTML = VOWS.map((v, i) => `<li class="vow${done[i] ? ' done' : ''}" data-i="${i}"><button type="button" class="ck" aria-pressed="${done[i]}" aria-label="${L(`Mark “${tx(v.t)}” as done`, `Marquer « ${tx(v.t)} » comme fait`)}">${CHECK}</button><span class="t"><b>${tx(v.t)}</b><small class="num">${tx(v.m)}</small></span><span class="xp num">+${v.xp} XP</span></li>`).join('');
+}
+const subTxt = () => { const n = done.filter(Boolean).length; return L(`Wednesday · ${n} of 4 done`, `Mercredi · ${n} sur 4 faits`); };
+
+let popTimer;
+function popXP(xp){
+  const p = $('#xpPop');
+  clearTimeout(popTimer);
+  p.textContent = `+${xp} XP`;
+  p.classList.remove('go', 'fade'); p.offsetHeight;
+  p.classList.add('go');
+  popTimer = setTimeout(() => p.classList.add('fade'), 650);
+}
+function bump(){
+  me.el.classList.add('bump');
+  setTimeout(() => me.el.classList.remove('bump'), 900);
+}
+function nowText(i){
+  $('#nowTitle').textContent = i === -1 ? L('Day kept.', 'Journée tenue.') : tx(VOWS[i].t);
+  $('#nowMeta').textContent = i === -1 ? L('4 of 4 · all your vows for today are done', '4 sur 4 · tous tes vœux du jour sont faits') : tx(VOWS[i].m);
+}
+let nowIdx = -2;
+function renderNow(){
+  const i = done.indexOf(false);
+  if(i === nowIdx) return;
+  const first = nowIdx === -2; nowIdx = i;
+  const apply = () => {
+    nowText(i);
+    const hadFocus = document.activeElement === $('#doneBtn');
+    $('#doneBtn').hidden = i === -1;
+    $('#resetBtn').hidden = i !== -1;
+    if(hadFocus && i === -1) $('#resetBtn').focus();
+  };
+  if(first || RM){ apply(); return; }
+  const s = $('#nowSwap');
+  s.classList.add('out');
+  setTimeout(() => { apply(); s.classList.remove('out'); }, 200);
+}
+function setVow(i, val){
+  if(done[i] === val) return;
+  done[i] = val;
+  const li = vowsEl.children[i];
+  li.classList.toggle('done', val);
+  li.querySelector('.ck').setAttribute('aria-pressed', val);
+  const s = val ? 1 : -1;
+  me.k += s; me.t += s; me.xp += s * VOWS[i].xp; me.tot += s * VOWS[i].xp;
+  if(val){ popXP(VOWS[i].xp); bump(); }
+  $('#todaySub').textContent = subTxt();
+  $('#todayMeter').style.transform = `scaleX(${done.filter(Boolean).length / 4})`;
+  renderNow();
+  renderLB(true);
+}
+vowsEl.addEventListener('click', e => {
+  const li = e.target.closest('.vow'); if(!li) return;
+  const i = +li.dataset.i;
+  setVow(i, !done[i]);
+});
+$('#doneBtn').addEventListener('click', () => { const i = done.indexOf(false); if(i > -1) setVow(i, true); });
+$('#resetBtn').addEventListener('click', () => {
+  done.fill(false); Object.assign(me, base);
+  $$('.vow').forEach(li => { li.classList.remove('done'); li.querySelector('.ck').setAttribute('aria-pressed', 'false'); });
+  $('#todaySub').textContent = subTxt();
+  $('#todayMeter').style.transform = 'scaleX(0)';
+  renderNow(); renderLB(true);
+  $('#doneBtn').focus();
+});
+
+/* ---------- Regularity vs volume ---------- */
+const KARIM = [250,250,250,250,250,0,0,0,180,0,0,0,0,250,0,0,0,0,0,0,120,0,0,0,0,0,90,0];
+const INES  = [60,75,55,80,65,0,70,60,85,55,70,65,0,60,75,80,55,70,65,0,75,60,70,65,55,80,70,60];
+const duel = $('#duel');
+function member(name, desc, data, winReg){
+  const kept = data.filter(Boolean).length, xp = data.reduce((a, b) => a + b, 0), reg = Math.round(kept / data.length * 100);
+  const el = document.createElement('div');
+  el.className = 'who' + (winReg ? ' win-reg' : '');
+  el.innerHTML = `<div class="id"><b>${name}</b><span>${desc}</span></div>
+    <div class="cols" role="img" aria-label="${L(`${name}: ${kept} days kept out of 28, ${fmt(xp)} XP in total.`, `${name} : ${kept} jours tenus sur 28, ${fmt(xp)} XP au total.`)}">
+      <div class="cap" aria-hidden="true"><span>${L('250 XP / day max', '250 XP / jour max')}</span></div>
+      ${data.map((v, d) => `<i class="${v ? '' : 'miss'}" style="height:${v ? Math.max(6, v / 250 * 100) : 0}%;transition-delay:${RM ? 0 : Math.round(d * 18 + (d % 3) * 6)}ms"></i>`).join('')}
+    </div>
+    <div class="res num"><div><span>${L('Total XP', 'XP total')}</span><b>${fmt(xp)}</b></div><div class="reg"><span>${L('Consistency', 'Régularité')}</span><b>${pc(reg)}</b></div></div>`;
+  duel.appendChild(el);
+}
+function renderDuel(){
+  $$('#duel .who').forEach(el => el.remove());
+  member('Adam', L('All of it, right now', 'Tout, tout de suite'), KARIM, false);
+  member('Nora', L('A little, every day', 'Un peu, chaque jour'), INES, true);
+}
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if(!e.isIntersecting) return;
+  e.target.classList.remove('pre'); io.unobserve(e.target);
+}), { threshold:.35 });
+io.observe(duel);
+
+/* ---------- The day 20h → 20h ---------- */
+const H0 = 20, pct = h => ((h - H0 + 24) % 24) / 24 * 100;
+const SLOTS = [
+  [20, 22, ['Study', 'Révisions']], [23, 7, ['Sleep', 'Sommeil'], 'sleep'], [7, 8, ['Workout', 'Sport']],
+  [9, 12, ['Deep work', 'Deep work']], [14, 18, ['Work', 'Travail']], [18.5, 19.5, ['Reading', 'Lecture']],
+];
+function renderLane(){
+  $('#hours').innerHTML = Array.from({ length:13 }, (_, k) => `<span style="left:${k * 2 / 24 * 100}%">${hr((H0 + k * 2) % 24)}</span>`).join('');
+  $('#lane').innerHTML = SLOTS.map(([a, b, n, c], k) => {
+    const l = pct(a), w = (pct(b) || 100) - l, short = ((b - a + 24) % 24) <= 1;
+    const t = `${hr(a)} – ${hr(b)}` + (c ? L(' · one slot', ' · un seul créneau') : '');
+    return short
+      ? `<div class="slot short" style="left:calc(${l}% + 2px);width:calc(${w}% - 4px);transition-delay:${k * 90}ms"></div><div class="slot-lbl" style="left:calc(${l}% + 2px)">${tx(n)}<small>${t}</small></div>`
+      : `<div class="slot ${c || ''}" style="left:calc(${l}% + 2px);width:calc(${w}% - 4px);transition-delay:${k * 90}ms"><b>${tx(n)}</b><span>${t}</span></div>`;
+  }).join('') + `<div class="midnight" style="left:${pct(0)}%"><span>${L('midnight', 'minuit')}</span></div><div class="nowline" id="nowline"><span id="nowlbl"></span></div>`;
+  tick();
+}
+function tick(){
+  const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+  const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  $('#nowline').style.left = pct(h) + '%';
+  $('#nowlbl').textContent = L('Now · ', 'Maintenant · ') + hh;
+  let left = (20 - h + 24) % 24; if(left === 0) left = 24;
+  const lh = Math.floor(left), lm = Math.round((left - lh) * 60), dur = `${lh ? lh + ' h ' : ''}${String(lm).padStart(lh ? 2 : 1, '0')} min`;
+  $('#clock span').innerHTML = L(`Your VOW day ends in <b>${dur}</b>, at 8pm.`, `Ta journée VOW se termine dans <b>${dur}</b>, à 20h.`);
+}
+setInterval(tick, 30000);
+const io2 = new IntersectionObserver(es => es.forEach(e => {
+  if(!e.isIntersecting) return;
+  e.target.classList.remove('pre'); io2.unobserve(e.target);
+}), { threshold:.4 });
+io2.observe($('#track'));
+
+/* ---------- App tour ---------- */
+const TOUR = [
+  [['Today', 'Aujourd\'hui'], 'app-today', ['Your day at a glance: what to do now, your vows from morning to night, and the members\' leaderboard.', 'Ta journée en un coup d\'œil : ce qu\'il faut faire maintenant, tes vœux du matin au soir, et le classement des membres.']],
+  [['Planning', 'Planning'], 'app-planning', ['The week in slots, from 8pm the night before to 8pm. Each day\'s free hours, and what overflows in red.', 'La semaine en créneaux, de 20h la veille à 20h. Les heures disponibles de chaque jour, et ce qui déborde en rouge.']],
+  [['Goals', 'Objectifs'], 'app-goals', ['Each goal broken into steps, with the next action always in sight.', 'Chaque objectif découpé en étapes, avec la prochaine action toujours visible.']],
+  [['Habits', 'Habitudes'], 'app-habits', ['Your habit streaks, day after day. Shown here in light theme: the app follows your device\'s theme.', 'Tes séries d\'habitudes, jour après jour. Ici en thème clair : l\'app suit le thème de ton appareil.']],
+  [['Discipline', 'Discipline'], 'app-discipline', ['The day counter, the urges you\'ve beaten, and an emergency mode to hold on ten more minutes.', 'Le compteur de jours, les envies vaincues, et un mode urgence pour tenir dix minutes de plus.']],
+  [['AI coach', 'Coach IA'], 'app-coach', ['The coach reads your planning, habits and goals, then acts: finding a slot, breaking down a goal, rescheduling.', 'Le coach lit ton planning, tes habitudes et tes objectifs, puis agit : trouver un créneau, découper un objectif, replanifier.']],
+  [['Ranks', 'Rangs'], 'app-ranks', ['Your rank, your tier, and what\'s left before the next one.', 'Ton rang, ton palier, et ce qu\'il te reste avant le suivant.']],
+];
+const tabs = $('#tabs'), stage = $('#stage');
+tabs.insertAdjacentHTML('beforeend', TOUR.map((t, i) => `<button type="button" role="tab" id="tab${i}" aria-selected="${i === 0}" aria-pressed="${i === 0}" aria-controls="stage" tabindex="${i ? -1 : 0}"></button>`).join(''));
+stage.innerHTML = TOUR.map((t, i) => `<img src="landing/img/${t[1]}.jpg" width="2880" height="1800" alt="" class="${i ? '' : 'on'}" ${i ? 'loading="lazy"' : ''} />`).join('');
+function renderTour(){
+  $$('#tabs [role=tab]').forEach((b, i) => b.textContent = tx(TOUR[i][0]));
+  $$('#stage img').forEach((im, i) => im.alt = L(`Screenshot of VOW's ${tx(TOUR[i][0])} screen`, `Capture de l'écran ${tx(TOUR[i][0])} de VOW`));
+  showTab(cur);
+}
+let cur = 0;
+function showTab(i, focus){
+  cur = (i + TOUR.length) % TOUR.length;
+  $$('#tabs [role=tab]').forEach((b, k) => { b.setAttribute('aria-selected', k === cur); b.setAttribute('aria-pressed', k === cur); b.tabIndex = k === cur ? 0 : -1; });
+  segSet(tabs, cur);
+  $$('#stage img').forEach((im, k) => im.classList.toggle('on', k === cur));
+  stage.setAttribute('aria-labelledby', 'tab' + cur);
+  if(innerWidth <= 700) stage.scrollLeft = Math.round(1000 * 443 / 2420) + 1;
+  $('#tourCap').textContent = tx(TOUR[cur][2]);
+  $('#tourNote').textContent = L('Real screenshot · ', 'Capture réelle · ') + tx(TOUR[cur][0]);
+  const b = $$('#tabs [role=tab]')[cur];
+  if(focus) b.focus();
+  const w = $('.tabs-wrap');
+  if(w.scrollWidth > w.clientWidth) w.scrollTo({ left: b.offsetLeft - w.clientWidth / 2 + b.offsetWidth / 2, behavior: RM ? 'auto' : 'smooth' });
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if(b) showTab(+b.id.slice(3)); });
+tabs.addEventListener('keydown', e => {
+  const k = { ArrowRight:1, ArrowLeft:-1 }[e.key];
+  if(k){ e.preventDefault(); showTab(cur + k, true); }
+  if(e.key === 'Home'){ e.preventDefault(); showTab(0, true); }
+  if(e.key === 'End'){ e.preventDefault(); showTab(TOUR.length - 1, true); }
+});
+
+/* ---------- Ranks: ladder + simulator ---------- */
+function renderLadder(){
+  $('#ladder').innerHTML = RANKS.map((r, i) => `<li><button type="button" data-i="${i}" aria-label="${L(`${rname(i)}, from ${fmt(r[1])} XP. Set the simulator to this rank.`, `${rname(i)}, à partir de ${fmt(r[1])} XP. Régler le simulateur sur ce rang.`)}">${rankBadge(i, 56)}<b>${rname(i)}</b><span class="num">${fmt(r[1])} XP</span></button></li>`).join('');
+}
 const xpd = $('#xpd'), days = $('#days');
 function sim(){
   const d = +xpd.value, n = +days.value, x = d * n, r = rankOf(x);
-  $('#xpdO').textContent = d; $('#daysO').textContent = n + (n > 1 ? ' jours' : ' jour');
+  $('#xpdO').textContent = d;
+  $('#daysO').textContent = n + (n > 1 ? L(' days', ' jours') : L(' day', ' jour'));
   [xpd, days].forEach(el => el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%'));
-  $('#simBadge').innerHTML = rankBadge(r.i, 84);
-  $('#simName').innerHTML = `<span style="color:${r.color}">${r.name}</span>`;
-  $('#simMeta').textContent = r.nextName ? `${fmt(x)} XP · encore ${fmt(r.toNext)} XP (≈ ${Math.ceil(r.toNext / d)} j) pour ${r.nextName}` : `${fmt(x)} XP · rang maximum atteint`;
-  $('#simBar').style.width = r.pct + '%';
-  $$('.rk').forEach((b, k) => { b.classList.toggle('reached', k <= r.i); b.classList.toggle('cur', k === r.i); });
+  $('#simBadge').innerHTML = rankBadge(r.i, 76);
+  $('#simName').textContent = r.name;
+  $('#simName').style.color = r.color;
+  const dl = Math.ceil(r.toNext / d);
+  $('#simMeta').textContent = r.nextName
+    ? L(`${fmt(x)} XP · ${fmt(r.toNext)} XP to go, about ${dl} ${dl > 1 ? 'days' : 'day'}, until ${r.nextName}`, `${fmt(x)} XP · encore ${fmt(r.toNext)} XP, soit ${dl} j, avant ${r.nextName}`)
+    : L(`${fmt(x)} XP · top rank`, `${fmt(x)} XP · rang maximum`);
+  $('#simBar').style.transform = `scaleX(${r.pct / 100})`;
+  $$('#ladder button').forEach((b, k) => { b.classList.toggle('reached', k <= r.i); b.classList.toggle('cur', k === r.i); });
 }
 xpd.addEventListener('input', sim); days.addEventListener('input', sim);
-$('#rankRow').addEventListener('click', e => {
-  const b = e.target.closest('.rk'); if(!b) return;
+$('#ladder').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
   const need = RANKS[+b.dataset.i][1], d = +xpd.value;
   days.value = Math.min(365, Math.max(1, Math.ceil(need / d))); sim();
 });
-sim();
 
-/* leaderboard demo (fictional members) */
-const MEMBERS = [
-  { n:'Toi', me:1, reg:92, week:1180, tot:5240, k:'12/13 engagements' },
-  { n:'Inès', reg:100, week:960, tot:3110, k:'9/9 engagements' },
-  { n:'Yanis', reg:71, week:1640, tot:9800, k:'15/21 engagements' },
-  { n:'Lina', reg:86, week:1320, tot:2350, k:'18/21 engagements' },
-  { n:'Karim', reg:60, week:1750, tot:12650, k:'12/20 engagements' },
-];
-const lbList = $('#lbList');
-function lb(k){
-  const sorted = [...MEMBERS].sort((a, b) => b[k] - a[k]);
-  lbList.innerHTML = sorted.map((m, p) => { const x = m.tot, r = rankOf(x);
-    return `<li class="${m.me ? 'me' : ''}"><span class="pos">${p + 1}</span>${rankBadge(r.i, 34)}<span class="nm">${m.n}<small>${r.name} · ${m.k}</small></span><span class="sc">${k === 'reg' ? m.reg + ' %' : fmt(m[k]) + ' XP'}</span></li>`; }).join('');
-  $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+/* ---------- Language: English in the markup, French in data-fr attributes ---------- */
+const ORIG = new Map();
+const orig = (el, k, v) => { const o = ORIG.get(el) || {}; if(!(k in o)) o[k] = v; ORIG.set(el, o); return o[k]; };
+function setLang(l){
+  FR = l === 'fr';
+  document.documentElement.lang = l;
+  try { localStorage.setItem('vow-lang', l); } catch {}
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  $$('[data-fr]').forEach(el => { const en = orig(el, 'html', el.innerHTML); el.innerHTML = FR ? el.dataset.fr : en; });
+  for(const a of ['alt', 'aria-label', 'content'])
+    $$(`[data-fr-${a}]`).forEach(el => { const en = orig(el, a, el.getAttribute(a)); el.setAttribute(a, FR ? el.getAttribute('data-fr-' + a) : en); });
+  renderVows();
+  $('#todaySub').textContent = subTxt();
+  nowText(done.indexOf(false));
+  renderLB(false);
+  renderDuel();
+  renderLane();
+  renderTour();
+  renderLadder(); sim();
 }
-$$('.seg button').forEach(b => b.addEventListener('click', () => lb(b.dataset.k)));
-lb('reg');
-
-/* coach demo */
-const CONVOS = [
-  ['Trouve-moi 1h pour réviser demain', 'J\'ai regardé ton planning de demain. Deux créneaux libres :<ul><li><b>07:00 – 08:00</b>, avant ton sport</li><li><b>14:30 – 15:30</b>, après le déjeuner</li></ul>Je bloque 07:00 ? Ton objectif « Certification IA » avance mieux le matin.'],
-  ['J\'ai raté ma journée, on fait quoi ?', 'Ça arrive. Ta série d\'habitudes tient toujours : il te reste <b>3 habitudes</b> faisables ce soir (lecture, étirements, journal). Je décale tes 2 tâches non faites à demain matin ?'],
-  ['Découpe mon objectif en étapes', 'Voici 5 étapes pour « Courir un 10 km » :<ul><li>3 sorties de 3 km cette semaine</li><li>Une sortie de 5 km</li><li>Fractionné le mercredi</li><li>Une sortie de 8 km</li><li>10 km le jour J</li></ul>Je les ajoute à ton objectif ?'],
-];
-const chat = $('#chat'), prompts = $('#prompts');
-prompts.innerHTML = CONVOS.map((c, i) => `<button type="button" data-i="${i}" aria-pressed="false">${c[0]}</button>`).join('');
-let convoRun = 0;
-const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
-async function play(i){
-  const run = ++convoRun;
-  $$('#prompts button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  chat.querySelectorAll('.msg,.typing').forEach(n => n.remove());
-  const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; chat.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in'))); return d; };
-  add('msg u', CONVOS[i][0]);
-  await wait(500); if(run !== convoRun) return;
-  const t = add('typing', '<i></i><i></i><i></i>');
-  await wait(1300); if(run !== convoRun) return;
-  t.remove(); add('msg a', CONVOS[i][1]);
-}
-prompts.addEventListener('click', e => { const b = e.target.closest('button'); if(b) play(+b.dataset.i); });
-
-/* reveal + counters + autoplay */
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if(!e.isIntersecting) return;
-  e.target.classList.add('in'); io.unobserve(e.target);
-  if(e.target === chat && !chat.dataset.played){ chat.dataset.played = 1; play(0); }
-}), { threshold:.15 });
-$$('.rv').forEach(el => io.observe(el));
-const counted = new IntersectionObserver(es => es.forEach(e => {
-  if(!e.isIntersecting || RM) return; counted.unobserve(e.target);
-  const to = +e.target.dataset.count, t0 = performance.now();
-  const step = t => { const k = Math.min(1, (t - t0) / 1200); e.target.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if(k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}));
-$$('[data-count]').forEach(el => counted.observe(el));
-arm();
+$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+let saved = new URLSearchParams(location.search).get('lang'); try { saved ||= localStorage.getItem('vow-lang'); } catch {}
+setLang(saved === 'fr' ? 'fr' : 'en');
+renderNow();
 </script>
 </body>
 </html>

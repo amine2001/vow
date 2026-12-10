@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T20:00:00Z",
+  "title": "Design System: VOW",
+  "extensions": {
+    "colorMeta": {
+      "lime": {
+        "role": "primary",
+        "displayName": "Commit Lime",
+        "canonical": "#C6F432",
+        "tonalRamp": [
+          "#2A3400",
+          "#3F4F00",
+          "#5F7D00",
+          "#86AD12",
+          "#A9D622",
+          "#C6F432",
+          "#DDF98A",
+          "#F1FDD0"
+        ]
+      },
+      "lime-hover": {
+        "role": "primary",
+        "displayName": "Lit Lime",
+        "canonical": "#D3FA5C"
+      },
+      "dark-green": {
+        "role": "primary",
+        "displayName": "Dark Green (light theme accent)",
+        "canonical": "#5F7D00",
+        "tonalRamp": [
+          "#1C2500",
+          "#2A3700",
+          "#3D5000",
+          "#5F7D00",
+          "#7B9E1A",
+          "#A2C25A",
+          "#CBDDA0",
+          "#ECF3DC"
+        ]
+      },
+      "slot": {
+        "role": "secondary",
+        "displayName": "Planning Moss",
+        "canonical": "color-mix(in srgb, #C6F432 20%, #17181C)",
+        "tonalRamp": [
+          "#1E2318",
+          "#2A321B",
+          "#3A4420",
+          "#4C5A24",
+          "#66792A",
+          "#8CA436",
+          "#BBD873",
+          "#E2F5A6"
+        ]
+      },
+      "slot-line": {
+        "role": "secondary",
+        "displayName": "Planning Line",
+        "canonical": "color-mix(in srgb, #C6F432 62%, transparent)"
+      },
+      "slot-text": {
+        "role": "secondary",
+        "displayName": "Planning Text",
+        "canonical": "#E2F5A6"
+      },
+      "ink-black": {
+        "role": "neutral",
+        "displayName": "Ink Black",
+        "canonical": "#0E0F12",
+        "tonalRamp": [
+          "#0E0F12",
+          "#17181C",
+          "#202127",
+          "#2E2F36",
+          "#4A4C55",
+          "#7A7C85",
+          "#B5B6BC",
+          "#F2F2EE"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#17181C"
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised Surface",
+        "canonical": "#202127"
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "#F2F2EE",
+        "tonalRamp": [
+          "rgba(242,242,238,0.07)",
+          "rgba(242,242,238,0.1)",
+          "rgba(242,242,238,0.13)",
+          "rgba(242,242,238,0.3)",
+          "rgba(242,242,238,0.56)",
+          "rgba(242,242,238,0.62)",
+          "rgba(242,242,238,0.85)",
+          "#F2F2EE"
+        ]
+      },
+      "bone-muted": {
+        "role": "neutral",
+        "displayName": "Bone Muted",
+        "canonical": "rgba(242,242,238,0.62)"
+      },
+      "bone-faint": {
+        "role": "neutral",
+        "displayName": "Bone Faint",
+        "canonical": "rgba(242,242,238,0.56)"
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill",
+        "canonical": "rgba(242,242,238,0.13)"
+      },
+      "fill-subtle": {
+        "role": "neutral",
+        "displayName": "Fill Subtle",
+        "canonical": "rgba(242,242,238,0.07)"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(242,242,238,0.1)"
+      },
+      "light-paper": {
+        "role": "neutral",
+        "displayName": "Paper (light theme ground)",
+        "canonical": "#FAFAF7"
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "White (light theme surface)",
+        "canonical": "#FFFFFF"
+      },
+      "alert-red": {
+        "role": "error",
+        "displayName": "Alert Red",
+        "canonical": "#FF453A",
+        "tonalRamp": [
+          "#3D0B08",
+          "#66130E",
+          "#991C14",
+          "#CC261B",
+          "#FF453A",
+          "#FF7A72",
+          "#FFB0AB",
+          "#FFE3E1"
+        ]
+      },
+      "light-alert-red": {
+        "role": "error",
+        "displayName": "Alert Red (light theme)",
+        "canonical": "#FF3B30"
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Ink Scrim",
+        "canonical": "rgba(14,15,18,0.94)",
+        "tonalRamp": [
+          "rgba(14,15,18,0)",
+          "rgba(14,15,18,0.08)",
+          "rgba(14,15,18,0.25)",
+          "rgba(14,15,18,0.42)",
+          "rgba(14,15,18,0.6)",
+          "rgba(14,15,18,0.7)",
+          "rgba(14,15,18,0.82)",
+          "rgba(14,15,18,0.94)"
+        ]
+      },
+      "bone-on-photo": {
+        "role": "neutral",
+        "displayName": "Bone On Photo",
+        "canonical": "rgba(242,242,238,0.8)"
+      },
+      "chip-on-photo": {
+        "role": "neutral",
+        "displayName": "Chip On Photo",
+        "canonical": "rgba(14,15,18,0.6)"
+      },
+      "chip-line-on-photo": {
+        "role": "neutral",
+        "displayName": "Chip Line On Photo",
+        "canonical": "rgba(242,242,238,0.16)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero statement, set as two lines (claim in bone, consequence dimmed)."
+      },
+      "display-close": {
+        "displayName": "Display Close",
+        "purpose": "The closing statement over the start-line photo; the only head past 84px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section heads; the app page title is a fixed 34px version."
+      },
+      "headline-sm": {
+        "displayName": "Headline Small",
+        "purpose": "In-section claims; step heads use clamp(30px, 3vw, 42px), photo tiles clamp(24px, 2.2vw, 32px)."
+      },
+      "figure-lg": {
+        "displayName": "Figure Large",
+        "purpose": "The winning regularity figure; 28px below 900px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Screen titles inside the app ('Aujourd'hui')."
+      },
+      "title-md": {
+        "displayName": "Title Medium",
+        "purpose": "The current task; 22px below 520px."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "Duel participant names."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Secondary result figures."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "'VOW' beside the flame mark."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Card and panel titles, table captions, key points; the simulator title sits at 20px."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Leaderboard scores, tabular."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Section ledes, capped at 44-56ch; tour caption is a fixed 17px lede."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Landing prose."
+      },
+      "body-ui": {
+        "displayName": "Body UI",
+        "purpose": "Rows, buttons, list items; the app's base size."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Photo captions, meta lines, the nav button, the status chip."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Units, legends, sub-lines; tabular."
+      },
+      "label-sm": {
+        "displayName": "Label Small",
+        "purpose": "Hour ticks, table heads, the now-line label, the fictional-members note."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Tags, ladder sub-labels, cap and midnight markers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "window-lift",
+        "value": "0 30px 80px -30px rgba(0,0,0,.7), 0 2px 6px rgba(0,0,0,.25)",
+        "purpose": "The framed live app window and the screenshot stage."
+      },
+      {
+        "name": "shot-lift",
+        "value": "0 30px 80px -40px rgba(0,0,0,.8)",
+        "purpose": "Step screenshot crops."
+      },
+      {
+        "name": "phone-lift",
+        "value": "0 0 0 7px #202127, 0 0 0 8px rgba(242,242,238,.14), 0 40px 70px -20px rgba(0,0,0,.85)",
+        "purpose": "Phone frame: bezel, hairline edge, then lift."
+      },
+      {
+        "name": "light-card",
+        "value": "0 1px 2px rgba(14,15,18,.04), 0 6px 20px rgba(14,15,18,.05)",
+        "purpose": "Cards in the light theme, where white on paper lacks a tonal step."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid color-mix(in srgb, #C6F432 55%, transparent); outline-offset: 2px",
+        "purpose": "Keyboard focus on every interactive element."
+      },
+      {
+        "name": "input-focus",
+        "value": "0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent)",
+        "purpose": "Focused text fields in the app."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.23,1,.32,1)",
+        "purpose": "Default for entrances, presses, check draws, meters and the segmented thumb."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(.77,0,.175,1)",
+        "purpose": "On-screen movement: the leaderboard FLIP reorder (300ms)."
+      },
+      {
+        "name": "ease-app",
+        "value": "cubic-bezier(.2,.8,.2,1)",
+        "purpose": "The app's view entrance, sidebar collapse and progress bars."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(.97) over 160ms ease-out",
+        "purpose": "Button and ladder press feedback; checks use .95 (landing) or .88 (app)."
+      },
+      {
+        "name": "duration-state",
+        "value": "200ms",
+        "purpose": "Color and background state changes."
+      },
+      {
+        "name": "photo-zoom",
+        "value": "transform: scale(1.03-1.04) over 500ms ease-out, fine pointers only",
+        "purpose": "Hover on photo tiles and captioned frames."
+      },
+      {
+        "name": "stage-swap",
+        "value": "opacity + 6px blur over 360ms, scale 1.012 to 1 over 500ms ease-out",
+        "purpose": "Tour stage capture crossfade."
+      },
+      {
+        "name": "duration-move",
+        "value": "300ms",
+        "purpose": "Thumb slides and leaderboard reorders."
+      },
+      {
+        "name": "duration-entrance",
+        "value": "520-800ms",
+        "purpose": "The single authored hero entrance on load."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: opacity-only fades, no transforms or reorders",
+        "purpose": "Required fallback for every movement."
+      },
+      {
+        "name": "photo-grade",
+        "value": "filter: saturate(.6) contrast(1.06) brightness(.9); cool: saturate(.28) contrast(1.08) brightness(.82)",
+        "purpose": "Shared neutral grade on every photo (img.grade); cool variant for cold sources. Never on app captures."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "520px"
+      },
+      {
+        "name": "stage-pan",
+        "value": "700px"
+      },
+      {
+        "name": "tablet",
+        "value": "860px"
+      },
+      {
+        "name": "stack",
+        "value": "900px"
+      },
+      {
+        "name": "desktop",
+        "value": "980px"
+      }
+    ],
+    "scrims": [
+      {
+        "name": "scrim-hero",
+        "value": "linear-gradient(90deg,rgba(14,15,18,.95) 0%,rgba(14,15,18,.82) 38%,rgba(14,15,18,.42) 70%,rgba(14,15,18,.25) 100%),linear-gradient(0deg,#0E0F12 2%,rgba(14,15,18,0) 48%)",
+        "purpose": "Legibility scrim over the full-bleed hero photo. Below 980px the photo sits above the headline under linear-gradient(180deg,rgba(14,15,18,.1) 0%,rgba(14,15,18,.3) 30%,rgba(14,15,18,.88) 58%,#0E0F12 80%)."
+      },
+      {
+        "name": "scrim-tile",
+        "value": "linear-gradient(0deg,rgba(14,15,18,.94) 0%,rgba(14,15,18,.7) 38%,rgba(14,15,18,.08) 72%)",
+        "purpose": "Bottom scrim on photo tiles."
+      },
+      {
+        "name": "scrim-caption",
+        "value": "linear-gradient(0deg,rgba(14,15,18,.88),rgba(14,15,18,0))",
+        "purpose": "Figcaption scrim on captioned photo frames."
+      },
+      {
+        "name": "scrim-close",
+        "value": "linear-gradient(180deg,#0E0F12 0%,rgba(14,15,18,.3) 14%,rgba(14,15,18,.3) 80%,#0E0F12 100%),radial-gradient(ellipse at 50% 45%,rgba(14,15,18,.5),rgba(14,15,18,.2) 70%)",
+        "purpose": "Closing full-bleed photo (startline.jpg, the hero sprint's start-line band, bookending the hero): fades into the ground top and bottom, ink vignette under centered type."
+      },
+      {
+        "name": "scrim-scene",
+        "value": "linear-gradient(90deg,rgba(14,15,18,.15),rgba(14,15,18,.55))",
+        "purpose": "Light ink wash seating the phone frame over the step photo scene."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The commit action: opening VOW, marking a vow done.",
+      "html": "<button class=\"ds-btn-pri\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>C'est fait</button>",
+      "css": ".ds-btn-pri{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;background:#C6F432;color:#0E0F12;font:600 15px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.011em;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 200ms ease}.ds-btn-pri svg{width:17px;height:17px}.ds-btn-pri:hover{background:#D3FA5C}.ds-btn-pri:active{transform:scale(.97)}.ds-btn-pri:focus-visible{outline:3px solid color-mix(in srgb,#C6F432 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Gray Button",
+      "kind": "button",
+      "refersTo": "button-gray",
+      "description": "Secondary actions beside a primary.",
+      "html": "<button class=\"ds-btn-gray\">Recommencer la démo</button>",
+      "css": ".ds-btn-gray{display:inline-flex;align-items:center;border:0;border-radius:12px;padding:12px 18px;background:rgba(242,242,238,.13);color:#F2F2EE;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 200ms ease}.ds-btn-gray:hover{background:rgba(242,242,238,.18)}.ds-btn-gray:active{transform:scale(.97)}.ds-btn-gray:focus-visible{outline:3px solid color-mix(in srgb,#C6F432 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Vow Row with Check",
+      "kind": "custom",
+      "refersTo": "vow-row",
+      "description": "A commitment row; the check fills lime and draws its tick when kept.",
+      "html": "<div class=\"ds-vows\"><div class=\"ds-vow\"><button class=\"ds-ck\" aria-label=\"Marquer comme fait\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></button><div class=\"ds-t\"><b>Lire 20 pages</b><small>Habitude</small></div><span class=\"ds-xp\">+10 XP</span></div><div class=\"ds-vow ds-done\"><button class=\"ds-ck\" aria-label=\"Fait\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></button><div class=\"ds-t\"><b>Méditer 10 min</b><small>Habitude · 20 j de suite</small></div><span class=\"ds-xp\">+10 XP</span></div></div>",
+      "css": ".ds-vows{display:grid;gap:8px;background:#17181C;padding:16px;border-radius:18px;font-family:Inter,system-ui,sans-serif;color:#F2F2EE}.ds-vow{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:rgba(242,242,238,.07)}.ds-ck{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px rgba(242,242,238,.56);display:grid;place-items:center;cursor:pointer;transition:background-color 200ms ease,box-shadow 200ms ease,transform 160ms cubic-bezier(.23,1,.32,1)}.ds-ck:hover{box-shadow:inset 0 0 0 2px #C6F432}.ds-ck:active{transform:scale(.95)}.ds-ck:focus-visible{outline:3px solid color-mix(in srgb,#C6F432 55%,transparent);outline-offset:2px}.ds-ck svg{width:15px;height:15px;fill:none;stroke:#0E0F12;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 260ms cubic-bezier(.23,1,.32,1) 60ms}.ds-done .ds-ck{background:#C6F432;box-shadow:inset 0 0 0 2px #C6F432}.ds-done .ds-ck svg{stroke-dashoffset:0}.ds-t{flex:1;min-width:0}.ds-t b{display:block;font-weight:500;font-size:15px}.ds-t small{display:block;font-size:13px;color:rgba(242,242,238,.56)}.ds-done .ds-t b{color:rgba(242,242,238,.56);text-decoration:line-through}.ds-xp{font-size:13px;font-weight:500;color:rgba(242,242,238,.56)}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Two-to-seven way switch with a sliding thumb (ranking mode, app tour tabs).",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Trier\"><span class=\"ds-thumb\"></span><button aria-pressed=\"true\">Régularité</button><button aria-pressed=\"false\">XP semaine</button></div>",
+      "css": ".ds-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:11px;background:rgba(242,242,238,.07);width:300px;font-family:Inter,system-ui,sans-serif}.ds-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:8px;background:rgba(242,242,238,.13);transition:transform 300ms cubic-bezier(.23,1,.32,1)}.ds-seg button{position:relative;border:0;background:none;padding:8px 6px;font-size:13.5px;font-weight:500;color:rgba(242,242,238,.62);border-radius:8px;cursor:pointer;transition:color 200ms ease}.ds-seg button:hover{color:#F2F2EE}.ds-seg button[aria-pressed=true]{color:#F2F2EE}.ds-seg button:focus-visible{outline:3px solid color-mix(in srgb,#C6F432 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Leaderboard Row",
+      "kind": "custom",
+      "refersTo": "card-raised",
+      "description": "Ranked member rows; the leader is marked lime, 'me' sits on fill-subtle.",
+      "html": "<ol class=\"ds-lb\"><li class=\"ds-row\"><span class=\"ds-pos\">1</span><span class=\"ds-av\">I</span><span class=\"ds-nm\"><b>Inès</b><small>28 j sur 28</small></span><span class=\"ds-sc\"><b>100 %</b><small>tenus</small></span></li><li class=\"ds-row ds-me\"><span class=\"ds-pos\">2</span><span class=\"ds-av\">S</span><span class=\"ds-nm\"><b>Sami <em>(toi)</em></b><small>3 sur 4 aujourd'hui</small></span><span class=\"ds-sc\"><b>86 %</b><small>tenus</small></span></li></ol>",
+      "css": ".ds-lb{list-style:none;margin:0;padding:20px;display:grid;gap:2px;background:#202127;border-radius:18px;width:360px;font-family:Inter,system-ui,sans-serif;color:#F2F2EE}.ds-row{display:grid;grid-template-columns:22px 34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;transition:background-color 200ms ease}.ds-row:hover{background:rgba(242,242,238,.04)}.ds-me,.ds-me:hover{background:rgba(242,242,238,.07)}.ds-pos{font:700 15px 'Space Grotesk',sans-serif;color:rgba(242,242,238,.62);text-align:center}.ds-row:first-child .ds-pos{color:#C6F432}.ds-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(242,242,238,.13);font-weight:600;font-size:14px}.ds-row:first-child .ds-av{background:#C6F432;color:#0E0F12}.ds-nm b{display:block;font-weight:500;font-size:15px}.ds-nm em{font-style:normal;color:rgba(242,242,238,.56);font-weight:400}.ds-nm small,.ds-sc small{display:block;font-size:12.5px;color:rgba(242,242,238,.56)}.ds-sc{text-align:right}.ds-sc b{display:block;font:700 17px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Framed surface for a demo or a simulator, with a hairline border.",
+      "html": "<div class=\"ds-panel\"><h3>Ton rythme</h3><p>Rang atteint en 8 semaines</p><div class=\"ds-meter\"><i></i></div></div>",
+      "css": ".ds-panel{border-radius:22px;background:#17181C;border:1px solid rgba(242,242,238,.1);padding:28px;width:360px;color:#F2F2EE;font-family:Inter,system-ui,sans-serif}.ds-panel h3{margin:0;font:700 20px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.02em}.ds-panel p{margin:4px 0 0;font-size:14px;color:rgba(242,242,238,.56)}.ds-meter{height:5px;border-radius:5px;background:rgba(242,242,238,.13);margin-top:16px;overflow:hidden}.ds-meter i{display:block;height:100%;width:62%;background:#C6F432;border-radius:5px;transition:width 500ms cubic-bezier(.23,1,.32,1)}.ds-panel:hover .ds-meter i{width:70%}"
+    },
+    {
+      "name": "Photo Tile",
+      "kind": "card",
+      "refersTo": "photo-tile",
+      "description": "Mosaic tile: documentary photo under a bottom ink scrim, Grotesk title, copy and neutral module chips.",
+      "html": "<article class=\"ds-tile\"><img src=\"landing/img/deadlift.jpg\" alt=\"Un sportif soulève une barre chargée dans une salle\"><h3>Le sport</h3><p>Planifie tes séances et coche-les une à une.</p><div class=\"ds-mods\"><span>Habitudes</span><span>Planning</span></div></article>",
+      "css": ".ds-tile{position:relative;overflow:hidden;isolation:isolate;width:420px;height:300px;box-sizing:border-box;border-radius:22px;background:#17181C;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;color:#F2F2EE;font-family:Inter,system-ui,sans-serif}.ds-tile>img{filter:saturate(.6) contrast(1.06) brightness(.9);position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 500ms cubic-bezier(.23,1,.32,1)}.ds-tile::before{content:\"\";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(14,15,18,.94) 0%,rgba(14,15,18,.7) 38%,rgba(14,15,18,.08) 72%)}.ds-tile:hover>img{transform:scale(1.04)}.ds-tile h3{margin:0;font:700 28px/1.02 'Space Grotesk',sans-serif;letter-spacing:-.03em}.ds-tile p{margin:8px 0 0;font-size:15px;line-height:1.5;color:rgba(242,242,238,.8);max-width:44ch}.ds-mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.ds-mods span{font-size:12.5px;font-weight:500;padding:4px 10px;border-radius:999px;background:rgba(14,15,18,.6);box-shadow:inset 0 0 0 1px rgba(242,242,238,.16)}"
+    },
+    {
+      "name": "Captioned Photo Frame",
+      "kind": "card",
+      "refersTo": "photo-frame",
+      "description": "Inline photo clipped to 22px with a scrimmed caption led by a bold phrase.",
+      "html": "<figure class=\"ds-ph\"><img src=\"landing/img/run-dawn.jpg\" alt=\"Trois coureurs en silhouette au lever du jour\"><figcaption><b>7h00.</b> Le créneau Sport était prévu depuis la veille.</figcaption></figure>",
+      "css": ".ds-ph{position:relative;overflow:hidden;margin:0;width:440px;aspect-ratio:16/11;border-radius:22px;background:#17181C;font-family:Inter,system-ui,sans-serif}.ds-ph>img{filter:saturate(.6) contrast(1.06) brightness(.9);position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 500ms cubic-bezier(.23,1,.32,1)}.ds-ph:hover>img{transform:scale(1.03)}.ds-ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:56px 22px 18px;background:linear-gradient(0deg,rgba(14,15,18,.88),rgba(14,15,18,0));font-size:14px;color:rgba(242,242,238,.85)}.ds-ph figcaption b{color:#F2F2EE;font-weight:600}"
+    },
+    {
+      "name": "Step Screenshot",
+      "kind": "card",
+      "refersTo": "screenshot-crop",
+      "description": "Native-scale crop of a real app screen in a how-it-works row: 20px radius, hairline, shot lift, ungraded.",
+      "html": "<div class=\"ds-shot\"><img src=\"landing/img/step-goals.jpg\" width=\"927\" height=\"524\" alt=\"VOW, écran Objectifs\"></div>",
+      "css": ".ds-shot{width:480px;border-radius:20px;overflow:hidden;border:1px solid rgba(242,242,238,.1);background:#17181C;box-shadow:0 30px 80px -40px rgba(0,0,0,.8)}.ds-shot img{display:block;width:100%;height:auto}"
+    },
+    {
+      "name": "Phone Scene",
+      "kind": "custom",
+      "refersTo": "phone-frame",
+      "description": "Graded photo scene with a phone frame showing the real mobile capture; on desktop the phone sits right and overhangs the bottom edge, below 900px the scene turns 4:5 and the phone centers inside it (width 50%, bottom 6%, no overhang).",
+      "html": "<div class=\"ds-scene\"><img class=\"ds-bg\" src=\"landing/img/pushup-crop.jpg\" alt=\"Un sportif fait des pompes sur des haltères\"><div class=\"ds-phone\"><img src=\"landing/img/app-mobile.jpg\" alt=\"VOW sur téléphone : l'écran Aujourd'hui\"></div></div>",
+      "css": ".ds-scene{position:relative;width:480px;aspect-ratio:16/11;margin-bottom:58px;border-radius:20px;background:#17181C}.ds-scene .ds-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;filter:saturate(.6) contrast(1.06) brightness(.9)}.ds-scene::after{content:\"\";position:absolute;inset:0;border-radius:20px;background:linear-gradient(90deg,rgba(14,15,18,.15),rgba(14,15,18,.55))}.ds-phone{position:absolute;z-index:1;right:9%;bottom:-18%;width:38%;aspect-ratio:9/18;border-radius:30px;overflow:hidden;background:#0E0F12;box-shadow:0 0 0 7px #202127,0 0 0 8px rgba(242,242,238,.14),0 40px 70px -20px rgba(0,0,0,.85)}@media (max-width:900px){.ds-scene{aspect-ratio:4/5;margin-bottom:0}.ds-phone{width:50%;right:auto;left:50%;bottom:6%;transform:translateX(-50%)}}.ds-phone img{width:100%;height:100%;object-fit:cover;object-position:50% 0}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "The app's borderless filled field.",
+      "html": "<label class=\"ds-f\">Nom du vœu<input class=\"ds-input\" placeholder=\"Courir 5 km\"></label>",
+      "css": ".ds-f{display:block;width:320px;font:500 13px Inter,system-ui,sans-serif;color:rgba(242,242,238,.6)}.ds-input{display:block;width:100%;box-sizing:border-box;margin-top:7px;font:15px Inter,system-ui,sans-serif;color:#F2F2EE;background:rgba(242,242,238,.07);border:0;border-radius:10px;padding:11px 13px;transition:box-shadow .15s,background .15s}.ds-input::placeholder{color:rgba(242,242,238,.56)}.ds-input:hover{background:rgba(242,242,238,.1)}.ds-input:focus{outline:none;background:rgba(242,242,238,.13);box-shadow:0 0 0 3px color-mix(in srgb,#C6F432 30%,transparent)}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "button-primary",
+      "description": "Landing navigation: flame wordmark, muted links, small primary.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-mark\" href=\"#\"><svg viewBox=\"20 14 80 98\" aria-hidden=\"true\"><path fill=\"#F2F2EE\" d=\"M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z\"/><path fill=\"#C6F432\" d=\"M60 100 C50 100 44 92 46 82 C48 74 56 70 58 60 C66 68 72 78 70 88 C68 96 64 100 60 100 Z\"/></svg>VOW</a><nav><a href=\"#\">Le principe</a><a href=\"#\">La journée</a><a href=\"#\">Rangs</a></nav><a class=\"ds-cta\" href=\"#\">Ouvrir VOW</a></header>",
+      "css": ".ds-top{display:flex;align-items:center;gap:32px;height:68px;padding:0 24px;background:#0E0F12;border-bottom:1px solid rgba(242,242,238,.1);font-family:Inter,system-ui,sans-serif}.ds-mark{display:flex;align-items:center;gap:8px;color:#F2F2EE;text-decoration:none;font:700 21px 'Space Grotesk',sans-serif;letter-spacing:-.02em}.ds-mark svg{width:22px;height:22px;margin-top:-2px}.ds-top nav{margin-left:auto;display:flex;gap:28px}.ds-top nav a{color:rgba(242,242,238,.62);text-decoration:none;font-size:15px;transition:color 200ms ease}.ds-top nav a:hover{color:#F2F2EE}.ds-top a:focus-visible{outline:3px solid color-mix(in srgb,#C6F432 55%,transparent);outline-offset:2px;border-radius:10px}.ds-cta{padding:9px 15px;border-radius:11px;background:#C6F432;color:#0E0F12;font-weight:600;font-size:14px;text-decoration:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 200ms ease}.ds-cta:hover{background:#D3FA5C}.ds-cta:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Planning Slot",
+      "kind": "custom",
+      "refersTo": "planning-slot",
+      "description": "A planned block on the 20h to 20h day track; sleep is neutral.",
+      "html": "<div class=\"ds-lane\"><div class=\"ds-slot ds-sleep\" style=\"left:2%;width:34%\"><b>Sommeil</b><span>23h – 7h</span></div><div class=\"ds-slot\" style=\"left:40%;width:22%\"><b>Séance de sport</b><span>8h – 10h</span></div><div class=\"ds-slot\" style=\"left:64%;width:30%\"><b>Révisions</b><span>10h – 13h</span></div></div>",
+      "css": ".ds-lane{position:relative;width:520px;height:110px;background:#17181C repeating-linear-gradient(90deg,rgba(242,242,238,.1) 0 1px,transparent 1px 21.6px);border-radius:4px;font-family:Inter,system-ui,sans-serif}.ds-slot{position:absolute;top:10px;bottom:10px;box-sizing:border-box;border-radius:12px;background:color-mix(in srgb,#C6F432 20%,#17181C);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#C6F432 62%,transparent);color:#E2F5A6;padding:10px 12px;font-size:13px;line-height:1.3;overflow:hidden;transition:box-shadow 200ms ease}.ds-slot:hover{box-shadow:inset 0 0 0 1.5px #C6F432}.ds-slot b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-slot span{display:block;opacity:.8;white-space:nowrap}.ds-sleep{background:rgba(242,242,238,.07);box-shadow:inset 0 0 0 1.5px rgba(242,242,238,.13);color:rgba(242,242,238,.62)}.ds-sleep:hover{box-shadow:inset 0 0 0 1.5px rgba(242,242,238,.3)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kept Ledger",
+    "overview": "VOW looks like a well-kept ledger read at night: a near-black ground, bone-white type, and one lime mark that appears only where something was committed or kept. The landing page is not a separate marketing skin; it is the app's own world, extended outward, and its hero carries a working replica of the \"Aujourd'hui\" screen. Anything built later should feel like another screen of the same app.\n\nDensity is calm and app-like. Surfaces step up tonally from the ground (ink black to surface to raised surface) and are separated by hairlines, not shadows. Space Grotesk carries headings and the numbers that matter (scores, ranks, positions); Inter or the system face carries everything else. Motion is short, eased out, and caused by the user: a check that draws itself, a leaderboard that reorders, a press that gives slightly.\n\nAround the ledger sits a second material: real photography of effort (sprinting, lifting, studying, running at dawn, stairs, a start line), always sunk into the ink ground by one shared desaturating grade and a functional ink scrim, so the type over it stays legible and the lime stays the only color that speaks. The app is shown only through real captures. The system stays flat: no glow, no neon, no decorative gradients, no 3D tilt. Depth comes from tone; the only lifted objects are framed app captures (the live window, the screenshots, the phone).",
+    "keyCharacteristics": [
+      "Ink-black ground with bone text; tonal surfaces in two steps.",
+      "Lime is scarce and semantic: commit, kept, leader, earned.",
+      "Hairline separators at 10% bone; 18px cards nested inside 22–24px frames.",
+      "Space Grotesk 700 with tight negative tracking for heads and key numbers.",
+      "Tabular numerals everywhere a figure can change.",
+      "Documentary sport and study photography under one shared desaturated grade, darkened by ink scrims, in 22px frames or full bleed.",
+      "Light theme swaps lime for dark green and the primary button for ink black."
+    ],
+    "rules": [
+      {
+        "name": "The One Lime Rule",
+        "body": "Lime marks what was committed, kept, led or earned. It is never a section color, a background wash, a chip on a photo or decoration. If removing the lime would not change what the screen means, it should not be lime.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Is An Alarm Rule",
+        "body": "Red appears only for misses and alerts. A neutral missed-day mark (an outlined empty cell) is preferred where red would shout.",
+        "section": "colors"
+      },
+      {
+        "name": "The Theme Swap Rule",
+        "body": "In the light theme, lime becomes dark green (#5F7D00) and the primary button becomes ink black on paper. Lime never sits on a white or paper ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Scrim Rule",
+        "body": "A gradient over a photo exists only to make the text on it legible, is made only of ink black at varying alpha, and runs from the text toward the open part of the image; the one other use is a light ink wash that seats an app capture laid over a photo. No colored overlays, no duotones, no tinted washes.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Grade Rule",
+        "body": "Every photo carries the same neutral grade (saturate(.6) contrast(1.06) brightness(.9)), so a set shot by different photographers reads as one material and never outshouts the lime. A cold or overly saturated source steps down to the cool variant (saturate(.28) contrast(1.08) brightness(.82)). The grade only removes color; it never adds a hue. App captures are never graded.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scores Speak Grotesk Rule",
+        "body": "Every number that ranks or rewards (positions, scores, XP outputs, slider readouts) is set in Space Grotesk 700; every number that can change is tabular.",
+        "section": "typography"
+      },
+      {
+        "name": "The Dim Second Line Rule",
+        "body": "Two-line statements put the claim in bone and the consequence in a dimmer bone on its own line, same size, same weight (bone-faint on ink; 60–72% bone on a photo).",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal Stack Rule",
+        "body": "Separate with tone and hairlines first. A shadow is allowed only on a framed app capture (window, stage, screenshot, phone), or on light-theme cards. Photos get a scrim, never a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Borrowed Marks Rule",
+        "body": "No photo shows a third-party brand mark, logo or legible signage. The mark is cropped out of the image file itself (a -crop derivative), never hidden by a scrim, a chip or object-position, so it cannot reappear at another breakpoint.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** keep the ground ink black (#0E0F12) and step depth through surface (#17181C) and raised surface (#202127).",
+      "**Do** reserve lime for the commit action, kept states, the leader and earned figures (The One Lime Rule).",
+      "**Do** switch to dark green (#5F7D00) and an ink-black primary button in the light theme.",
+      "**Do** set ranking and reward numbers in Space Grotesk 700 with tabular numerals.",
+      "**Do** nest radii: 30px phone, 24px window, 22px panel and photo, 20px step screenshot and scene, 18px card, 12–14px row and button, 8px thumb.",
+      "**Do** give every photo the shared neutral grade (cool variant for cold sources) and never grade app captures.",
+      "**Do** put every photo under an ink scrim that starts at 88–95% where text sits, and raise text on photos to 78–85% bone.",
+      "**Do** use documentary photos of real effort with explicit dimensions, alt text, lazy loading and a footer credit; show the app only through real captures.",
+      "**Do** crop third-party brand marks and logos out of the photo file itself (The No Borrowed Marks Rule).",
+      "**Do** ease out (cubic-bezier(.23,1,.32,1)), keep presses at scale 0.97, gate hover (including photo zoom) to fine pointers, and give every movement a reduced-motion fallback.",
+      "**Do** show the flame mark with \"VOW\"; the collapsed state shows the flame alone."
+    ],
+    "donts": [
+      "**Don't** add glow, neon, decorative gradients or 3D-tilted screenshots; gradients appear only as functional fills (range track, scroll-edge mask, hour grid) and ink legibility scrims over photos.",
+      "**Don't** tint, duotone or give photos a hue grade, or lay a colored overlay on them; the only grade is the shared desaturation, and the scrim is ink only.",
+      "**Don't** put a shadow on anything but a framed app capture (window, stage, screenshot, phone) or a light-theme card; photos never carry one.",
+      "**Don't** set lime chips or lime washes on photography; module chips on photos are neutral ink.",
+      "**Don't** ship a photo carrying a brand mark, logo or legible signage, or mask one with a scrim, chip or focal point instead of cropping it out.",
+      "**Don't** use red for anything but misses and alerts.",
+      "**Don't** put lime on a white or paper ground, or set bone text on lime.",
+      "**Don't** use a solid lime block for planned time; planning uses the moss tint with a lime outline.",
+      "**Don't** introduce translucent glass on landing or content surfaces; backdrop blur belongs only to the app's sticky sidebar chrome."
+    ]
+  }
+}
