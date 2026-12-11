@@ -3624,9 +3624,11 @@ function coachMic(){
   if(coachRec) return coachRec.stop();
   const btn = $('#cwMic'), inp = $('#cwIn'), form = $('#cwForm'), r = coachRec = new SpeechRec(), before = inp.value.trim();
   r.lang = navigator.language || 'fr-FR'; r.interimResults = true; r.continuous = true;
-  r.onresult = e => { inp.value = [before, [...e.results].map(x => x[0].transcript).join('')].filter(Boolean).join(' '); cwGrow(); };
+  // 6 s without new words: stop and send what was said (a tap on the mic stops without sending)
+  let auto = false, quiet; const hush = () => { clearTimeout(quiet); quiet = setTimeout(() => { auto = true; r.stop(); }, 6000); }; hush();
+  r.onresult = e => { hush(); inp.value = [before, [...e.results].map(x => x[0].transcript).join('')].filter(Boolean).join(' '); cwGrow(); };
   r.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed') toast("Autorise le micro dans ton navigateur pour parler à ton coach.", 'err'); else if(e.error !== 'no-speech' && e.error !== 'aborted') toast("Je n'ai pas pu t'entendre, réessaie.", 'err'); };
-  r.onend = () => { coachRec = null; form.classList.remove('listening'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'Parler'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); };
+  r.onend = () => { clearTimeout(quiet); coachRec = null; form.classList.remove('listening'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'Parler'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); if(auto && inp.value.trim() !== before) coachSend(inp.value); };
   form.classList.add('listening'); btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', "Arrêter l'écoute");
   try { r.start(); } catch { r.onend(); }
 }
