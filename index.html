@@ -919,23 +919,28 @@ body:not(.light) .cw-m.me{background:var(--cta);color:var(--oncta)}
 .cw-chip:hover{border-color:var(--text)}
 .cw-chip.urgent{background:#0E0F12;color:#fff;border-color:#0E0F12}
 body:not(.light) .cw-chip.urgent{background:var(--cta);color:var(--oncta);border-color:var(--cta)}
-.cw-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--sep)}
-.cw-form input{flex:1;border:1px solid var(--sep);border-radius:999px;padding:12px 16px;background:var(--bg);font-size:15px}
-.cw-form input:focus{box-shadow:none;border-color:var(--accent);background:var(--bg)}
+.cw-form{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid var(--sep)}
+.cw-form textarea{flex:1;border:1px solid var(--sep);border-radius:22px;padding:11px 16px;background:var(--bg);font-size:15px;line-height:20px;resize:none;min-height:44px;max-height:140px;overflow-y:auto}
+.cw-form.listening #cwSend{display:none}
+.cw-form textarea:focus{box-shadow:none;border-color:var(--accent);background:var(--bg)}
 .cw-send{width:44px;height:44px;border-radius:50%;border:0;background:#0E0F12;color:#C6F432;display:grid;place-items:center;flex:none;padding:0}
 body:not(.light) .cw-send{background:var(--cta);color:var(--oncta)}
 .cw-send:disabled{opacity:.45;cursor:default}
 .cw-mic{width:44px;height:44px;border-radius:50%;border:1px solid var(--sep);background:transparent;color:var(--text2);display:grid;place-items:center;flex:none;padding:0;transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .cw-mic:active{transform:scale(.97)}
-.cw-mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;animation:cwPulse 1.2s ease-in-out infinite}
-@keyframes cwPulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 25%,transparent)}}
-@media (prefers-reduced-motion:reduce){.cw-mic[aria-pressed=true]{animation:none}}
+.cw-mic[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.cw-mic .cw-wave{display:none;gap:3px;align-items:center;height:18px}
+.cw-mic .cw-wave i{width:3px;height:100%;border-radius:2px;background:currentColor;animation:cwWave .9s ease-in-out infinite;transform-origin:center}
+.cw-mic .cw-wave i:nth-child(2){animation-delay:-.3s}.cw-mic .cw-wave i:nth-child(3){animation-delay:-.6s}.cw-mic .cw-wave i:nth-child(4){animation-delay:-.15s}
+.cw-mic[aria-pressed=true] .cw-wave{display:flex}.cw-mic[aria-pressed=true] svg{display:none}
+@keyframes cwWave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.cw-mic .cw-wave i{animation:none;transform:scaleY(.6)}}
 @media(max-width:800px){.cw-fab{bottom:calc(76px + env(safe-area-inset-bottom))}.cw-panel{bottom:calc(152px + env(safe-area-inset-bottom));height:min(580px,calc(100vh - 230px))}}
 @media(max-width:600px){
   .cw-panel{right:0;bottom:0;width:100%;height:100%;border:0;border-radius:0;z-index:48;transform-origin:bottom center;transform:translateY(100%);opacity:1}
   .cw.open .cw-fab{display:none}
   .cw-x{display:grid}
-  .cw-form input{font-size:16px}
+  .cw-form textarea{font-size:16px}
 }
 .tabbar{display:none}
 @media(max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g-side{grid-template-columns:minmax(0,1fr)}}
@@ -3585,7 +3590,7 @@ const coachShell = () => `<div class="cw" id="coachRoot">
       <button type="button" class="cw-ib cw-x" id="cwClose" aria-label="Fermer le coach">${ic('x',20)}</button></header>
     <div class="cw-msgs" id="cwMsgs" aria-live="polite"></div>
     <div class="cw-chips">${COACH_CHIPS.map(([l, q, u]) => `<button type="button" class="cw-chip ${u ? 'urgent' : ''}" data-cq="${esc(q)}">${esc(l)}</button>`).join('')}</div>
-    <form class="cw-form" id="cwForm" autocomplete="off"><label for="cwIn" class="sr">Message</label><input id="cwIn" maxlength="2000">${SpeechRec ? `<button type="button" class="cw-mic" id="cwMic" aria-label="Parler" aria-pressed="false">${ic('mic',18,2.2)}</button>` : ''}<button type="submit" class="cw-send" id="cwSend" aria-label="Envoyer">${ic('send',18,2.4)}</button></form>
+    <form class="cw-form" id="cwForm" autocomplete="off"><label for="cwIn" class="sr">Message</label><textarea id="cwIn" rows="1" maxlength="2000"></textarea>${SpeechRec ? `<button type="button" class="cw-mic" id="cwMic" aria-label="Parler" aria-pressed="false">${ic('mic',18,2.2)}<span class="cw-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>` : ''}<button type="submit" class="cw-send" id="cwSend" aria-label="Envoyer">${ic('send',18,2.4)}</button></form>
   </section>
   <button type="button" class="cw-fab" id="cwFab" aria-label="Ouvrir le coach IA" aria-expanded="false" aria-controls="cwPanel">${flameSvg('cw-flame')}<svg class="cw-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="cw-dot" hidden></span></button>
 </div>`;
@@ -3608,6 +3613,7 @@ function coachRenderMsgs(){
   box.scrollTop = box.scrollHeight;
 }
 function coachOpen(open){
+  if(!open) coachRec?.stop();
   const r = $('#coachRoot'); if(!r) return;
   coachIsOpen = open; r.classList.toggle('open', open);
   const p = $('#cwPanel'), f = $('#cwFab');
@@ -3623,20 +3629,21 @@ const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 let coachRec = null;
 function coachMic(){
   if(coachRec) return coachRec.stop();
-  const btn = $('#cwMic'), inp = $('#cwIn'), r = coachRec = new SpeechRec();
-  r.lang = navigator.language || 'fr-FR'; r.interimResults = true;
-  let said = '';
-  r.onresult = e => { said = [...e.results].map(x => x[0].transcript).join(''); inp.value = said; };
+  const btn = $('#cwMic'), inp = $('#cwIn'), form = $('#cwForm'), r = coachRec = new SpeechRec(), before = inp.value.trim();
+  r.lang = navigator.language || 'fr-FR'; r.interimResults = true; r.continuous = true;
+  r.onresult = e => { inp.value = [before, [...e.results].map(x => x[0].transcript).join('')].filter(Boolean).join(' '); cwGrow(); };
   r.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed') toast("Autorise le micro dans ton navigateur pour parler à ton coach.", 'err'); else if(e.error !== 'no-speech' && e.error !== 'aborted') toast("Je n'ai pas pu t'entendre, réessaie.", 'err'); };
-  r.onend = () => { coachRec = null; btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'Parler'); if(said.trim()) coachSend(said); };
-  btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', "Arrêter l'écoute");
+  r.onend = () => { coachRec = null; form.classList.remove('listening'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'Parler'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); };
+  form.classList.add('listening'); btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', "Arrêter l'écoute");
   try { r.start(); } catch { r.onend(); }
 }
+/* the message field grows one row at a time up to 140px, then scrolls */
+function cwGrow(){ const t = $('#cwIn'); if(!t) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; t.scrollTop = t.scrollHeight; }
 async function coachSend(text){
   text = (text || '').trim(); if(!text || coachBusy || !ls.get('groq_key')) return;
   coachBusy = true; coachLast = text;
   const box = $('#cwMsgs'), inp = $('#cwIn');
-  inp.value = ''; $('#cwSend').disabled = true;
+  coachRec?.abort(); inp.value = ''; cwGrow(); $('#cwSend').disabled = true;
   box.insertAdjacentHTML('beforeend', `<div class="cw-m me">${esc(text)}</div><div class="cw-m bot" id="cwTyping"><span class="typing" role="status" aria-label="${esc(coachName())} écrit…"><i></i><i></i><i></i></span></div>`);
   box.scrollTop = box.scrollHeight;
   try {
@@ -3661,6 +3668,8 @@ function coachBind(){
   $('#cwFab').onclick = () => coachOpen(!coachIsOpen);
   $('#cwClose').onclick = () => coachOpen(false);
   $('#cwForm').onsubmit = e => { e.preventDefault(); coachSend($('#cwIn').value); };
+  $('#cwIn').oninput = cwGrow;
+  $('#cwIn').onkeydown = e => { if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); $('#cwForm').requestSubmit(); } };
   if($('#cwMic')) $('#cwMic').onclick = coachMic;
   $$('[data-cq]').forEach(b => b.onclick = () => coachSend(b.dataset.cq));
   $('#cwNew').onclick = async () => {
