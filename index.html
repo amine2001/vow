@@ -854,7 +854,8 @@ body:not(.light) .pl-blk[style*="--pc"]{background:color-mix(in srgb,var(--pc) 2
 .pl-grip{position:absolute;left:0;right:0;bottom:-3px;height:10px;cursor:ns-resize}
 .pl-grip::after{content:"";position:absolute;left:50%;bottom:5px;width:20px;height:3px;margin-left:-10px;border-radius:2px;background:#B5DB3A;opacity:0;transition:opacity .15s}
 .pl-blk:hover .pl-grip::after{opacity:1}
-.pl-task{position:absolute;left:10px;right:10px;background:#0E0F12;color:#fff;border-radius:8px;padding:3px 8px;font-size:12px;z-index:2;pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pl-task{position:absolute;left:10px;right:10px;background:#0E0F12;color:#fff;border:0;border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;text-align:left;z-index:2;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.pl-task:active{transform:scale(.98)}
 body:not(.light) .pl-task{background:#F2F2EE;color:#0E0F12}
 .pl-task.out{box-shadow:0 0 0 2px var(--bg2),0 0 0 4px var(--red)}
 .pl-task.done{opacity:.55;text-decoration:line-through}
@@ -1776,10 +1777,10 @@ VIEWS.today = () => {
   const jT = S.journal.find(j=>j.entry_date===today);
   const fresh = !S.habits.length && !S.goals.length && !S.tasks.length && !S.programs.length;
   const finished = items.filter(i=>i.done || i.skipped);
-  const row = i => `<div class="drow ${i.done?'done':''} ${i.skipped?'skipped':''}">${i.skipped ? `<span class="chk" style="opacity:.35" aria-hidden="true"></span>` : chk(i.done, i.type==='task' ? `data-ttog="${i.id}"` : `data-tog="${i.id}" data-date="${d}"`, 'var(--blue)', i.type==='habit' && fut)}<div class="t tap" ${i.type==='task' ? `data-tedit="${i.id}"` : `data-hview="${i.id}"`}><b>${esc(i.title)}</b><span>${i.skipped ? "Sauté aujourd'hui" : i.sub}</span></div><span class="dic">${ic(i.icon,17)}</span></div>`;
+  const row = i => `<div class="drow ${i.done?'done':''} ${i.skipped?'skipped':''}">${i.skipped ? `<span class="chk" style="opacity:.35" aria-hidden="true"></span>` : chk(i.done, i.type==='task' ? `data-ttog="${i.id}"` : `data-tog="${i.id}" data-date="${d}"`, 'var(--blue)', i.type==='habit' && fut)}<div class="t tap" role="button" tabindex="0" aria-label="${i.type==='task' ? 'Modifier ou supprimer' : 'Voir'} : ${esc(i.title)}" ${i.type==='task' ? `data-tedit="${i.id}"` : `data-hview="${i.id}"`}><b>${esc(i.title)}</b><span>${i.skipped ? "Sauté aujourd'hui" : i.sub}</span></div><span class="dic">${ic(i.icon,17)}</span></div>`;
   const slots = TOD.map(([k,l,i]) => [k, l, i, pending.filter(x=>x.slot===k && x!==hero).sort((a,b)=>a.sort-b.sort)]).filter(s=>s[3].length);
   let heroHtml = '';
-  if(hero) heroHtml = `<div class="hero"><small>${hero.type==='task' && hero.time ? `À ${hero.time}` : 'À faire maintenant'}</small><h2>${esc(hero.title)}</h2><p>${hero.sub}</p><div class="row wrap"><button class="btn" id="heroDone">${ic('check',16,2.6)}C'est fait</button>${hero.type==='task' ? `<button class="btn gray" id="heroLater">Reporter à demain</button>` : `<button class="btn gray" id="heroSkip">Sauter aujourd'hui</button>`}</div></div>`;
+  if(hero) heroHtml = `<div class="hero"><small>${hero.type==='task' && hero.time ? `À ${hero.time}` : 'À faire maintenant'}</small><h2>${esc(hero.title)}</h2><p>${hero.sub}</p><div class="row wrap"><button class="btn" id="heroDone">${ic('check',16,2.6)}C'est fait</button>${hero.type==='task' ? `<button class="btn gray" id="heroLater">Reporter à demain</button><button class="btn gray" id="heroEdit">${ic('pencil',15)}Modifier ou supprimer</button>` : `<button class="btn gray" id="heroSkip">Sauter aujourd'hui</button>`}</div></div>`;
   else if(isToday && learn.length){ const [p,s] = learn[0], c = S.courses.find(x=>x.id===s.next.course_id), link = (c && c.url) || p.url;
     heroHtml = `<div class="hero"><small>Prochaine leçon · ${esc(p.title)}</small><h2>${esc(s.next.title)}</h2><p>${kindLb(s.next.kind)} · ${durLabel(s.next.minutes||0)} · ${s.pct} % de la formation</p><div class="row wrap"><button class="btn" data-lnext="${s.next.id}">${ic('check',16,2.6)}C'est fait</button>${link ? `<a class="btn gray" href="${esc(link)}" target="_blank" rel="noopener">${ic('external',15)}Ouvrir le cours</a>` : ''}</div></div>`; }
   else if(isToday && active.length) heroHtml = `<div class="hero calm"><small>Journée terminée</small><h2>Tout est fait. Bravo${name?', '+name:''}.</h2><p>Profite de ta soirée.</p></div>`;
@@ -1813,6 +1814,7 @@ VIEWS.today = () => {
   if($('#replan')) $('#replan').onclick = replan;
   if(hero){
     $('#heroDone').onclick = () => hero.type==='task' ? toggleTask(hero.id) : toggleHabit(hero.id, d);
+    if($('#heroEdit')) $('#heroEdit').onclick = () => taskForm(S.tasks.find(x=>x.id===hero.id));
     if($('#heroLater')) $('#heroLater').onclick = async () => { const t = S.tasks.find(x=>x.id===hero.id); const nd = addDays(today,1); try { await q(sb.from('tasks').update({task_date:nd}).eq('id',t.id)); t.task_date = nd; toast('Reporté à demain'); render(); } catch {} };
     if($('#heroSkip')) $('#heroSkip').onclick = async () => { try { await skipHabit(hero.id, d); } catch {} render(); };
   }
@@ -1876,7 +1878,7 @@ function quickParse(raw, baseDay){
 function taskRow(t){
   const h = Math.max(46, Math.min(130, 30 + (t.duration||30)*0.7));
   const st = fmtTime(t.start_time), en = fromMin(toMin(t.start_time) + (t.duration||30));
-  return `<div class="tl ${t.done?'done':''}"><div class="tl-time">${st}<small>${en}</small></div><div class="tl-pin" style="--c:${uc()};height:${h}px">${ic(t.icon||'flag',19,2.1)}</div><div class="tl-body" data-tedit="${t.id}"><b>${esc(t.title)}</b><span>${st} – ${en} · ${durLabel(t.duration||30)}</span></div>${chk(t.done,`data-ttog="${t.id}"`,uc())}</div>`;
+  return `<div class="tl ${t.done?'done':''}"><div class="tl-time">${st}<small>${en}</small></div><div class="tl-pin" style="--c:${uc()};height:${h}px">${ic(t.icon||'flag',19,2.1)}</div><div class="tl-body" role="button" tabindex="0" aria-label="Modifier ou supprimer : ${esc(t.title)}" data-tedit="${t.id}"><b>${esc(t.title)}</b><span>${st} – ${en} · ${durLabel(t.duration||30)}</span></div>${chk(t.done,`data-ttog="${t.id}"`,uc())}</div>`;
 }
 function ringsSvg(vals, size=150, w=16){
   const c = size/2; let out = '';
@@ -1901,7 +1903,14 @@ function taskForm(t, date){
       else { S.tasks.push(await q(sb.from('tasks').insert(row).select().single())); toast('Tâche ajoutée'); }
     }, t ? 'OK' : 'Ajouter');
   if(t) $('#tDefer').onclick = async () => { const nd = addDays(t.task_date > localDate() ? t.task_date : localDate(), 1); try { await q(sb.from('tasks').update({task_date:nd}).eq('id',t.id)); t.task_date = nd; closeModal(); render(); toast('Tâche reportée à demain'); } catch {} };
-  if(t) $('#tDel').onclick = async () => { await q(sb.from('tasks').delete().eq('id',t.id)); S.tasks = S.tasks.filter(x=>x.id!==t.id); closeModal(); render(); toast('Tâche supprimée'); };
+  if(t) $('#tDel').onclick = async () => {
+    const copy = { ...t }; Reflect.deleteProperty(copy, '_busy');
+    try { await q(sb.from('tasks').delete().eq('id',t.id)); } catch { return; }
+    S.tasks = S.tasks.filter(x=>x.id!==t.id); closeModal(); render();
+    toast(`« ${t.title} » supprimée`, '', { label:'Annuler', fn: async () => {
+      try { S.tasks.push(await q(sb.from('tasks').insert(copy).select().single())); render(); toast('Tâche restaurée'); } catch {}
+    } });
+  };
 }
 async function toggleTask(id){ const t = S.tasks.find(x=>x.id===id); if(!t || t._busy) return; t._busy = true; t.done = !t.done; t.done_at = t.done ? new Date().toISOString() : null; render(); try { await q(sb.from('tasks').update({done:t.done}).eq('id',id)); } catch { t.done = !t.done; render(); } finally { delete t._busy; } }
 async function replan(){
@@ -1915,6 +1924,7 @@ function bindCommon(){
   $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $$('[data-ttog]').forEach(b => b.onclick = () => toggleTask(b.dataset.ttog));
   $$('[data-tedit]').forEach(b => b.onclick = () => taskForm(S.tasks.find(t=>t.id===b.dataset.tedit)));
+  $$('[data-tedit][tabindex],[data-hview][tabindex]').forEach(b => b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); b.click(); } });
   $$('[data-hview]').forEach(b => b.onclick = () => habitDetail(habitById(b.dataset.hview)));
   $$('[data-lnext]').forEach(b => b.onclick = e => { e.stopPropagation(); toggleLesson(b.dataset.lnext, true); });
   $$('[data-learn]').forEach(b => b.onclick = () => { learnSel = b.dataset.learn; view = 'learn'; render(); window.scrollTo({top:0}); });
@@ -3414,7 +3424,7 @@ VIEWS.planning = () => {
     const tk = tasks[i].map(x => { const ok = plInside(blocks, x.s, x.e); if(!ok) out++;
       if(x.e <= PL_START || x.s >= PL_END) return '';
       const s0 = Math.max(x.s, PL_START), e0 = Math.min(x.e, PL_END);
-      return `<div class="pl-task ${ok?'':'out'} ${x.t.done?'done':''}" style="top:${(s0-PL_START)*PL_PX}px;height:${Math.max(20,(e0-s0)*PL_PX)}px" title="${esc(x.t.title)}${ok?'':' · hors créneau'}">${plFmt(x.s)} · ${esc(x.t.title)}</div>`; }).join('');
+      return `<button type="button" class="pl-task ${ok?'':'out'} ${x.t.done?'done':''}" data-plt="${x.t.id}" style="top:${(s0-PL_START)*PL_PX}px;height:${Math.max(20,(e0-s0)*PL_PX)}px" title="${esc(x.t.title)}${ok?'':' · hors créneau'} — modifier ou supprimer" aria-label="${esc(x.t.title)}, ${plFmt(x.s)} : modifier ou supprimer">${plFmt(x.s)} · ${esc(x.t.title)}</button>`; }).join('');
     let now = '';
     { const n = new Date(), mm = daysBetween(d, today)*1440 + n.getHours()*60 + n.getMinutes(); if(mm >= PL_START && mm < PL_END) now = `<div class="pl-now" style="top:${(mm-PL_START)*PL_PX}px"></div>`; }
     return `<div class="pl-col" data-col="${i}" style="height:${H}px"><div class="pl-mid" style="top:${-PL_START*PL_PX}px" aria-hidden="true"></div>${blocks.length ? '' : '<div class="pl-rest">Glisse pour ajouter un créneau</div>'}${bl}${tk}${now}</div>`;
@@ -3429,13 +3439,15 @@ VIEWS.planning = () => {
   $('#plToday').onclick = () => { plMonday = mondayOf(localDate()); plSel = null; render(); };
   $('#plMore').onclick = e => { e.stopPropagation(); $('.pl-menu') ? plMenuClose() : plMenuOpen(); };
 
+  // tasks on the grid open their form (edit, postpone, delete)
+  $$('[data-plt]').forEach(b => { b.addEventListener('pointerdown', e => e.stopPropagation()); b.onclick = () => { const t = S.tasks.find(x=>x.id===b.dataset.plt); if(t) taskForm(t); }; });
   // create: drag in a column (mouse / pen), tap = 1 h (touch keeps page scrolling)
   $$('.pl-col').forEach(col => {
     const day = +col.dataset.col; let start = null, ghost = null, y0 = 0, touch = false;
     const at = e => PL_START + (e.clientY - col.getBoundingClientRect().top) / PL_PX;
     const place = (el, a, b) => { el.style.top = (a-PL_START)*PL_PX + 'px'; el.style.height = (b-a)*PL_PX + 'px'; };
     col.addEventListener('pointerdown', e => {
-      if(e.button !== 0 || e.target.closest('.pl-blk')) return;
+      if(e.button !== 0 || e.target.closest('.pl-blk,.pl-task')) return;
       plMenuClose(); touch = e.pointerType === 'touch'; y0 = e.clientY;
       start = plSnap(at(e) - PL_STEP/2);
       if(touch) return;
