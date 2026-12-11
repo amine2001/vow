@@ -857,7 +857,8 @@ body.light .hbar{background:#f2f2f7}
 .pl-times span{position:absolute;right:8px;transform:translateY(-50%);font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums}
 .pl-col{position:relative;border-left:1px solid var(--sep);touch-action:none;cursor:crosshair;background-image:linear-gradient(var(--sep) 1px,transparent 1px);background-size:100% 44px}
 @media(pointer:coarse){.pl-col{touch-action:pan-x pan-y}}
-.pl-rest{position:absolute;top:40%;left:0;right:0;text-align:center;color:var(--text3);font-size:12px;pointer-events:none;padding:0 8px}
+.pl-sleep{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--fill) 6px 7px);pointer-events:none}
+.pl-rest{position:absolute;top:62%;left:0;right:0;text-align:center;color:var(--text3);font-size:12px;pointer-events:none;padding:0 8px}
 .pl-now{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:3;pointer-events:none}
 .pl-now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .pl-blk{position:absolute;left:4px;right:4px;border-radius:10px;padding:5px 8px;font-size:12px;color:#3C5000;background:#EEF9C8;border:1.5px solid #B5DB3A;cursor:grab;overflow:hidden;touch-action:none;transition:box-shadow .15s}
@@ -1343,10 +1344,11 @@ const OB_CAT = { sport:'Santé', sommeil:'Santé', etudes:'Apprentissage', lectu
 /* Returns null when migration_v8 is not applied (the app never blocks on it). */
 async function obState(){
   const [o, m] = await Promise.all([
-    sb.from('onboarding').select('user_id').eq('user_id', user.id).maybeSingle(),
+    sb.from('onboarding').select('user_id,wake_time,sleep_time').eq('user_id', user.id).maybeSingle(),
     sb.from('member_info').select('*').eq('user_id', user.id).maybeSingle(),
   ]);
   if(o.error || m.error) return null;
+  if(o.data) S.rhythm = { wake:o.data.wake_time, sleep:o.data.sleep_time };
   let info = m.data;
   if(!info){
     const row = cleanInfo(user.user_metadata || {});
@@ -1401,6 +1403,7 @@ function renderOnboarding(info, done){
     const row = skipped ? { skipped:true } : { focus_areas:A.focus, main_obstacle:A.obstacle || null, discipline_level:A.level || null, wake_time:A.wake || null, sleep_time:A.sleep || null, main_goal:A.goal || null, heard_from:A.heard || null, skipped:false };
     const r = await sb.from('onboarding').upsert({ ...row, completed_at:new Date().toISOString() });
     if(r.error) return toast(r.error.message, 'err');
+    if(!skipped) S.rhythm = { wake:A.wake || null, sleep:A.sleep || null };
     if(!skipped && A.goal && A.addGoal){
       try { S.goals.unshift(await q(sb.from('goals').insert({ title:A.goal, category:OB_CAT[A.focus[0]] || 'Personnel' }).select().single())); } catch {}
     }
@@ -2183,7 +2186,7 @@ function planMilestone(id){
   const chip = x => `<button type="button" class="pill gslot" data-slot="${x.date}|${x.start}">${cap(x.jour)} ${+x.date.slice(8)} · ${x.start}</button>`;
   openModal('Planifier cette étape', `
     <p class="muted small" style="margin-top:12px">« ${esc(m.title)} » sera ajoutée à ta journée et au Planning.</p>
-    ${slots.length ? `<label class="f">Créneaux libres</label><div class="row wrap" style="gap:6px">${slots.map(chip).join('')}</div>` : `<p class="muted small">Ajoute tes disponibilités dans le Planning pour voir tes créneaux libres.</p>`}
+    ${slots.length ? `<label class="f">Créneaux libres</label><div class="row wrap" style="gap:6px">${slots.map(chip).join('')}</div>` : `<p class="muted small">Aucun créneau libre d'une heure cette semaine : tes occupations et tâches remplissent tes journées.</p>`}
     <div class="grid g3" style="gap:10px">
       <div><label class="f">Date</label><input type="date" name="task_date" value="${s0 ? s0.date : localDate()}"></div>
       <div><label class="f">Heure</label><input type="time" name="start_time" value="${s0 ? s0.start : ''}"></div>
@@ -3119,7 +3122,7 @@ async function groq(messages, tools, json=false, retried=false, model=null){
 }
 
 const TOOLS = [
-  { type:'function', function:{ name:'find_free_slots', description:"Trouver des créneaux libres dans les disponibilités de l'utilisateur (page Planning), sans chevaucher ses tâches. À utiliser avant de proposer des horaires.", parameters:{ type:'object', properties:{ minutes:{type:'number', description:'Durée de chaque créneau en minutes'}, count:{type:'number', description:'Nombre de créneaux voulus (défaut 3)'}, from:{type:'string', description:"YYYY-MM-DD, défaut aujourd'hui"}, to:{type:'string', description:'YYYY-MM-DD, défaut 6 jours après from'} }, required:['minutes'] } } },
+  { type:'function', function:{ name:'find_free_slots', description:"Trouver des créneaux libres de l'utilisateur : heures éveillées hors occupations (page Planning) et hors tâches. À utiliser avant de proposer des horaires.", parameters:{ type:'object', properties:{ minutes:{type:'number', description:'Durée de chaque créneau en minutes'}, count:{type:'number', description:'Nombre de créneaux voulus (défaut 3)'}, from:{type:'string', description:"YYYY-MM-DD, défaut aujourd'hui"}, to:{type:'string', description:'YYYY-MM-DD, défaut 6 jours après from'} }, required:['minutes'] } } },
   { type:'function', function:{ name:'create_goal', description:"Créer un nouvel objectif pour l'utilisateur, avec éventuellement des étapes.", parameters:{ type:'object', properties:{ title:{type:'string'}, description:{type:'string'}, why:{type:'string'}, category:{type:'string', enum:CATS}, priority:{type:'string', enum:['haute','moyenne','basse']}, target_date:{type:'string', description:'YYYY-MM-DD'}, milestones:{type:'array', items:{type:'string'}} }, required:['title'] } } },
   { type:'function', function:{ name:'add_milestones', description:'Ajouter des étapes à un objectif existant.', parameters:{ type:'object', properties:{ goal_id:{type:'string'}, milestones:{type:'array', items:{type:'string'}} }, required:['goal_id','milestones'] } } },
   { type:'function', function:{ name:'complete_milestone', description:'Marquer une étape comme faite.', parameters:{ type:'object', properties:{ milestone_id:{type:'string'} }, required:['milestone_id'] } } },
@@ -3133,7 +3136,7 @@ const TOOLS = [
 ];
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s||'');
 const TOOL_IMPL = {
-  async find_free_slots(a){ const slots = plFindSlots(a.minutes, a.count, a.from, a.to); return slots.length ? { slots } : { slots:[], note:"Aucun créneau libre assez long dans ses disponibilités. S'il n'a rien défini, invite-le à ajouter ses disponibilités dans la page Planning." }; },
+  async find_free_slots(a){ const slots = plFindSlots(a.minutes, a.count, a.from, a.to); return slots.length ? { slots } : { slots:[], note:"Aucun créneau libre assez long : ses heures éveillées sont prises par ses occupations et ses tâches." }; },
   async create_goal(a){
     const row = { title:a.title, description:a.description||null, why:a.why||null, category:CATS.includes(a.category)?a.category:'Personnel', priority:['haute','moyenne','basse'].includes(a.priority)?a.priority:'moyenne', target_date:isDate(a.target_date)?a.target_date:null };
     const g = await q(sb.from('goals').insert(row).select().single()); S.goals.unshift(g);
@@ -3206,7 +3209,7 @@ Règles :
 - Utilise les outils pour créer/mettre à jour objectifs, étapes, habitudes, tâches du planning et journal quand il le demande ou l'accepte. Utilise les id exacts fournis. Confirme ensuite ce que tu as fait.
 - Les actions passent UNIQUEMENT par le mécanisme d'appel d'outils. N'écris jamais de JSON, de code, d'id ni de nom d'outil (comme log_habit ou add_transaction) dans ta réponse : l'utilisateur ne doit voir que des phrases normales.
 - Pour planifier sa journée, crée des tâches avec heure (create_task).
-- Planning : ses disponibilités sont dans planning_7_jours (disponibilites = ce qu'il a défini, libre = disponibilités moins ses tâches). Une journée du planning va de 20:00 la veille à 20:00 ; un horaire précédé d'une date est sur ce jour-là (ex. la nuit). Pour proposer des créneaux, appelle find_free_slots puis propose les horaires obtenus ; s'il accepte, crée les tâches avec create_task. Ne propose jamais un horaire hors de ses disponibilités. S'il n'en a défini aucune, invite-le à les ajouter dans la page Planning.
+- Planning : planning_7_jours donne pour chaque jour occupe = ses occupations (travail, cours… : il n'est PAS disponible) et libre = tout le reste de ses heures éveillées (de ${fromMin(plRhythm().w % 1440)} à ${fromMin(plRhythm().z % 1440)}) moins ses occupations et ses tâches. Un jour sans occupation est donc libre, pas indisponible. Quand il demande combien de temps il a, additionne les plages de libre. Une journée du planning va de 20:00 la veille à 20:00 ; un horaire précédé d'une date est sur ce jour-là (ex. la nuit). Pour proposer des créneaux, appelle find_free_slots puis propose les horaires obtenus ; s'il accepte, crée les tâches avec create_task. Ne propose jamais un horaire pendant une occupation, une tâche ou son sommeil.
 - Argent : aide-le à tenir son budget (catégories qui dérapent, charges fixes, épargne). Montants dans sa devise. Tu peux enregistrer une dépense ou un revenu.
 - Chiffres d'argent : utilise UNIQUEMENT les valeurs de money_this_month, sans rien recalculer, avec ces définitions :
   • solde_du_mois = revenus reçus ce mois − toutes les dépenses du mois (c'est le « Vous avez » de la page Argent).
@@ -3314,7 +3317,7 @@ function coachSuggestions(){
   if(!S.habits.length) s.push(['repeat', 'Crée-moi une routine du matin en 3 habitudes']);
   return s.slice(0, 4);
 }
-/* ---------- Planning : disponibilités de la semaine ----------
+/* ---------- Planning : occupations de la semaine (le reste des heures éveillées est libre) ----------
    Stored in profiles.settings.planning = { weeks: { 'YYYY-MM-DD' (monday): [7 × [{s,e}]] } } (minutes).
    A week never edited reuses the last saved week before it; it is saved only when edited. */
 /* A planning day lasts 24 h and starts at 20:00 the evening before: column D = D-1 20:00 -> D 20:00.
@@ -3370,7 +3373,7 @@ const PL_NAMES = ['Travail', 'Deep work', 'Études', 'Sport', 'Formation', 'Proj
 function plName(day, i){
   const b = plWeek()[day]?.[i]; if(!b) return;
   const t = `${PL_DAYS_LONG[day]} · ${plFmt(b.s)} – ${plFmt(b.e)}`;
-  openModal('Nommer le créneau', `<p class="muted small" style="margin-top:12px">${cap(t)}</p>
+  openModal("Nommer l'occupation", `<p class="muted small" style="margin-top:12px">${cap(t)}</p>
     <label class="f">Nom ou note</label><input name="n" maxlength="40" value="${esc(b.n||'')}" placeholder="Ex : Travail, Sport, Révisions…" autocomplete="off">
     <div class="row wrap" style="gap:6px;margin-top:10px">${PL_NAMES.map(x => `<button type="button" class="pill gslot" data-pln="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,
     async f => { const n = (f.n||'').trim().slice(0,40); plSel = { day, i }; plEdit(w => { const x = w[day][i]; if(!x) return; if(n) x.n = n; else Reflect.deleteProperty(x, 'n'); }); }, 'OK');
@@ -3395,22 +3398,26 @@ function plEdit(fn){
   plSave(weeks); render();
 }
 const plUndo = (msg, before) => toast(msg, '', { label:'Annuler', fn:() => { plSave(before); if(view === 'planning') render(); } });
-function plRemove(day, i){ const before = plClone(plStore()); plSel = null; plEdit(w => w[day].splice(i, 1)); plUndo('Créneau supprimé', before); }
+function plRemove(day, i){ const before = plClone(plStore()); plSel = null; plEdit(w => w[day].splice(i, 1)); plUndo('Occupation supprimée', before); }
 function plTasks(m){
   const out = [[],[],[],[],[],[],[]];
   S.tasks.forEach(t => { if(!t.start_time) return; let st = toMin(t.start_time), i = daysBetween(m, t.task_date); if(st >= PL_END){ st -= 1440; i++; } if(i < 0 || i > 6) return; out[i].push({ t, s:st, e:st + (+t.duration || 30) }); });
   return out;
 }
-const plInside = (blocks, s, e) => blocks.some(b => b.s <= s && b.e >= e);
-/* free time = availability − timed tasks (− the past, today) */
-function plFree(date){
+/* Green blocks are OCCUPATIONS (work, classes…). Free time = awake hours − occupations − timed tasks (− the past, today).
+   Awake hours come from the onboarding rhythm (wake/sleep), 7:00–23:00 by default. */
+const plOverlaps = (blocks, s, e) => blocks.some(b => b.s < e && b.e > s);
+function plRhythm(){ const r = S.rhythm || {}, w = r.wake ? toMin(r.wake) : 420; let z = r.sleep ? toMin(r.sleep) : 1380; if(z <= w) z += 1440; return { w, z }; }
+function plAwake(){ const { w, z } = plRhythm(); return [{ s:w - 1440, e:z - 1440 }, { s:w, e:z }].map(a => ({ s:Math.max(a.s, PL_START), e:Math.min(a.e, PL_END) })).filter(a => a.e > a.s); }
+const plCut = (free, x) => free.flatMap(f => x.e <= f.s || x.s >= f.e ? [f] : [ ...(x.s > f.s ? [{ s:f.s, e:x.s }] : []), ...(x.e < f.e ? [{ s:x.e, e:f.e }] : []) ]);
+function plFree(date, keepPast = false){
   const m = mondayOf(date), blocks = plWeek(m)[daysBetween(m, date)] || [];
-  const n = new Date(), nowRel = Math.ceil((daysBetween(date, localDate())*1440 + n.getHours()*60 + n.getMinutes()) / PL_STEP) * PL_STEP;
-  let free = blocks.map(b => ({ s:Math.max(b.s, nowRel), e:b.e })).filter(f => f.e > f.s);
+  const n = new Date(), nowRel = keepPast ? -Infinity : Math.ceil((daysBetween(date, localDate())*1440 + n.getHours()*60 + n.getMinutes()) / PL_STEP) * PL_STEP;
+  let free = plAwake().map(a => ({ s:Math.max(a.s, nowRel), e:a.e })).filter(f => f.e > f.s);
+  blocks.forEach(b => { free = plCut(free, b); });
   S.tasks.filter(t => t.start_time && (t.task_date === date || t.task_date === addDays(date, -1))).forEach(t => {
-    let st = toMin(t.start_time); if(t.task_date !== date) st -= 1440; const x = { s:st, e:st + (+t.duration || 30) };
-    free = free.flatMap(f => x.e <= f.s || x.s >= f.e ? [f] : [ ...(x.s > f.s ? [{ s:f.s, e:x.s }] : []), ...(x.e < f.e ? [{ s:x.e, e:f.e }] : []) ]); });
-  return free;
+    let st = toMin(t.start_time); if(t.task_date !== date) st -= 1440; free = plCut(free, { s:st, e:st + (+t.duration || 30) }); });
+  return free.filter(f => f.e - f.s >= PL_STEP);
 }
 function plFindSlots(minutes = 60, count = 3, from = localDate(), to = null){
   minutes = Math.max(15, Math.min(600, Math.round(+minutes || 60))); count = Math.max(1, Math.min(10, Math.round(+count || 3)));
@@ -3433,29 +3440,31 @@ function plCoachView(){
   const today = localDate();
   return [...Array(7)].map((_, k) => { const d = addDays(today, k), m = mondayOf(d), blocks = plWeek(m)[daysBetween(m, d)] || [];
     const span = (x, y) => { const a = plReal(d, x), z = plReal(d, y); return `${a.date === d ? '' : a.date + ' '}${a.time} → ${z.date === d ? '' : z.date + ' '}${z.time}`; };
-    return { date:d, jour:PL_DAYS_LONG[(dow(d)+6)%7], journee:'de 20:00 la veille à 20:00', disponibilites:blocks.map(b => span(b.s, b.e) + (b.n ? ` (${b.n})` : '')), libre:plFree(d).map(f => span(f.s, f.e)) }; });
+    return { date:d, jour:PL_DAYS_LONG[(dow(d)+6)%7], journee:'de 20:00 la veille à 20:00', occupe:blocks.map(b => span(b.s, b.e) + (b.n ? ` (${b.n})` : '')), libre:plFree(d).map(f => span(f.s, f.e)) }; });
 }
 
 VIEWS.planning = () => {
   const m = plMonday, week = plWeek(m), today = localDate(), tasks = plTasks(m), H = (PL_END - PL_START) * PL_PX, sun = addDays(m, 6);
   const label = `${+m.slice(8)} ${fmtDate(m,{month:'short'})} – ${+sun.slice(8)} ${fmtDate(sun,{month:'short'})}`;
   let total = 0, out = 0;
-  const heads = week.map((b, i) => { const d = addDays(m, i), free = plSum(b); total += free;
-    return `<div class="pl-head ${d===today?'today':''}"><div class="dn">${PL_DAYS[i]}</div><div class="dd">${+d.slice(8)}</div><div class="tot ${free?'has':''}">${free ? plDur(free) : 'Repos'}</div></div>`; }).join('');
+  const heads = week.map((b, i) => { const d = addDays(m, i), free = plSum(plFree(d, true)); total += free;
+    return `<div class="pl-head ${d===today?'today':''}"><div class="dn">${PL_DAYS[i]}</div><div class="dd">${+d.slice(8)}</div><div class="tot ${free?'has':''}" title="Temps libre">${free ? plDur(free) : 'Complet'}</div></div>`; }).join('');
+  const awake = plAwake(), sleep = [], ss = [PL_START, ...awake.flatMap(a => [a.s, a.e]), PL_END];
+  for(let k = 0; k < ss.length; k += 2) if(ss[k+1] > ss[k]) sleep.push(`<div class="pl-sleep" aria-hidden="true" style="top:${(ss[k]-PL_START)*PL_PX}px;height:${(ss[k+1]-ss[k])*PL_PX}px"></div>`);
   const cols = week.map((blocks, i) => {
     const d = addDays(m, i);
     const bl = blocks.map((b, bi) => { const sel = plSel && plSel.day===i && plSel.i===bi, t = `${plFmt(b.s)} – ${plFmt(b.e)}`;
-      return `<div class="pl-blk ${sel?'sel':''} ${b.n?'named':''}" tabindex="0" data-d="${i}" data-i="${bi}" aria-label="Créneau ${PL_DAYS_LONG[i]} ${t}${b.n ? ', ' + esc(b.n) : ''}. Entrée pour nommer, flèches pour déplacer, Maj + flèches pour la durée, Suppr pour supprimer." style="--pc:${plShade(bi, blocks.length)};top:${(b.s-PL_START)*PL_PX}px;height:${(b.e-b.s)*PL_PX}px">${b.n ? `<span class="pl-name">${esc(b.n)}</span>` : ''}<span class="pl-time">${t}</span><button type="button" class="pl-ed" aria-label="Nommer le créneau ${t}">${ic('pencil',12,2.4)}</button><button type="button" class="pl-x" aria-label="Supprimer le créneau ${t}">${ic('x',12,3)}</button><div class="pl-grip" aria-hidden="true"></div></div>`; }).join('');
-    const tk = tasks[i].map(x => { const ok = plInside(blocks, x.s, x.e); if(!ok) out++;
+      return `<div class="pl-blk ${sel?'sel':''} ${b.n?'named':''}" tabindex="0" data-d="${i}" data-i="${bi}" aria-label="Occupation ${PL_DAYS_LONG[i]} ${t}${b.n ? ', ' + esc(b.n) : ''}. Entrée pour nommer, flèches pour déplacer, Maj + flèches pour la durée, Suppr pour supprimer." style="--pc:${plShade(bi, blocks.length)};top:${(b.s-PL_START)*PL_PX}px;height:${(b.e-b.s)*PL_PX}px">${b.n ? `<span class="pl-name">${esc(b.n)}</span>` : ''}<span class="pl-time">${t}</span><button type="button" class="pl-ed" aria-label="Nommer l'occupation ${t}">${ic('pencil',12,2.4)}</button><button type="button" class="pl-x" aria-label="Supprimer le créneau ${t}">${ic('x',12,3)}</button><div class="pl-grip" aria-hidden="true"></div></div>`; }).join('');
+    const tk = tasks[i].map(x => { const ok = !plOverlaps(blocks, x.s, x.e); if(!ok) out++;
       if(x.e <= PL_START || x.s >= PL_END) return '';
       const s0 = Math.max(x.s, PL_START), e0 = Math.min(x.e, PL_END);
-      return `<button type="button" class="pl-task ${ok?'':'out'} ${x.t.done?'done':''}" data-plt="${x.t.id}" style="top:${(s0-PL_START)*PL_PX}px;height:${Math.max(20,(e0-s0)*PL_PX)}px" title="${esc(x.t.title)}${ok?'':' · hors créneau'} — modifier ou supprimer" aria-label="${esc(x.t.title)}, ${plFmt(x.s)} : modifier ou supprimer">${plFmt(x.s)} · ${esc(x.t.title)}</button>`; }).join('');
+      return `<button type="button" class="pl-task ${ok?'':'out'} ${x.t.done?'done':''}" data-plt="${x.t.id}" style="top:${(s0-PL_START)*PL_PX}px;height:${Math.max(20,(e0-s0)*PL_PX)}px" title="${esc(x.t.title)}${ok?'':' · pendant une occupation'} — modifier ou supprimer" aria-label="${esc(x.t.title)}, ${plFmt(x.s)} : modifier ou supprimer">${plFmt(x.s)} · ${esc(x.t.title)}</button>`; }).join('');
     let now = '';
     { const n = new Date(), mm = daysBetween(d, today)*1440 + n.getHours()*60 + n.getMinutes(); if(mm >= PL_START && mm < PL_END) now = `<div class="pl-now" style="top:${(mm-PL_START)*PL_PX}px"></div>`; }
-    return `<div class="pl-col" data-col="${i}" style="height:${H}px"><div class="pl-mid" style="top:${-PL_START*PL_PX}px" aria-hidden="true"></div>${blocks.length ? '' : '<div class="pl-rest">Glisse pour ajouter un créneau</div>'}${bl}${tk}${now}</div>`;
+    return `<div class="pl-col" data-col="${i}" style="height:${H}px"><div class="pl-mid" style="top:${-PL_START*PL_PX}px" aria-hidden="true"></div>${sleep.join('')}${blocks.length ? '' : '<div class="pl-rest">Libre · glisse pour ajouter une occupation</div>'}${bl}${tk}${now}</div>`;
   }).join('');
   const times = [...Array((PL_END - PL_START) / 60 - 1)].map((_, k) => { const mm = PL_START + 60*(k+1); return `<span style="top:${(mm-PL_START)*PL_PX}px">${plFmt(mm)}</span>`; }).join('');
-  const sub = `<b>${total ? plDur(total) : '0 h'}</b> ${total >= 120 ? 'disponibles' : 'disponible'} cette semaine<span class="muted"> · journée de 20h la veille à 20h</span>${out ? ` · <span class="pl-warn">${out} tâche${out>1?'s':''} hors créneau</span>` : ''}`;
+  const sub = `<b>${total ? plDur(total) : '0 h'}</b> ${total >= 120 ? 'libres' : 'libre'} cette semaine<span class="muted"> · vert = occupé, hors sommeil (${plFmt(plRhythm().z)} – ${plFmt(plRhythm().w)})</span>${out ? ` · <span class="pl-warn">${out} tâche${out>1?'s':''} pendant une occupation</span>` : ''}`;
   const nav = `<div class="pl-nav"><button type="button" class="btn sm gray icon" id="plPrev" aria-label="Semaine précédente">${ic('chevL',16)}</button><span class="pl-label" aria-live="polite">${label}</span><button type="button" class="btn sm gray icon" id="plNext" aria-label="Semaine suivante">${ic('chevR',16)}</button><button type="button" class="btn sm gray" id="plToday">Aujourd'hui</button><div class="pl-more"><button type="button" class="btn sm gray icon" id="plMore" aria-label="Plus d'options" aria-haspopup="menu" aria-expanded="false">${ic('more',18)}</button></div></div>`;
   $('#main').innerHTML = `${head('Planning', `<span class="pl-sub">${sub}</span>`, nav)}<div class="pl-wrap"><div class="pl-cal"><div class="pl-head"></div>${heads}<div class="pl-times" style="height:${H}px">${times}</div>${cols}</div></div>`;
 
