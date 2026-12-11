@@ -416,18 +416,28 @@ body.light .modal{background:#f2f2f7}
 @keyframes obBack{from{opacity:0;transform:translateX(-12px)}}
 .ob h2{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.6px;margin:0 0 8px;outline:none;text-wrap:balance}
 .ob .sub{color:var(--text2);margin:0 0 26px}
-.ob-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.ob-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:54px;border-radius:14px;background:var(--fill2);border:1.5px solid transparent;text-align:left;font:inherit;font-weight:500;color:var(--text);cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .16s var(--ease-out)}
-@media (hover:hover) and (pointer:fine){.ob-opt:hover{background:var(--fill)}}
+.ob-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ob-opt{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;min-height:58px;border-radius:14px;background:var(--fill2);border:1.5px solid transparent;text-align:left;font:inherit;font-weight:500;color:var(--text);cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .16s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.ob-opt:hover{background:var(--fill)}.ob-opt:hover .ob-ic{color:var(--text)}}
 .ob-opt:active{transform:scale(.97)}
-.ob-opt[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.ob-tick{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--fill);color:var(--oncta);transition:background .15s ease}
+.ob-opt[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.ob-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--fill);color:var(--text2);transition:background .15s ease,color .15s ease}
+.ob-opt[aria-pressed=true] .ob-ic{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.ob-l{flex:1;min-width:0;line-height:1.3}
+.ob-tick{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--sep);color:var(--oncta);transition:background .15s ease,box-shadow .15s ease}
 .ob-tick svg *{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .26s var(--ease-out) .06s}
-.ob-opt[aria-pressed=true] .ob-tick{background:var(--accent)}
+.ob-opt[aria-pressed=true] .ob-tick{background:var(--accent);box-shadow:none}
 .ob-opt[aria-pressed=true] .ob-tick svg *{stroke-dashoffset:0}
 .ob-scale{grid-template-columns:repeat(5,1fr)}
-.ob-scale .ob-opt{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:14px 8px;font-size:14px}
-@media (max-width:560px){.ob-scale{grid-template-columns:1fr}.ob-scale .ob-opt{flex-direction:row;justify-content:flex-start;text-align:left;padding:14px 16px}}
+.ob-scale .ob-opt{flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:16px 8px 14px;font-size:14px}
+.ob-scale .ob-l{flex:none}
+.ob-scale .ob-tick{position:absolute;top:8px;right:8px;width:18px;height:18px}
+@media (max-width:560px){.ob-scale{grid-template-columns:1fr}.ob-scale .ob-opt{flex-direction:row;justify-content:flex-start;text-align:left;padding:10px 12px 10px 10px}.ob-scale .ob-l{flex:1}.ob-scale .ob-tick{position:static;width:20px;height:20px}}
+.ob-lab{display:flex!important;align-items:center;gap:7px}
+.ob-lab .ic{color:var(--text2)}
+.ob-field{position:relative}
+.ob-fic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text2);display:grid;pointer-events:none}
+.ob-field input{padding-left:42px!important}
 .ob-check{display:flex!important;align-items:center;gap:10px;font-size:14px!important;font-weight:500!important;color:var(--text)!important;cursor:pointer}
 .ob-check input{width:18px;height:18px;min-height:0;accent-color:var(--accent)}
 .ob-next{margin-top:28px;padding:14px 28px;border-radius:14px;font-size:16px;align-self:flex-start;min-width:180px}
@@ -1287,10 +1297,21 @@ function authOtp(){
 }
 
 /* ---------- Onboarding (once, after the first sign-in) ---------- */
-const OB_FOCUS = [['sport', 'Sport et forme'], ['etudes', 'Études'], ['travail', 'Travail et projets'], ['sommeil', 'Sommeil'], ['argent', 'Argent'], ['discipline', 'Discipline et envies'], ['mental', 'Mental et calme'], ['lecture', 'Lecture']];
-const OB_OBST = [['procrastination', 'Je repousse à plus tard'], ['telephone', 'Téléphone et réseaux'], ['motivation', 'La motivation retombe vite'], ['temps', 'Pas assez de temps'], ['plan', 'Pas de plan clair'], ['fatigue', 'Fatigue et sommeil']];
+const OB_FOCUS = [['sport', 'Sport et forme', 'dumbbell'], ['etudes', 'Études', 'graduation'], ['travail', 'Travail et projets', 'briefcase'], ['sommeil', 'Sommeil', 'bed'], ['argent', 'Argent', 'wallet'], ['discipline', 'Discipline et envies', 'shield'], ['mental', 'Mental et calme', 'leaf'], ['lecture', 'Lecture', 'bookOpen']];
+const OB_OBST = [['procrastination', 'Je repousse à plus tard', 'clock'], ['telephone', 'Téléphone et réseaux', 'phone'], ['motivation', 'La motivation retombe vite', 'trendDown'], ['temps', 'Pas assez de temps', 'timer'], ['plan', 'Pas de plan clair', 'compass'], ['fatigue', 'Fatigue et sommeil', 'coffee']];
 const OB_LEVEL = [[1, 'Au plus bas'], [2, 'Fragile'], [3, 'Moyen'], [4, 'Solide'], [5, 'Inarrêtable']];
-const OB_HEARD = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['linkedin', 'LinkedIn'], ['ami', 'Un ami'], ['autre', 'Autre']];
+const OB_HEARD = [['tiktok', 'TikTok', 'tiktok'], ['instagram', 'Instagram', 'instagram'], ['youtube', 'YouTube', 'youtube'], ['linkedin', 'LinkedIn', 'linkedin'], ['ami', 'Un ami', 'users'], ['autre', 'Autre', 'more']];
+/* Icons the app set lacks, drawn on the same 24px grid, 1.9 stroke, round caps as ic(). */
+const OB_SVG = {
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  instagram:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
+  youtube:'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
+  linkedin:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 10.5V16M8 7.5v.01M11.5 16v-5.5M11.5 13c0-1.8 1-2.7 2.3-2.7S16 11.2 16 13v3"/>',
+  tiktok:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.3 5 4.6"/>',
+};
+const obIc = (n, s = 20) => I[n] ? ic(n, s, 1.9) : `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${OB_SVG[n] || ''}</svg>`;
+/* Discipline level as a 5-bar meter: n bars filled, the rest faint. */
+const obMeter = (n, s = 22) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<path d="M${i * 4} 20V${20 - i * 3}"${i > n ? ' opacity=".28"' : ''}/>`).join('')}</svg>`;
 const OB_CAT = { sport:'Santé', sommeil:'Santé', etudes:'Apprentissage', lecture:'Apprentissage', travail:'Carrière', argent:'Finances', mental:'Personnel', discipline:'Personnel' };
 
 /* Returns null when migration_v8 is not applied (the app never blocks on it). */
@@ -1317,7 +1338,7 @@ function renderOnboarding(info, done){
   const me = { ...(info || cleanInfo(user.user_metadata || {})) };
   const steps = [...(info?.first_name && info?.country && info?.birth_date ? [] : ['me']), 'focus', 'obstacle', 'level', 'rhythm', 'goal', 'heard'];
   let k = 0;
-  const opt = (val, label, on) => `<button type="button" class="ob-opt" data-v="${esc(String(val))}" aria-pressed="${on}"><span class="ob-tick" aria-hidden="true">${ic('check', 14, 3)}</span><span>${esc(label)}</span></button>`;
+  const opt = (val, label, on, icon) => `<button type="button" class="ob-opt" data-v="${esc(String(val))}" aria-pressed="${on}"><span class="ob-ic" aria-hidden="true">${icon}</span><span class="ob-l">${esc(label)}</span><span class="ob-tick" aria-hidden="true">${ic('check', 13, 3)}</span></button>`;
   const name = () => esc(me.first_name || dispName() || '');
   const Q = {
     me: () => ({ t:'Faisons connaissance', s:'Ces infos restent privées.', h:`<div class="af">
@@ -1328,21 +1349,21 @@ function renderOnboarding(info, done){
       <div><label for="og">Genre <span class="opt">(facultatif)</span></label><select id="og"><option value="">—</option>${GENDERS.map(g => `<option value="${g[0]}"${me.gender === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></div></div></div>`,
       read: () => Object.assign(me, { first_name:$('#of').value.trim(), last_name:$('#ol').value.trim(), country:$('#oco').value, birth_date:$('#ob').value, gender:$('#og').value }),
       ok: () => !me.first_name ? fieldErr('of', 'Entre ton prénom.') : !me.country ? fieldErr('oco', 'Choisis ton pays.') : !me.birth_date ? fieldErr('ob', 'Entre ta date de naissance.') : !(ageOf(me.birth_date) >= 13 && ageOf(me.birth_date) <= 110) ? fieldErr('ob', 'Vérifie ta date de naissance (13 ans minimum).') : true }),
-    focus: () => ({ t:`${name() ? name() + ', q' : 'Q'}u'est-ce que tu veux améliorer ?`, s:'Choisis tout ce qui compte pour toi en ce moment.', h:`<div class="ob-opts" role="group" aria-label="Domaines à améliorer">${OB_FOCUS.map(([v, l]) => opt(v, l, A.focus.includes(v))).join('')}</div>`,
+    focus: () => ({ t:`${name() ? name() + ', q' : 'Q'}u'est-ce que tu veux améliorer ?`, s:'Choisis tout ce qui compte pour toi en ce moment.', h:`<div class="ob-opts" role="group" aria-label="Domaines à améliorer">${OB_FOCUS.map(([v, l, i]) => opt(v, l, A.focus.includes(v), obIc(i))).join('')}</div>`,
       pick: v => { A.focus = A.focus.includes(v) ? A.focus.filter(x => x !== v) : [...A.focus, v]; }, ok: () => A.focus.length ? true : (toast('Choisis au moins un domaine.', 'err'), false) }),
-    obstacle: () => ({ t:'Qu\'est-ce qui te freine le plus ?', s:'Ton coach s\'en servira pour t\'aider au bon moment.', h:`<div class="ob-opts" role="group" aria-label="Principal frein">${OB_OBST.map(([v, l]) => opt(v, l, A.obstacle === v)).join('')}</div>`,
+    obstacle: () => ({ t:'Qu\'est-ce qui te freine le plus ?', s:'Ton coach s\'en servira pour t\'aider au bon moment.', h:`<div class="ob-opts" role="group" aria-label="Principal frein">${OB_OBST.map(([v, l, i]) => opt(v, l, A.obstacle === v, obIc(i))).join('')}</div>`,
       pick: v => { A.obstacle = v; }, ok: () => A.obstacle ? true : (toast('Choisis une réponse.', 'err'), false) }),
-    level: () => ({ t:'Ta discipline aujourd\'hui ?', s:'Sois honnête : c\'est ton point de départ, pas une note.', h:`<div class="ob-opts ob-scale" role="group" aria-label="Niveau de discipline">${OB_LEVEL.map(([v, l]) => opt(v, `${v} · ${l}`, A.level === v)).join('')}</div>`,
+    level: () => ({ t:'Ta discipline aujourd\'hui ?', s:'Sois honnête : c\'est ton point de départ, pas une note.', h:`<div class="ob-opts ob-scale" role="group" aria-label="Niveau de discipline">${OB_LEVEL.map(([v, l]) => opt(v, `${v} · ${l}`, A.level === v, obMeter(v))).join('')}</div>`,
       pick: v => { A.level = +v; }, ok: () => A.level ? true : (toast('Choisis un niveau.', 'err'), false) }),
     rhythm: () => ({ t:'Quel est ton rythme ?', s:'Pour placer tes journées au bon moment dans le planning.', h:`<div class="af"><div class="row2">
-      <div><label for="ow">Je me lève vers</label><input id="ow" type="time" value="${A.wake}"></div>
-      <div><label for="osl">Je me couche vers</label><input id="osl" type="time" value="${A.sleep}"></div></div></div>`,
+      <div><label for="ow" class="ob-lab">${obIc('sunrise', 16)}Je me lève vers</label><input id="ow" type="time" value="${A.wake}"></div>
+      <div><label for="osl" class="ob-lab">${obIc('moon', 16)}Je me couche vers</label><input id="osl" type="time" value="${A.sleep}"></div></div></div>`,
       read: () => { A.wake = $('#ow').value || ''; A.sleep = $('#osl').value || ''; }, ok: () => true }),
     goal: () => ({ t:'Ton objectif n°1 pour les 3 prochains mois ?', s:'Une phrase suffit. Tu pourras le découper en étapes avec le coach.', h:`<div class="af">
-      <div><label for="ogl" class="sr">Objectif principal</label><input id="ogl" maxlength="200" placeholder="Ex. Courir un 10 km, réussir mon semestre…" value="${esc(A.goal)}"></div>
+      <div class="ob-field"><label for="ogl" class="sr">Objectif principal</label><span class="ob-fic" aria-hidden="true">${obIc('flag', 18)}</span><input id="ogl" maxlength="200" placeholder="Ex. Courir un 10 km, réussir mon semestre…" value="${esc(A.goal)}"></div>
       <label class="ob-check"><input type="checkbox" id="oadd"${A.addGoal ? ' checked' : ''}> L'ajouter à mes objectifs VOW</label></div>`,
       read: () => { A.goal = $('#ogl').value.trim(); A.addGoal = $('#oadd').checked; }, ok: () => true }),
-    heard: () => ({ t:'Comment as-tu connu VOW ?', s:'Dernière question.', h:`<div class="ob-opts" role="group" aria-label="Origine">${OB_HEARD.map(([v, l]) => opt(v, l, A.heard === v)).join('')}</div>`,
+    heard: () => ({ t:'Comment as-tu connu VOW ?', s:'Dernière question.', h:`<div class="ob-opts" role="group" aria-label="Origine">${OB_HEARD.map(([v, l, i]) => opt(v, l, A.heard === v, obIc(i))).join('')}</div>`,
       pick: v => { A.heard = v; }, ok: () => true }),
   };
   async function finish(skipped){
