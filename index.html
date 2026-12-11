@@ -914,11 +914,6 @@ body:not(.light) .pl-task{background:#F2F2EE;color:#0E0F12}
 body:not(.light) .cw-m.me{background:var(--cta);color:var(--oncta)}
 .cw-m p{margin:0 0 8px}.cw-m p:last-child{margin:0}.cw-m ul,.cw-m ol{margin:4px 0 8px;padding-left:20px}
 @keyframes cwpop{from{opacity:0;transform:translateY(8px) scale(.96)}}
-.cw-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
-.cw-chip{border:1px solid var(--sep);background:var(--bg2);border-radius:999px;padding:8px 12px;font-size:13px;color:var(--text)}
-.cw-chip:hover{border-color:var(--text)}
-.cw-chip.urgent{background:#0E0F12;color:#fff;border-color:#0E0F12}
-body:not(.light) .cw-chip.urgent{background:var(--cta);color:var(--oncta);border-color:var(--cta)}
 .cw-form{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid var(--sep)}
 .cw-form textarea{flex:1;border:1px solid var(--sep);border-radius:22px;padding:11px 16px;background:var(--bg);font-size:15px;line-height:20px;resize:none;min-height:44px;max-height:140px;overflow-y:auto}
 .cw-form.listening #cwSend{display:none}
@@ -3579,7 +3574,6 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Coach IA : bulle flottante (toutes les pages) ---------- */
-const COACH_CHIPS = [["J'ai une envie forte", "J'ai une envie forte, aide-moi à tenir.", true], ['Planifie ma journée', 'Planifie ma journée', false], ['Bilan de la semaine', 'Fais mon bilan de la semaine', false]];
 let coachIsOpen = false, coachBusy = false, coachLast = '', coachUnread = ls.get('coach_seen') !== localDate();
 const coachName = () => S.profile.settings?.coach_name || 'Olivia';
 const flameSvg = cls => `<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true"><path fill="currentColor" d="M60 108 C34 108 22 88 26 66 C30 48 44 40 46 18 C58 30 64 42 62 56 C70 50 74 42 74 34 C90 50 98 70 92 86 C88 100 76 108 60 108 Z"/></svg>`;
@@ -3589,7 +3583,6 @@ const coachShell = () => `<div class="cw" id="coachRoot">
       <button type="button" class="cw-ib" id="cwNew" aria-label="Nouvelle conversation" title="Nouvelle conversation">${ic('pencil',17)}</button>
       <button type="button" class="cw-ib cw-x" id="cwClose" aria-label="Fermer le coach">${ic('x',20)}</button></header>
     <div class="cw-msgs" id="cwMsgs" aria-live="polite"></div>
-    <div class="cw-chips">${COACH_CHIPS.map(([l, q, u]) => `<button type="button" class="cw-chip ${u ? 'urgent' : ''}" data-cq="${esc(q)}">${esc(l)}</button>`).join('')}</div>
     <form class="cw-form" id="cwForm" autocomplete="off"><label for="cwIn" class="sr">Message</label><textarea id="cwIn" rows="1" maxlength="2000"></textarea>${SpeechRec ? `<button type="button" class="cw-mic" id="cwMic" aria-label="Parler" aria-pressed="false">${ic('mic',18,2.2)}<span class="cw-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>` : ''}<button type="submit" class="cw-send" id="cwSend" aria-label="Envoyer">${ic('send',18,2.4)}</button></form>
   </section>
   <button type="button" class="cw-fab" id="cwFab" aria-label="Ouvrir le coach IA" aria-expanded="false" aria-controls="cwPanel">${flameSvg('cw-flame')}<svg class="cw-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="cw-dot" hidden></span></button>
@@ -3671,7 +3664,6 @@ function coachBind(){
   $('#cwIn').oninput = cwGrow;
   $('#cwIn').onkeydown = e => { if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); $('#cwForm').requestSubmit(); } };
   if($('#cwMic')) $('#cwMic').onclick = coachMic;
-  $$('[data-cq]').forEach(b => b.onclick = () => coachSend(b.dataset.cq));
   $('#cwNew').onclick = async () => {
     if(!await ask('Nouvelle conversation ?', "L'historique de cette discussion sera effacé. Tes données (tâches, objectifs…) ne changent pas.", 'Effacer')) return;
     try { await q(sb.from('ai_messages').delete().eq('user_id', user.id)); S.chat = []; coachRenderMsgs(); $('#cwIn')?.focus(); } catch {}
