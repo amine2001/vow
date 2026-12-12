@@ -799,7 +799,7 @@ body.light .hbar{background:#f2f2f7}
 .cav{width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--text2);display:grid;place-items:center;flex:none}
 .cb{line-height:1.7;font-size:15px;min-width:0;padding-top:3px}
 .cacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.cacts span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);padding:4px 10px;border-radius:99px}
+.cacts span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--green);padding:0}
 .cerr{color:var(--red)}
 .cb p,.jai p{margin:0 0 10px}
 .cb p:last-child,.jai p:last-child{margin-bottom:0}
