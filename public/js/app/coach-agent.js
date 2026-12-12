@@ -2,9 +2,13 @@
    COACH IA (Groq) — agent avec outils
    ===================================================================== */
 function getModel(){ return ls.get('groq_model') || CONFIG.DEFAULT_MODEL; }
+/* Every Groq call goes through the Supabase Edge Function "coach", which holds the one shared key (secret GROQ_API_KEY). */
+async function coachFetch(payload){
+  const { data:{ session } } = await sb.auth.getSession();
+  return fetch(`${CONFIG.SUPABASE_URL}/functions/v1/coach`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:CONFIG.SUPABASE_ANON_KEY, Authorization:'Bearer '+(session?.access_token || '') }, body:JSON.stringify(payload) });
+}
 async function groqModels(){
-  const key = ls.get('groq_key'); if(!key) return [];
-  const r = await fetch('https://api.groq.com/openai/v1/models', { headers:{ Authorization:'Bearer '+key } });
+  const r = await coachFetch({ action:'models' });
   if(!r.ok) return [];
   return ((await r.json()).data || []).filter(m => m.active !== false && !/whisper|guard|tts|playai|orpheus|distil|compound|allam/i.test(m.id)).map(m => m.id).sort();
 }
@@ -22,18 +26,17 @@ async function backupModel(exclude){
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function groq(messages, tools, json=false, retried=false, model=null){
-  const key = ls.get('groq_key');
-  if(!key) throw new Error('Ajoute ta clé API Groq dans Réglages');
   const body = { model:model || getModel(), messages, temperature:0.6, max_tokens:1000 };
   if(tools){ body.tools = tools; body.tool_choice = 'auto'; }
   if(json) body.response_format = { type:'json_object' };
-  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+key }, body:JSON.stringify(body) });
+  const r = await coachFetch({ body });
   if(!r.ok){
     const t = await r.text(); let msg = t; try{ msg = JSON.parse(t).error.message }catch{}
     if(!retried && (r.status===404 || /model.*(not exist|decommissioned|not found|access)/i.test(msg))){
       const m = await pickModel(body.model);
-      if(m){ ls.set('groq_model', m); toast(`Modèle indisponible, passage à ${m}`); if($('#gmodel')) $('#gmodel').value = m; return groq(messages, tools, json, true); }
+      if(m){ ls.set('groq_model', m); toast(`Modèle indisponible, passage à ${m}`); return groq(messages, tools, json, true); }
     }
+    if(r.status===429 && /"daily_limit"/.test(t)) throw new Error(msg);
     if(r.status===429 && retried!=='wait'){
       const wait = Math.ceil(parseFloat((msg.match(/try again in (?:(\d+)m)?([\d.]+)s/i)||[])[2]||20) + 60*(+(msg.match(/try again in (\d+)m/i)||[])[1]||0));
       if(!model){ const alt = await backupModel(body.model); if(alt){ try { return await groq(messages, tools, json, true, alt); } catch {} } }

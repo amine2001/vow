@@ -30,21 +30,24 @@ Les scripts sont des `<script>` classiques qui partagent la même portée global
 4. (Optionnel, pour aller plus vite) **Authentication → Sign In / Providers → Email** : désactive « Confirm email » pour te connecter sans valider l'email.
 
 ### 2. Groq
-1. Crée un compte sur https://console.groq.com → **API Keys** → **Create API Key** (commence par `gsk_`).
+1. Crée une clé sur https://console.groq.com → **API Keys** (commence par `gsk_`). Une seule clé sert à tous les membres.
+2. Exécute `migration_v9.sql` dans Supabase → SQL Editor.
+3. Supabase → **Edge Functions** → **Secrets** : ajoute `GROQ_API_KEY` = ta clé (optionnel : `COACH_DAILY_LIMIT`, 150 par défaut).
+4. Déploie la fonction : `supabase functions deploy coach --no-verify-jwt --project-ref ieuniombabjkoinwhroj`
 
 ### 3. Lancer l'app
 - **En local** : dans le dossier `public`, lance `python -m http.server 8000` puis ouvre http://localhost:8000
 - **En ligne gratuitement** : glisse le dossier `public` sur https://app.netlify.com/drop (ou Vercel / GitHub Pages).
 
-Au premier lancement : colle l'URL + la clé anon Supabase → crée ton compte → **Paramètres** → colle ta clé Groq → **Tester**.
+Au premier lancement : crée ton compte, le coach marche directement (aucune clé à saisir).
 
 > Astuce : tu peux aussi écrire l'URL et la clé anon directement dans `CONFIG` dans `public/js/app/config.js`.
 
 ## Sécurité
 - La clé **anon** Supabase peut être publique : la sécurité RLS garantit que chaque compte ne voit que ses propres données.
-- La clé **Groq** est stockée seulement dans ton navigateur (localStorage), jamais dans le code ni la base. Ne l'écris pas dans le code si tu publies le site.
+- La clé **Groq** n'est jamais dans le navigateur ni dans le code : elle est dans le secret `GROQ_API_KEY` de la fonction Edge `coach` (`supabase/functions/coach`), qui vérifie le membre connecté et limite ses appels par jour (table `ai_usage`).
 
 ## Limites des plans gratuits
 - Supabase Free : un projet est mis en pause après ~7 jours sans activité (il suffit de le relancer depuis le dashboard).
-- Groq Free : limites de requêtes par minute / par jour. Si tu les atteins, passe au modèle `llama-3.1-8b-instant` dans Paramètres.
-- Si un modèle est retiré par Groq, choisis-en un autre dans Paramètres (liste à jour sur https://console.groq.com/docs/models).
+- Groq : une seule clé pour tous, donc une seule limite par minute / par jour. Au-delà, passe au plan payant Groq.
+- Si un modèle est retiré par Groq, l'app bascule seule sur un autre modèle disponible.

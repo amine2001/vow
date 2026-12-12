@@ -17,17 +17,12 @@ const cwMsg = (m, a) => m.role==='user' ? `<div class="cw-m me">${esc(m.content)
 function cwDot(){ const d = $('#coachRoot .cw-dot'); if(d) d.hidden = !(coachUnread && !coachIsOpen); }
 function coachRenderMsgs(){
   const box = $('#cwMsgs'); if(!box || coachBusy) return;
-  const name = coachName(), hasKey = !!ls.get('groq_key'), me = dispName(), h = new Date().getHours();
+  const name = coachName(), me = dispName(), h = new Date().getHours();
   $('#cwTitle').textContent = name;
   $('#cwIn').placeholder = `Demande quelque chose à ${name}…`;
-  $('#cwIn').disabled = $('#cwSend').disabled = !hasKey;
-  if($('#cwMic')) $('#cwMic').disabled = !hasKey;
   $('#cwNew').hidden = !S.chat.length;
-  box.innerHTML = !hasKey
-    ? `<div class="cw-m bot">Pour discuter avec moi, ajoute ta clé Groq gratuite dans Réglages. Ça prend 2 minutes.<div style="margin-top:10px"><button type="button" class="btn sm" data-cwgo="settings">Ouvrir Réglages</button></div></div>`
-    : S.chat.length ? S.chat.map(m => cwMsg(m)).join('')
+  box.innerHTML = S.chat.length ? S.chat.map(m => cwMsg(m)).join('')
     : `<div class="cw-m bot">Salut${me ? ' ' + esc(me) : ''} ! Tu veux qu'on avance sur quoi ${h >= 18 || h < 5 ? 'ce soir' : "aujourd'hui"} ?</div>`;
-  $$('[data-cwgo]').forEach(b => b.onclick = () => { coachOpen(false); go(b.dataset.cwgo); });
   box.scrollTop = box.scrollHeight;
 }
 function coachOpen(open){
@@ -60,7 +55,7 @@ function coachMic(){
 /* the message field grows one row at a time up to 140px, then scrolls */
 function cwGrow(){ const t = $('#cwIn'); if(!t) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; t.scrollTop = t.scrollHeight; }
 async function coachSend(text){
-  text = (text || '').trim(); if(!text || coachBusy || !ls.get('groq_key')) return;
+  text = (text || '').trim(); if(!text || coachBusy) return;
   coachBusy = true; coachLast = text;
   const box = $('#cwMsgs'), inp = $('#cwIn');
   coachRec?.abort(); inp.value = ''; cwGrow(); $('#cwSend').disabled = true;
