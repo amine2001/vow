@@ -1,6 +1,14 @@
 # Ascend — App de développement personnel (100 % gratuite)
 
-Supabase (base de données + comptes) + Groq (IA) + un seul fichier `index.html`.
+Supabase (base de données + comptes) + Groq (IA) + un site statique sans build.
+
+## Structure
+- `index.html` : landing page (lien principal), `css/landing.css`, `js/landing.js`
+- `app.html` : l'application, `css/app.css`
+- `js/app/` : le code de l'app, chargé dans l'ordre par `app.html` (config, icônes, utils, supabase, auth, onboarding, progression, shell, coach…)
+- `js/app/views/` : un fichier par page (today, planning, stats, goals, habits, journal, learn, money, focus, settings)
+
+Les scripts sont des `<script>` classiques qui partagent la même portée globale : garde l'ordre de `app.html` si tu ajoutes un fichier.
 
 ## Fonctionnalités
 - **Tableau de bord** : niveau & XP, objectifs actifs, meilleure série, minutes de focus, humeur moyenne, graphiques sur 30 jours, carte de constance sur 12 semaines (style GitHub), roue de la vie (radar), échéances, succès débloqués
@@ -28,11 +36,11 @@ Supabase (base de données + comptes) + Groq (IA) + un seul fichier `index.html`
 
 Au premier lancement : colle l'URL + la clé anon Supabase → crée ton compte → **Paramètres** → colle ta clé Groq → **Tester**.
 
-> Astuce : tu peux aussi écrire l'URL et la clé anon directement dans `CONFIG` en haut du script de `index.html`.
+> Astuce : tu peux aussi écrire l'URL et la clé anon directement dans `CONFIG` dans `js/app/config.js`.
 
 ## Sécurité
 - La clé **anon** Supabase peut être publique : la sécurité RLS garantit que chaque compte ne voit que ses propres données.
-- La clé **Groq** est stockée seulement dans ton navigateur (localStorage), jamais dans le code ni la base. Ne l'écris pas dans `index.html` si tu publies le site.
+- La clé **Groq** est stockée seulement dans ton navigateur (localStorage), jamais dans le code ni la base. Ne l'écris pas dans le code si tu publies le site.
 
 ## Limites des plans gratuits
 - Supabase Free : un projet est mis en pause après ~7 jours sans activité (il suffit de le relancer depuis le dashboard).
