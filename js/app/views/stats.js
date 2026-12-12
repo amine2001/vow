@@ -62,8 +62,9 @@ VIEWS.dashboard = () => {
 function editWheel(){
   const w = S.profile.life_wheel;
   openModal('Roue de la vie', `<p class="muted small" style="margin-top:14px">Note ta satisfaction actuelle dans chaque domaine (1 = très faible, 10 = excellent).</p>` +
-    WHEEL.map(k=>`<div class="slider"><span>${k}</span><input type="range" min="1" max="10" name="${k}" value="${w[k]||5}" oninput="this.nextElementSibling.textContent=this.value"><b class="num">${w[k]||5}</b></div>`).join(''),
+    WHEEL.map(k=>`<div class="slider"><span>${k}</span><input type="range" min="1" max="10" name="${k}" value="${w[k]||5}"><b class="num">${w[k]||5}</b></div>`).join(''),
     async f => { const lw = Object.fromEntries(Object.entries(f).map(([k,v])=>[k,+v])); await q(sb.from('profiles').update({life_wheel:lw}).eq('id',user.id)); S.profile.life_wheel = lw; toast('Roue de la vie mise à jour'); });
+  $$('.slider input').forEach(r => r.oninput = () => { r.nextElementSibling.textContent = r.value; });
 }
 
 /* ---------- Classement entre membres (table leaderboard, migration_v6.sql) ----------

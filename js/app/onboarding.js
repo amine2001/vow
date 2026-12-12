@@ -121,7 +121,8 @@ async function start(){
     const mig = /tasks|skipped|time_of_day|icon|days|column|schema cache|programs|courses|lessons|program_id|money_tx|money_recurring/i.test(e.message||'');
     $('#root').innerHTML = `<div class="auth"><div class="box">${appIcon(64)}<h2 style="font-size:24px">Base à mettre à jour</h2><p>${esc(e.message)}</p>
       <p class="small">${mig ? 'Exécute les fichiers <b>migration_v…sql</b> pas encore appliqués (le plus récent : <b>migration_v5.sql</b>) dans Supabase → SQL Editor, puis recharge la page.' : 'Vérifie que <b>supabase_schema.sql</b> a bien été exécuté dans le SQL Editor.'}</p>
-      <button class="btn gray" onclick="sb.auth.signOut()">Se déconnecter</button></div></div>`;
+      <button class="btn gray" id="mOut">Se déconnecter</button></div></div>`;
+    $('#mOut').onclick = () => sb.auth.signOut();
     return;
   }
   try { await ensureRecurring(); } catch {}

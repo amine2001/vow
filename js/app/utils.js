@@ -1,6 +1,7 @@
 /* ---------- Utils ---------- */
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
+const safeUrl = u => /^https?:\/\//i.test((u ?? '').toString().trim()) ? u.toString().trim() : '';  // blocks javascript: links
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = { get:k=>{try{return localStorage.getItem(k)}catch{return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}, del:k=>{try{localStorage.removeItem(k)}catch{}} };
 function localDate(d = new Date()){ const z = new Date(d.getTime() - d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); }
