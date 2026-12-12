@@ -55,11 +55,11 @@ const TOOLS = [
   { type:'function', function:{ name:'add_milestones', description:'Ajouter des étapes à un objectif existant.', parameters:{ type:'object', properties:{ goal_id:{type:'string'}, milestones:{type:'array', items:{type:'string'}} }, required:['goal_id','milestones'] } } },
   { type:'function', function:{ name:'complete_milestone', description:'Marquer une étape comme faite.', parameters:{ type:'object', properties:{ milestone_id:{type:'string'} }, required:['milestone_id'] } } },
   { type:'function', function:{ name:'update_goal', description:"Modifier un objectif : titre, description, pourquoi, catégorie, priorité, progression (0-100), statut (active/paused/done) ou date cible. N'envoie que les champs à changer.", parameters:{ type:'object', properties:{ goal_id:{type:'string'}, title:{type:'string'}, description:{type:'string'}, why:{type:'string'}, category:{type:'string', enum:CATS}, priority:{type:'string', enum:['haute','moyenne','basse']}, progress:{type:'integer'}, status:{type:'string', enum:['active','paused','done']}, target_date:{type:'string', description:'YYYY-MM-DD'} }, required:['goal_id'] } } },
-  { type:'function', function:{ name:'delete_goal', description:"Supprimer un objectif et ses étapes. Seulement si l'utilisateur le demande. L'app lui demande confirmation.", parameters:{ type:'object', properties:{ goal_id:{type:'string'} }, required:['goal_id'] } } },
+  { type:'function', function:{ name:'delete_goal', description:"Supprimer un objectif et ses étapes, immédiatement, quand l'utilisateur le demande.", parameters:{ type:'object', properties:{ goal_id:{type:'string'} }, required:['goal_id'] } } },
   { type:'function', function:{ name:'create_habit', description:'Créer une habitude.', parameters:{ type:'object', properties:{ name:{type:'string'}, category:{type:'string', enum:CATS}, time_of_day:{type:'string', enum:['morning','afternoon','evening','any']}, icon:{type:'string', enum:ICONS}, days:{type:'array', items:{type:'integer'}, description:'Jours planifiés, 0=dimanche … 6=samedi. Défaut : tous les jours.'} }, required:['name'] } } },
   { type:'function', function:{ name:'log_habit', description:"Cocher une habitude comme faite pour aujourd'hui (ou une date).", parameters:{ type:'object', properties:{ habit_id:{type:'string'}, date:{type:'string', description:"YYYY-MM-DD, défaut aujourd'hui"} }, required:['habit_id'] } } },
   { type:'function', function:{ name:'update_task', description:"Modifier une tâche : titre, date, heure, durée, ou la cocher / décocher. start_time vide (\"\") retire l'heure. N'envoie que les champs à changer.", parameters:{ type:'object', properties:{ task_id:{type:'string'}, title:{type:'string'}, date:{type:'string', description:'YYYY-MM-DD'}, start_time:{type:'string', description:'HH:MM, ou "" pour retirer'}, duration:{type:'integer', description:'minutes'}, done:{type:'boolean'} }, required:['task_id'] } } },
-  { type:'function', function:{ name:'delete_task', description:"Supprimer une tâche. Seulement si l'utilisateur le demande. L'app lui demande confirmation.", parameters:{ type:'object', properties:{ task_id:{type:'string'} }, required:['task_id'] } } },
+  { type:'function', function:{ name:'delete_task', description:"Supprimer une tâche, immédiatement, quand l'utilisateur le demande.", parameters:{ type:'object', properties:{ task_id:{type:'string'} }, required:['task_id'] } } },
   { type:'function', function:{ name:'create_task', description:"Ajouter une tâche au planning (timeline) de l'utilisateur, avec heure optionnelle.", parameters:{ type:'object', properties:{ title:{type:'string'}, date:{type:'string', description:"YYYY-MM-DD, défaut aujourd'hui"}, start_time:{type:'string', description:'HH:MM (optionnel)'}, duration:{type:'integer', description:'minutes, défaut 30'}, icon:{type:'string', enum:ICONS} }, required:['title'] } } },
   { type:'function', function:{ name:'complete_lesson', description:"Marquer une leçon d'une certification comme faite (utilise l'id de next_lesson).", parameters:{ type:'object', properties:{ lesson_id:{type:'string'} }, required:['lesson_id'] } } },
   { type:'function', function:{ name:'add_transaction', description:"Enregistrer une dépense ou un revenu dans la page Argent.", parameters:{ type:'object', properties:{ amount:{type:'number'}, type:{type:'string', enum:['expense','income']}, category:{type:'string', enum:[...MCATS_EXP, ...MCATS_INC].map(c=>c[0])}, note:{type:'string'}, date:{type:'string', description:"YYYY-MM-DD, défaut aujourd'hui"} }, required:['amount'] } } },
@@ -96,8 +96,13 @@ const TOOL_IMPL = {
   },
   async delete_goal(a){
     const g = S.goals.find(x=>x.id===a.goal_id); if(!g) return {error:'goal_id inconnu'};
-    if(!await ask('Supprimer cet objectif ?', `« ${g.title} » et ses étapes seront supprimés. Demandé à ${coachName()}.`)) return { error:"L'utilisateur a refusé la suppression." };
+    const ms = S.milestones.filter(m=>m.goal_id===g.id);
     await q(sb.from('goals').delete().eq('id',g.id)); S.goals = S.goals.filter(x=>x.id!==g.id); S.milestones = S.milestones.filter(m=>m.goal_id!==g.id);
+    // no confirm dialog (the user wants orders executed), but one tap restores the goal and its steps with their ids
+    toast(`Objectif « ${g.title} » supprimé`, '', { label:'Annuler', fn: async () => { try {
+      S.goals.unshift(await q(sb.from('goals').insert(g).select().single()));
+      if(ms.length) S.milestones.push(...await q(sb.from('milestones').insert(ms.map(m => ({ ...m, _busy:undefined }))).select()));
+      render(); toast('Objectif restauré'); } catch {} } });
     return { ok:true, summary:`Objectif « ${g.title} » supprimé` };
   },
   async update_task(a){
@@ -111,8 +116,8 @@ const TOOL_IMPL = {
   },
   async delete_task(a){
     const t = S.tasks.find(x=>x.id===a.task_id); if(!t) return {error:'task_id inconnu'};
-    if(!await ask('Supprimer cette tâche ?', `« ${t.title} » sera supprimée. Demandé à ${coachName()}.`)) return { error:"L'utilisateur a refusé la suppression." };
     await q(sb.from('tasks').delete().eq('id',t.id)); S.tasks = S.tasks.filter(x=>x.id!==t.id);
+    toast(`« ${t.title} » supprimée`, '', { label:'Annuler', fn: async () => { try { S.tasks.push(await q(sb.from('tasks').insert({ ...t, _busy:undefined }).select().single())); render(); toast('Tâche restaurée'); } catch {} } });
     return { ok:true, summary:`Tâche « ${t.title} » supprimée` };
   },
   async create_task(a){
@@ -161,7 +166,7 @@ Règles :
 - Réponds dans la langue de l'utilisateur (français par défaut, il peut aussi écrire en darija ou en anglais). N'utilise pas d'emojis.
 - Appuie-toi sur ses VRAIES données ci-dessous : cite ses séries, objectifs, rythme (pace) et chiffres.
 - Sois concret : prochaines actions précises, petites et datées. Réponses courtes (< 200 mots) sauf demande de plan détaillé.
-- Utilise les outils pour créer, modifier ou supprimer objectifs et tâches, et pour créer/mettre à jour étapes, habitudes et journal quand il le demande ou l'accepte. Ne supprime que sur demande explicite ; appelle directement l'outil de suppression, l'app lui demande confirmation. Si l'outil répond qu'il a refusé, n'insiste pas. Utilise les id exacts fournis. Confirme ensuite ce que tu as fait.
+- Quand il te demande une action (créer, modifier, cocher, supprimer une tâche ou un objectif, etc.), fais-la tout de suite avec l'outil, sans lui redemander la permission ni lui proposer de le faire. Ne supprime que ce qu'il demande. Utilise les id exacts fournis. Confirme ensuite en une phrase ce que tu as fait.
 - Les actions passent UNIQUEMENT par le mécanisme d'appel d'outils. N'écris jamais de JSON, de code, d'id ni de nom d'outil (comme log_habit ou add_transaction) dans ta réponse : l'utilisateur ne doit voir que des phrases normales.
 - Pour planifier sa journée, crée des tâches avec heure (create_task).
 - Planning : planning_7_jours donne pour chaque jour occupe = ses occupations (travail, cours… : il n'est PAS disponible) et libre = tout le reste de ses heures éveillées (de ${fromMin(plRhythm().w % 1440)} à ${fromMin(plRhythm().z % 1440)}) moins ses occupations et ses tâches. Un jour sans occupation est donc libre, pas indisponible. Quand il demande combien de temps il a, additionne les plages de libre. Une journée du planning va de 20:00 la veille à 20:00 ; un horaire précédé d'une date est sur ce jour-là (ex. la nuit). Pour proposer des créneaux, appelle find_free_slots puis propose les horaires obtenus ; s'il accepte, crée les tâches avec create_task. Ne propose jamais un horaire pendant une occupation, une tâche ou son sommeil.
