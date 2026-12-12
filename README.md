@@ -3,6 +3,8 @@
 Supabase (base de données + comptes) + Groq (IA) + un site statique sans build.
 
 ## Structure
+Seul le dossier `public/` est mis en ligne (Render → Publish Directory = `public`). Les migrations SQL, l'extension et les outils restent hors ligne. Les chemins ci-dessous sont dans `public/`.
+
 - `index.html` : landing page (lien principal), `css/landing.css`, `js/landing.js`
 - `app.html` : l'application, `css/app.css`
 - `js/app/` : le code de l'app, chargé dans l'ordre par `app.html` (config, icônes, utils, supabase, auth, onboarding, progression, shell, coach…)
@@ -31,12 +33,12 @@ Les scripts sont des `<script>` classiques qui partagent la même portée global
 1. Crée un compte sur https://console.groq.com → **API Keys** → **Create API Key** (commence par `gsk_`).
 
 ### 3. Lancer l'app
-- **En local** : dans le dossier, lance `python -m http.server 8000` puis ouvre http://localhost:8000
-- **En ligne gratuitement** : glisse le dossier sur https://app.netlify.com/drop (ou Vercel / GitHub Pages).
+- **En local** : dans le dossier `public`, lance `python -m http.server 8000` puis ouvre http://localhost:8000
+- **En ligne gratuitement** : glisse le dossier `public` sur https://app.netlify.com/drop (ou Vercel / GitHub Pages).
 
 Au premier lancement : colle l'URL + la clé anon Supabase → crée ton compte → **Paramètres** → colle ta clé Groq → **Tester**.
 
-> Astuce : tu peux aussi écrire l'URL et la clé anon directement dans `CONFIG` dans `js/app/config.js`.
+> Astuce : tu peux aussi écrire l'URL et la clé anon directement dans `CONFIG` dans `public/js/app/config.js`.
 
 ## Sécurité
 - La clé **anon** Supabase peut être publique : la sécurité RLS garantit que chaque compte ne voit que ses propres données.
