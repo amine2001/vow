@@ -51,9 +51,12 @@ const TOOLS = [
   { type:'function', function:{ name:'create_goal', description:"Créer un nouvel objectif pour l'utilisateur, avec éventuellement des étapes.", parameters:{ type:'object', properties:{ title:{type:'string'}, description:{type:'string'}, why:{type:'string'}, category:{type:'string', enum:CATS}, priority:{type:'string', enum:['haute','moyenne','basse']}, target_date:{type:'string', description:'YYYY-MM-DD'}, milestones:{type:'array', items:{type:'string'}} }, required:['title'] } } },
   { type:'function', function:{ name:'add_milestones', description:'Ajouter des étapes à un objectif existant.', parameters:{ type:'object', properties:{ goal_id:{type:'string'}, milestones:{type:'array', items:{type:'string'}} }, required:['goal_id','milestones'] } } },
   { type:'function', function:{ name:'complete_milestone', description:'Marquer une étape comme faite.', parameters:{ type:'object', properties:{ milestone_id:{type:'string'} }, required:['milestone_id'] } } },
-  { type:'function', function:{ name:'update_goal', description:"Mettre à jour la progression (0-100), le statut (active/paused/done) ou la date cible d'un objectif.", parameters:{ type:'object', properties:{ goal_id:{type:'string'}, progress:{type:'integer'}, status:{type:'string', enum:['active','paused','done']}, target_date:{type:'string'} }, required:['goal_id'] } } },
+  { type:'function', function:{ name:'update_goal', description:"Modifier un objectif : titre, description, pourquoi, catégorie, priorité, progression (0-100), statut (active/paused/done) ou date cible. N'envoie que les champs à changer.", parameters:{ type:'object', properties:{ goal_id:{type:'string'}, title:{type:'string'}, description:{type:'string'}, why:{type:'string'}, category:{type:'string', enum:CATS}, priority:{type:'string', enum:['haute','moyenne','basse']}, progress:{type:'integer'}, status:{type:'string', enum:['active','paused','done']}, target_date:{type:'string', description:'YYYY-MM-DD'} }, required:['goal_id'] } } },
+  { type:'function', function:{ name:'delete_goal', description:"Supprimer un objectif et ses étapes. Seulement si l'utilisateur le demande. L'app lui demande confirmation.", parameters:{ type:'object', properties:{ goal_id:{type:'string'} }, required:['goal_id'] } } },
   { type:'function', function:{ name:'create_habit', description:'Créer une habitude.', parameters:{ type:'object', properties:{ name:{type:'string'}, category:{type:'string', enum:CATS}, time_of_day:{type:'string', enum:['morning','afternoon','evening','any']}, icon:{type:'string', enum:ICONS}, days:{type:'array', items:{type:'integer'}, description:'Jours planifiés, 0=dimanche … 6=samedi. Défaut : tous les jours.'} }, required:['name'] } } },
   { type:'function', function:{ name:'log_habit', description:"Cocher une habitude comme faite pour aujourd'hui (ou une date).", parameters:{ type:'object', properties:{ habit_id:{type:'string'}, date:{type:'string', description:"YYYY-MM-DD, défaut aujourd'hui"} }, required:['habit_id'] } } },
+  { type:'function', function:{ name:'update_task', description:"Modifier une tâche : titre, date, heure, durée, ou la cocher / décocher. start_time vide (\"\") retire l'heure. N'envoie que les champs à changer.", parameters:{ type:'object', properties:{ task_id:{type:'string'}, title:{type:'string'}, date:{type:'string', description:'YYYY-MM-DD'}, start_time:{type:'string', description:'HH:MM, ou "" pour retirer'}, duration:{type:'integer', description:'minutes'}, done:{type:'boolean'} }, required:['task_id'] } } },
+  { type:'function', function:{ name:'delete_task', description:"Supprimer une tâche. Seulement si l'utilisateur le demande. L'app lui demande confirmation.", parameters:{ type:'object', properties:{ task_id:{type:'string'} }, required:['task_id'] } } },
   { type:'function', function:{ name:'create_task', description:"Ajouter une tâche au planning (timeline) de l'utilisateur, avec heure optionnelle.", parameters:{ type:'object', properties:{ title:{type:'string'}, date:{type:'string', description:"YYYY-MM-DD, défaut aujourd'hui"}, start_time:{type:'string', description:'HH:MM (optionnel)'}, duration:{type:'integer', description:'minutes, défaut 30'}, icon:{type:'string', enum:ICONS} }, required:['title'] } } },
   { type:'function', function:{ name:'complete_lesson', description:"Marquer une leçon d'une certification comme faite (utilise l'id de next_lesson).", parameters:{ type:'object', properties:{ lesson_id:{type:'string'} }, required:['lesson_id'] } } },
   { type:'function', function:{ name:'add_transaction', description:"Enregistrer une dépense ou un revenu dans la page Argent.", parameters:{ type:'object', properties:{ amount:{type:'number'}, type:{type:'string', enum:['expense','income']}, category:{type:'string', enum:[...MCATS_EXP, ...MCATS_INC].map(c=>c[0])}, note:{type:'string'}, date:{type:'string', description:"YYYY-MM-DD, défaut aujourd'hui"} }, required:['amount'] } } },
@@ -72,7 +75,9 @@ const TOOL_IMPL = {
   async complete_milestone(a){ const m = S.milestones.find(x=>x.id===a.milestone_id); if(!m) return {error:'milestone_id inconnu'}; if(!m.done){ Object.assign(m, await q(sb.from('milestones').update({done:true}).eq('id',m.id).select().single())); await syncProgress(m.goal_id); } return { ok:true, summary:`Étape « ${m.title} » terminée` }; },
   async update_goal(a){
     const g = S.goals.find(x=>x.id===a.goal_id); if(!g) return {error:'goal_id inconnu'};
-    const row = {}; if(a.progress!=null) row.progress = Math.max(0,Math.min(100,a.progress|0)); if(a.status) { row.status=a.status; row.completed_at = a.status==='done'?new Date().toISOString():null; } if(isDate(a.target_date)) row.target_date=a.target_date;
+    const row = {}; if(a.title?.trim()) row.title = a.title.trim().slice(0,200); if(a.description != null) row.description = a.description || null; if(a.why != null) row.why = a.why || null;
+    if(CATS.includes(a.category)) row.category = a.category; if(['haute','moyenne','basse'].includes(a.priority)) row.priority = a.priority;
+    if(a.progress!=null) row.progress = Math.max(0,Math.min(100,a.progress|0)); if(a.status) { row.status=a.status; row.completed_at = a.status==='done'?new Date().toISOString():null; } if(isDate(a.target_date)) row.target_date=a.target_date;
     if(!Object.keys(row).length) return {error:'rien à mettre à jour'};
     Object.assign(g, await q(sb.from('goals').update(row).eq('id',g.id).select().single())); return { ok:true, summary:`Objectif « ${g.title} » mis à jour` };
   },
@@ -85,6 +90,27 @@ const TOOL_IMPL = {
     const h = habitById(a.habit_id); if(!h) return {error:'habit_id inconnu'}; const d = isDate(a.date)?a.date:localDate();
     if(!isDone(h.id,d)){ const ex = logOf(h.id,d); if(ex){ await q(sb.from('habit_logs').delete().eq('id',ex.id)); S.logs = S.logs.filter(l=>l!==ex); } S.logs.push(await q(sb.from('habit_logs').insert({habit_id:h.id, log_date:d}).select('id,habit_id,log_date,skipped,created_at').single())); logsChanged(); }
     return { ok:true, summary:`« ${h.name} » cochée (${d})` };
+  },
+  async delete_goal(a){
+    const g = S.goals.find(x=>x.id===a.goal_id); if(!g) return {error:'goal_id inconnu'};
+    if(!await ask('Supprimer cet objectif ?', `« ${g.title} » et ses étapes seront supprimés. Demandé à ${coachName()}.`)) return { error:"L'utilisateur a refusé la suppression." };
+    await q(sb.from('goals').delete().eq('id',g.id)); S.goals = S.goals.filter(x=>x.id!==g.id); S.milestones = S.milestones.filter(m=>m.goal_id!==g.id);
+    return { ok:true, summary:`Objectif « ${g.title} » supprimé` };
+  },
+  async update_task(a){
+    const t = S.tasks.find(x=>x.id===a.task_id); if(!t) return {error:'task_id inconnu'};
+    const row = {}; if(a.title?.trim()) row.title = a.title.trim().slice(0,200); if(isDate(a.date)) row.task_date = a.date;
+    if(a.start_time === '') row.start_time = null; else if(/^\d{1,2}:\d{2}$/.test(a.start_time||'')) row.start_time = a.start_time.padStart(5,'0');
+    if(a.duration) row.duration = Math.max(5,Math.min(600,a.duration|0)); if(typeof a.done === 'boolean') row.done = a.done;
+    if(!Object.keys(row).length) return {error:'rien à mettre à jour'};
+    Object.assign(t, await q(sb.from('tasks').update(row).eq('id',t.id).select().single()));
+    return { ok:true, summary:`Tâche « ${t.title} » modifiée` };
+  },
+  async delete_task(a){
+    const t = S.tasks.find(x=>x.id===a.task_id); if(!t) return {error:'task_id inconnu'};
+    if(!await ask('Supprimer cette tâche ?', `« ${t.title} » sera supprimée. Demandé à ${coachName()}.`)) return { error:"L'utilisateur a refusé la suppression." };
+    await q(sb.from('tasks').delete().eq('id',t.id)); S.tasks = S.tasks.filter(x=>x.id!==t.id);
+    return { ok:true, summary:`Tâche « ${t.title} » supprimée` };
   },
   async create_task(a){
     const st = /^\d{1,2}:\d{2}$/.test(a.start_time||'') ? a.start_time.padStart(5,'0') : null;
@@ -109,8 +135,9 @@ function snapshot(){
     date: today, weekday: DOWS[dow(today)], level: levelInfo(),
     goals: S.goals.filter(g=>g.status!=='done' || (g.completed_at||'')>=addDays(today,-30)).map(g=>({ id:g.id, title:g.title, category:g.category, priority:g.priority, status:g.status, progress:goalProgress(g), pace:pace(g)?.label, target_date:g.target_date, why:g.why, milestones:goalMs(g.id).map(m=>({id:m.id,title:m.title,done:m.done})) })),
     habits: activeHabits().map(h=>({ id:h.id, name:h.name, time_of_day:h.time_of_day, days:hDays(h), streak:streak(h.id), best:bestStreak(h.id), done_today:isDone(h.id), rate_30d:rate(h) })),
-    tasks_today: S.tasks.filter(t=>t.task_date===today).map(t=>({title:t.title,start:fmtTime(t.start_time),duration:t.duration,done:t.done})),
-    overdue_tasks: S.tasks.filter(t=>t.task_date<today && !t.done).length,
+    tasks_today: S.tasks.filter(t=>t.task_date===today).map(t=>({id:t.id,title:t.title,start:fmtTime(t.start_time),duration:t.duration,done:t.done})),
+    tasks_next_7_days: S.tasks.filter(t=>t.task_date>today && t.task_date<=addDays(today,7)).slice(0,40).map(t=>({id:t.id,date:t.task_date,title:t.title,start:fmtTime(t.start_time),duration:t.duration,done:t.done})),
+    overdue_tasks: S.tasks.filter(t=>t.task_date<today && !t.done).slice(0,20).map(t=>({id:t.id,date:t.task_date,title:t.title})),
     journal_last7: S.journal.filter(j=>j.entry_date>=addDays(today,-6)).map(j=>({date:j.entry_date,mood:j.mood,energy:j.energy,note:(j.content||'').slice(0,200)})),
     certifications: S.programs.filter(p=>p.status!=='done').map(p=>{ const s = progStats(p); return { id:p.id, title:p.title, provider:p.provider, progress_pct:s.pct, lessons_done:s.doneCount, lessons_total:s.count, minutes_left:s.left, minutes_this_week:s.weekMin, weekly_goal_minutes:p.weekly_minutes, target_date:p.target_date, pace:s.pace?.label, estimated_finish:s.eta, next_lesson: s.next ? { id:s.next.id, title:s.next.title, kind:s.next.kind, minutes:s.next.minutes, where:lessonWhere(s.next) } : null }; }),
     money_this_month: (() => { const ym = today.slice(0,7), s = monthStats(ym), db = dailyBudget(ym), sv = savingsInfo(); return { currency:currency(),
@@ -131,7 +158,7 @@ Règles :
 - Réponds dans la langue de l'utilisateur (français par défaut, il peut aussi écrire en darija ou en anglais). N'utilise pas d'emojis.
 - Appuie-toi sur ses VRAIES données ci-dessous : cite ses séries, objectifs, rythme (pace) et chiffres.
 - Sois concret : prochaines actions précises, petites et datées. Réponses courtes (< 200 mots) sauf demande de plan détaillé.
-- Utilise les outils pour créer/mettre à jour objectifs, étapes, habitudes, tâches du planning et journal quand il le demande ou l'accepte. Utilise les id exacts fournis. Confirme ensuite ce que tu as fait.
+- Utilise les outils pour créer, modifier ou supprimer objectifs et tâches, et pour créer/mettre à jour étapes, habitudes et journal quand il le demande ou l'accepte. Ne supprime que sur demande explicite ; appelle directement l'outil de suppression, l'app lui demande confirmation. Si l'outil répond qu'il a refusé, n'insiste pas. Utilise les id exacts fournis. Confirme ensuite ce que tu as fait.
 - Les actions passent UNIQUEMENT par le mécanisme d'appel d'outils. N'écris jamais de JSON, de code, d'id ni de nom d'outil (comme log_habit ou add_transaction) dans ta réponse : l'utilisateur ne doit voir que des phrases normales.
 - Pour planifier sa journée, crée des tâches avec heure (create_task).
 - Planning : planning_7_jours donne pour chaque jour occupe = ses occupations (travail, cours… : il n'est PAS disponible) et libre = tout le reste de ses heures éveillées (de ${fromMin(plRhythm().w % 1440)} à ${fromMin(plRhythm().z % 1440)}) moins ses occupations et ses tâches. Un jour sans occupation est donc libre, pas indisponible. Quand il demande combien de temps il a, additionne les plages de libre. Une journée du planning va de 20:00 la veille à 20:00 ; un horaire précédé d'une date est sur ce jour-là (ex. la nuit). Pour proposer des créneaux, appelle find_free_slots puis propose les horaires obtenus ; s'il accepte, crée les tâches avec create_task. Ne propose jamais un horaire pendant une occupation, une tâche ou son sommeil.
