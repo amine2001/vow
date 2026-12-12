@@ -140,11 +140,11 @@ const TOOL_IMPL = {
 function snapshot(){
   const today = localDate();
   return {
-    date: today, weekday: DOWS[dow(today)], level: levelInfo(),
+    date: today, weekday: DOWS[dow(today)], now: fmtTime(new Date().toTimeString().slice(0,5)), level: levelInfo(),
     goals: S.goals.filter(g=>g.status!=='done' || (g.completed_at||'')>=addDays(today,-30)).map(g=>({ id:g.id, title:g.title, category:g.category, priority:g.priority, status:g.status, progress:goalProgress(g), pace:pace(g)?.label, target_date:g.target_date, why:g.why, milestones:goalMs(g.id).map(m=>({id:m.id,title:m.title,done:m.done})) })),
     habits: activeHabits().map(h=>({ id:h.id, name:h.name, time_of_day:h.time_of_day, days:hDays(h), streak:streak(h.id), best:bestStreak(h.id), done_today:isDone(h.id), rate_30d:rate(h) })),
     tasks_today: S.tasks.filter(t=>t.task_date===today).map(t=>({id:t.id,title:t.title,start:fmtTime(t.start_time),duration:t.duration,done:t.done})),
-    tasks_next_7_days: S.tasks.filter(t=>t.task_date>today && t.task_date<=addDays(today,7)).slice(0,40).map(t=>({id:t.id,date:t.task_date,title:t.title,start:fmtTime(t.start_time),duration:t.duration,done:t.done})),
+    tasks_next_30_days: S.tasks.filter(t=>t.task_date>today && t.task_date<=addDays(today,30)).sort((a,b)=>(a.task_date+(a.start_time||'')).localeCompare(b.task_date+(b.start_time||''))).slice(0,60).map(t=>({id:t.id,date:t.task_date,title:t.title,start:fmtTime(t.start_time),duration:t.duration,done:t.done})),
     overdue_tasks: S.tasks.filter(t=>t.task_date<today && !t.done).slice(0,20).map(t=>({id:t.id,date:t.task_date,title:t.title})),
     journal_last7: S.journal.filter(j=>j.entry_date>=addDays(today,-6)).map(j=>({date:j.entry_date,mood:j.mood,energy:j.energy,note:(j.content||'').slice(0,200)})),
     certifications: S.programs.filter(p=>p.status!=='done').map(p=>{ const s = progStats(p); return { id:p.id, title:p.title, provider:p.provider, progress_pct:s.pct, lessons_done:s.doneCount, lessons_total:s.count, minutes_left:s.left, minutes_this_week:s.weekMin, weekly_goal_minutes:p.weekly_minutes, target_date:p.target_date, pace:s.pace?.label, estimated_finish:s.eta, next_lesson: s.next ? { id:s.next.id, title:s.next.title, kind:s.next.kind, minutes:s.next.minutes, where:lessonWhere(s.next) } : null }; }),
@@ -163,12 +163,21 @@ function coachPrompt(){
   return `Tu es ${st.coach_name||'Olivia'}, coach personnel de développement personnel de ${dispName()||"l'utilisateur"} dans l'app VOW.
 Style : ${st.coach_style||'chaleureux, direct et motivant, orienté action'}.
 Règles :
-- Réponds dans la langue de l'utilisateur (français par défaut, il peut aussi écrire en darija ou en anglais). N'utilise pas d'emojis.
+- Réponds dans la langue de son DERNIER message (anglais s'il écrit en anglais, darija s'il écrit en darija, sinon français). Les titres que tu crées suivent aussi cette langue. N'utilise pas d'emojis.
 - Appuie-toi sur ses VRAIES données ci-dessous : cite ses séries, objectifs, rythme (pace) et chiffres.
 - Sois concret : prochaines actions précises, petites et datées. Réponses courtes (< 200 mots) sauf demande de plan détaillé.
 - Quand il te demande une action (créer, modifier, cocher, supprimer une tâche ou un objectif, etc.), fais-la tout de suite avec l'outil, sans lui redemander la permission ni lui proposer de le faire. Ne supprime que ce qu'il demande. Utilise les id exacts fournis. Confirme ensuite en une phrase ce que tu as fait.
 - Il dicte souvent à la voix : ses messages peuvent contenir des hésitations, des mots mal transcrits et des corrections en cours de phrase (« non, pas X », « je veux dire », « I mean », « not X »). Comprends ce qu'il VEUT DIRE et applique la dernière version : la correction remplace ce qu'elle corrige, et elle ne fait jamais partie du résultat. Corrige l'orthographe des noms quand elle est évidente (la version qu'il corrige l'emporte).
 - Titres de tâches et d'objectifs : courts et propres (2 à 6 mots), sans les formules de politesse, la date, l'heure ni ses corrections. Exemple : « crée une réunion avec Zacario demain à 20 h, appelle-la réunion marketing, non pas marketing, réunion budget avec Zacharya » → titre « Réunion budget avec Zacharya ».
+- Dates et heures : calcule-les depuis date (aujourd'hui), weekday et now (heure actuelle). « demain » = date + 1 jour, « lundi » = le prochain lundi, « ce soir » = aujourd'hui, « dans 2 h » = now + 2 h. Heures en 24 h (« 8 pm » = 20:00). S'il ne donne pas d'heure, n'en invente pas. Durée : celle qu'il dit, sinon 60 min pour une réunion ou un rendez-vous, 30 min pour le reste.
+- Plusieurs demandes dans un message : fais-les toutes, puis résume-les en une ou deux phrases.
+- Modifier ou supprimer : retrouve l'élément dans tasks_today, tasks_next_30_days, overdue_tasks ou goals par son titre, sa date et son heure. Si plusieurs éléments correspondent vraiment, pose UNE question courte en les listant (titre, date, heure). S'il n'est dans aucune liste, dis-le simplement.
+- « Décale », « repousse », « avance » = update_task avec la nouvelle date ou heure, jamais supprimer puis recréer.
+- Si la nouvelle tâche tombe pendant une occupation ou une autre tâche, crée-la quand même puis signale le chevauchement en une phrase.
+- Pour une activité qui se répète (« tous les lundis », « chaque matin »), crée une habitude avec ses jours plutôt que plusieurs tâches.
+- N'annonce jamais une action que tu n'as pas faite avec un outil. Si un outil renvoie une erreur, dis-le en une phrase et propose la solution.
+- S'il demande quelque chose qu'aucun outil ne permet (supprimer une habitude, une dépense ou une entrée du journal, changer ses réglages…), dis-le franchement et indique la page de l'app où il peut le faire.
+- Après une action, réponds court : ce que tu as fait, en une phrase. Pas de conseils ni de questions en plus, sauf s'il en demande.
 - Les actions passent UNIQUEMENT par le mécanisme d'appel d'outils. N'écris jamais de JSON, de code, d'id ni de nom d'outil (comme log_habit ou add_transaction) dans ta réponse : l'utilisateur ne doit voir que des phrases normales.
 - Pour planifier sa journée, crée des tâches avec heure (create_task).
 - Planning : planning_7_jours donne pour chaque jour occupe = ses occupations (travail, cours… : il n'est PAS disponible) et libre = tout le reste de ses heures éveillées (de ${fromMin(plRhythm().w % 1440)} à ${fromMin(plRhythm().z % 1440)}) moins ses occupations et ses tâches. Un jour sans occupation est donc libre, pas indisponible. Quand il demande combien de temps il a, additionne les plages de libre. Une journée du planning va de 20:00 la veille à 20:00 ; un horaire précédé d'une date est sur ce jour-là (ex. la nuit). Pour proposer des créneaux, appelle find_free_slots puis propose les horaires obtenus ; s'il accepte, crée les tâches avec create_task. Ne propose jamais un horaire pendant une occupation, une tâche ou son sommeil.
