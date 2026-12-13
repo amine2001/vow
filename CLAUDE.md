@@ -15,7 +15,7 @@ Personal-discipline web app (French UI): tasks, weekly planning, habits, goals, 
 - One page = one file in `public/js/app/views/`, registered as `VIEWS.<name> = () => {...}`, which writes `#main`.
 - Olivia: `coach-agent.js` (tools `TOOLS`/`TOOL_IMPL`, data `snapshot()`, system prompt `coachPrompt()`), `coach-chat.js` (chat UI, voice input).
 - Database: `supabase_schema.sql` (covers up to v5) then `migration_v6.sql` … `migration_v9.sql`, run by hand in the Supabase SQL Editor. `verify_migrations.sql` (migrations, RLS) and `verify_policies.sql` (policies, function rights) check the live state read-only; both were clean on 2026-12-13. Never assume a migration has been run.
-- Only `public/` is meant to be online. Old files from root-publish deploys were served by Render until a "Clear build cache & deploy" on 2026-12-13 (DOCUMENTATION.md §13); re-check if they reappear. `Ascend-devperso/devperso/` is a snapshot of the original app, the root `index.html` an obsolete redirect: do not edit, move or delete them without the owner's decision.
+- Only `public/` is meant to be online. Old files from root-publish deploys were served by Render until a "Clear build cache & deploy" on 2026-12-13 (DOCUMENTATION.md §13); re-check if they reappear. The original app snapshot (`Ascend-devperso/devperso/`) and the root redirect `index.html` were removed on 2026-12-13; both remain in git history.
 
 ## Commands
 - Run locally: `cd public && python -m http.server 8000`, then open http://localhost:8000/app.html (uses the real Supabase project).
