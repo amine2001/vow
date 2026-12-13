@@ -45,6 +45,7 @@ CDN (jsDelivr): supabase-js 2.120.0, Chart.js 4.4.1, pinned with SRI hashes
 | `public/landing/img/`, `public/brand/` | yes | Images, app icons |
 | `supabase_schema.sql`, `migration_v2.sql` … `migration_v9.sql` | no* | Database setup (§6, §11) |
 | `verify_migrations.sql` | no* | Read-only check of the live database state (§11) |
+| `verify_policies.sql` | no | Read-only check of RLS, policies and function rights (§11) |
 | `supabase/functions/coach/index.ts` | no (deployed to Supabase) | AI relay (§8) |
 | `emails/confirm-signup.html` | no* | Sign-up email template, pasted into Supabase |
 | `ascend-sync/` | no* | Chrome extension (Manifest V3) that imports Coursera programs |
@@ -53,7 +54,7 @@ CDN (jsDelivr): supabase-js 2.120.0, Chart.js 4.4.1, pinned with SRI hashes
 | `index.html` (root) | no | Temporary redirect to `public/`, from before Render published `public` |
 | `Ascend-devperso/devperso/` | no* | Snapshot of the original single-file app ("Ascend"), first commit |
 
-\* See §13: files that existed when Render still published the repository root remain reachable on the live site.
+\* Was reachable on the live site from old root-publish deploys until the 2026-12-13 cleanup; now 404 (§13).
 
 ## 4. Front end
 
@@ -229,7 +230,7 @@ The mic uses the browser's speech recognition (Chrome, Edge, Safari; hidden in F
 - **New installation**: run `supabase_schema.sql` (contains everything up to v5), then `migration_v6.sql` to `migration_v9.sql` in order. Running v2–v5 again is harmless.
 - **Existing installation**: run only the migrations not yet applied, in order.
 - **Rules for new migrations**: a new file `migration_vN.sql`; additive only (`create … if not exists`, `add column if not exists`, `drop policy if exists` before `create policy`); never drop tables or delete rows; enable RLS and grants for every new table; revoke execute on internal functions; test the SQL before running it.
-- **Checking the live state without changing anything**: run `verify_migrations.sql` in the SQL Editor. It only reads the catalog and returns one row per expected object (`ok = true/false`), grouped by migration, plus the RLS status of every table. A `false` line tells you which migration is missing.
+- **Checking the live state without changing anything**: run `verify_migrations.sql` in the SQL Editor. It only reads the catalog and returns one row per expected object (`ok = true/false`), grouped by migration, plus the RLS status of every table. A `false` line tells you which migration is missing. `verify_policies.sql`, also read-only, checks RLS, the owner-only policies of the 19 tables and function execute rights; each row is `OK`, `MISSING`, `REVIEW` or `INFO` (the three `vow_stamp_*` trigger functions are `INFO` by design). Run both after each migration.
 
 ## 12. Security
 
@@ -242,9 +243,8 @@ The mic uses the browser's speech recognition (Chrome, Edge, Safari; hidden in F
 
 ## 13. Known limitations and technical debt
 
-- **Old files served by Render (resolved 2026-12-13)**: after the switch to `public/`, Render kept serving 134 files from earlier root-publish deploys (`.claude/`, `ascend-sync/`, SQL files, `README.md`, `DESIGN.md`, `landing.html`, `Ascend-devperso/devperso/`…). A secret scan of those copies found no secrets. Fixed by "Clear build cache & deploy" on 2026-12-13: all 134 paths now return 404; the 52 files of `public/` return 200, unchanged. If files outside `public/` ever reappear online, do the same and re-check.
-- **Live database security, checked 2026-12-13** with `verify_policies.sql` (read-only): RLS on, owner-only policies and expected function rights on all 19 tables, no REVIEW or MISSING row. Re-run it after each migration.
-- `landing.html`, the root `index.html`, `Ascend-devperso/supabase/` and `Ascend-devperso/devperso/` are no longer served; whether to keep them is the owner's decision.
+- **Old files served by Render (resolved 2026-12-13)**: after the switch to `public/`, Render kept serving 134 files from earlier root-publish deploys (`.claude/`, `ascend-sync/`, SQL files, `README.md`, `DESIGN.md`, `landing.html`, `Ascend-devperso/devperso/`…). A secret scan of those copies found no secrets. Fixed by "Clear build cache & deploy" on 2026-12-13: all 134 paths now return 404; the 52 files of `public/` return 200, unchanged. Re-checked after the next deploy (commit 7bb169b, live 2026-12-13 02:32 UTC): still 134 × 404, `public/` files byte-identical, no JS or CSP error on `app.html`. If files outside `public/` ever reappear online, do the same and re-check.
+- `landing.html` (empty, untracked), the root `index.html`, `Ascend-devperso/supabase/` (untracked Supabase CLI cache) and `Ascend-devperso/devperso/` are not served; whether to keep them is the owner's decision.
 - No automated tests, linter or type checks. Verification is manual.
 - Global-scope scripts depend on load order.
 - `PRODUCT.md` and `.impeccable/surfaces/landing-html.md` still refer to `landing.html`, now `public/index.html`.
@@ -257,7 +257,8 @@ The mic uses the browser's speech recognition (Chrome, Edge, Safari; hidden in F
 
 ## 14. Unknowns
 
-- Which migrations are applied in the live database (run `verify_migrations.sql`).
+- Which migrations are applied in the live database (run `verify_migrations.sql`; output not yet recorded).
+- Whether the live RLS policies and function rights match the expected configuration (run `verify_policies.sql`; output not yet recorded).
 - Supabase Auth settings (CAPTCHA, password rules, rate limits), Brevo domain authentication, Render headers.
 - The version of the `coach` function currently deployed (the repo has the latest; deploys are manual).
 - Free-tier quotas of Supabase, Brevo and Groq at the current date; check each dashboard.
