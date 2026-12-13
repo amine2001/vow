@@ -1,116 +1,191 @@
 # VOW — Technical documentation
 
-VOW is a personal-discipline web app: daily tasks and habits, a weekly planning, goals, certifications, money, journal, focus timer, a fair leaderboard and an AI coach (Olivia). It is a static site (no build step) backed by Supabase, with Groq for the AI.
+Central technical and functional reference. Everything here was checked against the code on 2026-12-13. Items that could not be verified are marked **Unknown**. Instructions for Claude Code live in `CLAUDE.md`; product positioning in `PRODUCT.md`; the design system in `DESIGN.md`.
 
 - Live site: https://vow-unlf.onrender.com (landing) and https://vow-unlf.onrender.com/app.html (app)
-- Repository: https://github.com/amine2001/vow (branch `main`, auto-deployed by Render)
+- Repository: https://github.com/amine2001/vow, branch `main`
 
 ---
 
-## 1. Architecture
+## 1. Overview and objectives
+
+VOW is a personal-discipline app, in French, for people who want to keep their commitments. It brings together daily tasks and routines, a weekly planning, habits, SMART goals, online certifications, a budget, a journal, a focus timer and a "Discipline" tracker, plus an AI coach called Olivia that can act on the user's data.
+
+Product commitments that shape the code (from `PRODUCT.md`):
+- **Fair leaderboard**: the most consistent person wins, not the one who logs the most. Scores are computed by the server, with daily caps.
+- **All-in-one**: one place for the day, the week, goals and money.
+- **No fake evidence**: no invented testimonials or numbers.
+
+## 2. Architecture
 
 ```
-Browser (public/)                 Supabase                          Groq
-─────────────────                 ────────                          ────
+Browser (public/)                    Supabase project ieuniombabjkoinwhroj          Groq
+─────────────────                    ─────────────────────────────────────          ────
 index.html  landing page
-app.html    the app  ───────────▶ Auth (email + password, OTP code)
-  js/app/*.js         ───────────▶ Postgres + Row Level Security
-                      ───────────▶ Edge Function "coach" ─────────▶ Chat models + model list
-                                     (holds GROQ_API_KEY)
-                                   SMTP: Brevo (sign-up codes)
+app.html    the app ───────────────▶ Auth: email + password, 6-digit code (OTP)
+  js/app/*.js ─────────────────────▶ Postgres + Row Level Security, RPC functions
+              ─────────────────────▶ Edge Function "coach" ────────────────────────▶ chat models, model list
+                                       (secret GROQ_API_KEY, daily cap)
+                                     SMTP: Brevo (sign-up codes)
+CDN (jsDelivr): supabase-js 2.120.0, Chart.js 4.4.1, pinned with SRI hashes
 ```
 
-- **Render** only serves the files in `public/`. No server code runs there.
-- **All app logic runs in the browser.** Data goes straight from the browser to Supabase; each user can only read and write their own rows (RLS).
-- **The Groq key never reaches the browser.** The app calls the `coach` Edge Function, which checks the signed-in user, counts their daily calls and forwards the request to Groq.
+- There is **no application server**. Render serves static files; all logic runs in the browser.
+- The browser talks to Supabase directly with the user's session. Access control is done by **RLS** in Postgres, not by the client.
+- Groq is reached **only** through the `coach` Edge Function, so the key never reaches the browser.
+- No build step, no package manager, no framework, no test suite, no linter.
 
-## 2. Repository layout
+## 3. Repository layout
 
-| Path | Online? | What it is |
+| Path | Served? | Purpose |
 |---|---|---|
-| `public/index.html`, `public/css/landing.css`, `public/js/landing.js` | yes | Landing page |
-| `public/app.html`, `public/css/app.css` | yes | The app shell and styles |
-| `public/js/app/*.js` | yes | App code (see §3) |
-| `public/js/app/views/*.js` | yes | One file per page |
-| `public/landing/img/`, `public/brand/` | yes | Images and icons |
-| `supabase_schema.sql`, `migration_v2.sql` … `migration_v9.sql` | no | Database setup, run in order |
-| `supabase/functions/coach/index.ts` | no (deployed to Supabase) | AI relay Edge Function |
-| `emails/confirm-signup.html` | no | Sign-up email template (paste into Supabase) |
-| `ascend-sync/` | no | Chrome extension that imports Coursera programs |
-| `PRODUCT.md`, `DESIGN.md` | no | Product brief and design system |
-| `index.html` (repo root) | no | Temporary redirect to `public/`; delete once Render publishes `public` |
+| `public/index.html`, `public/css/landing.css`, `public/js/landing.js` | yes | Landing page (English by default, French via `data-fr` attributes) |
+| `public/app.html`, `public/css/app.css` | yes | App shell and styles |
+| `public/js/app/` | yes | App code (§4) |
+| `public/landing/img/`, `public/brand/` | yes | Images, app icons |
+| `supabase_schema.sql`, `migration_v2.sql` … `migration_v9.sql` | no* | Database setup (§6, §11) |
+| `verify_migrations.sql` | no* | Read-only check of the live database state (§11) |
+| `supabase/functions/coach/index.ts` | no (deployed to Supabase) | AI relay (§8) |
+| `emails/confirm-signup.html` | no* | Sign-up email template, pasted into Supabase |
+| `ascend-sync/` | no* | Chrome extension (Manifest V3) that imports Coursera programs |
+| `design-demos/` | no* | Static design explorations |
+| `.claude/skills/`, `.impeccable/` | no* | Design tooling for Claude Code (Impeccable, Emil Kowalski skills) |
+| `index.html` (root) | no | Temporary redirect to `public/`, from before Render published `public` |
+| `Ascend-devperso/devperso/` | no* | Snapshot of the original single-file app ("Ascend"), first commit |
 
-## 3. App code (`public/js/app/`)
+\* See §13: files that existed when Render still published the repository root remain reachable on the live site.
 
-The files are classic `<script>` tags that share one global scope. **`app.html` loads them in a fixed order; keep that order when adding a file.**
+## 4. Front end
 
-| File | Role |
+### 4.1 Script loading order
+
+`public/app.html` loads, in this order: supabase-js and Chart.js (CDN), then
+
+```
+config → icons → utils → supabase → auth → onboarding → progress → shell →
+views/today → views/stats → views/goals → views/habits → views/journal → views/learn →
+views/money → views/focus → coach-agent → views/planning → coach-chat → views/settings → boot
+```
+
+They are classic scripts sharing **one global scope**. A function declared in a later file can be called at run time, but not at load time. Top-level code runs only in `boot.js` (`boot()`), after everything is loaded. **Keep this order** when adding files.
+
+### 4.2 Files
+
+| File | Responsibility |
 |---|---|
-| `config.js` | Supabase URL and publishable key, default AI model |
-| `icons.js` | Line icon set, `ic(name, size, stroke)` |
-| `utils.js` | `$`, `$$`, `esc`, `safeUrl`, `md`, dates, `toast` |
-| `supabase.js` | Client, data loading, profile |
-| `auth.js` | Login, detailed sign-up, email code (OTP) |
-| `onboarding.js` | First-run questionnaire, app start (`start()`) |
-| `progress.js` | Habit logic, streaks, goal progress, XP and ranks |
-| `shell.js` | Sidebar, navigation, modals, `ask()` confirm dialog |
-| `views/today.js` | Aujourd'hui: tasks, routines, quick add |
-| `views/planning.js` | Weekly planning (occupations and free time) |
-| `views/stats.js` | Statistics and leaderboard |
-| `views/goals.js`, `views/habits.js`, `views/journal.js` | Goals, habits, journal |
-| `views/learn.js` | Certifications (programs, courses, lessons) |
-| `views/money.js` | Budget, expenses, income, fixed charges |
-| `views/focus.js` | Focus timer and Discipline page |
-| `views/settings.js` | Profile, coach name and style, theme, export |
-| `coach-agent.js` | Olivia: Groq calls, tools, context, system prompt |
-| `coach-chat.js` | Chat bubble, voice input, message rendering |
-| `boot.js` | Day-change refresh, starts the app |
+| `config.js` | `CONFIG`: Supabase URL, publishable key (public by design), default AI model |
+| `icons.js` | Line icon set `I` and `ic(name, size, stroke)` |
+| `utils.js` | `$`, `$$`, `esc`, `safeUrl`, `md` (safe mini-markdown), dates (`localDate`, `addDays`, `toMin`, `fromMin`, `fmtTime`), `toast` |
+| `supabase.js` | `q()` query wrapper (toasts and throws on error), `boot()`, auth state listener |
+| `auth.js` | Login, detailed sign-up (name, country, birth date, gender), OTP code screen, resend countdown, error messages |
+| `onboarding.js` | `obState()`, onboarding questionnaire, `loadAll()`, `start()` |
+| `progress.js` | Habit schedules, skips, streaks; goal progress and pace; client XP mirror; ranks; badges |
+| `shell.js` | Sidebar and tabs, `render()`, modals and sheets, `ask()` confirm dialog, icon picker |
+| `views/*.js` | One page each, registered as `VIEWS.<name> = () => {...}` rendering into `#main` |
+| `coach-agent.js` | Groq calls through the `coach` function, model fallback, tools, `snapshot()`, `coachPrompt()`, `runAgent()` |
+| `coach-chat.js` | Chat bubble and panel, message rendering, voice input, sending |
+| `boot.js` | Minute timer (day change, refresh of Aujourd'hui), timer resume, calls `boot()` |
 
-Shared state lives in `S` (tasks, goals, habits, logs…), the signed-in user in `user`, the Supabase client in `sb`.
+### 4.3 State and data access
 
-## 4. Database
+- `S` holds all user data in memory: `profile`, `goals`, `milestones`, `habits`, `logs`, `tasks`, `journal`, `focus`, `programs`, `courses`, `lessons`, `money`, `recurring`, `chat`, `rhythm` (wake and sleep times).
+- `loadAll()` reads 14 tables at start (`profiles`, `goals`, `milestones`, `habits`, `habit_logs`, `journal_entries`, `focus_sessions`, `ai_messages` (last 200), `tasks`, `programs`, `courses`, `lessons`, `money_tx`, `money_recurring`).
+- Writes follow one pattern: `await q(sb.from(table).insert|update|delete(...).select().single())`, then update `S`, then `render()`.
+- Navigation uses the URL hash with French routes (`#aujourdhui`, `#planning`, `#statistiques`, `#argent`, `#reglages`…), mapped in `shell.js` (`ROUTES`, `ROUTE_ALIASES`).
+- Local browser storage (`ls`) keeps UI preferences only: theme, timer, chosen model `groq_model`, some toggles.
 
-Run in Supabase → SQL Editor, in this order: `supabase_schema.sql`, then `migration_v2.sql` to `migration_v9.sql`. Every migration is additive (it never deletes data) and safe to re-run.
+### 4.4 Rendering and security conventions
 
-| Migration | Adds |
-|---|---|
-| `supabase_schema.sql` | `profiles`, `goals`, `milestones`, `habits`, `habit_logs`, `journal_entries`, `focus_sessions`, `ai_messages` (+ later tables, consolidated) |
-| v2 | Habit icons, routines, days, skips; `tasks` |
-| v3 | `programs`, `courses`, `lessons` (certifications) |
-| v4 | Coursera ids for the Ascend Sync extension (no duplicates) |
-| v5 | `money_tx`, `money_recurring` |
-| v6 | `leaderboard` |
-| v7 | Server-side XP and regularity (`vow_my_stats`, `refresh_my_score`), server-stamped `done_at`, `urge_logs` |
-| v8 | `member_info` (name, country, birth date, gender), `onboarding`; trigger `vow_new_member` copies sign-up data |
-| v9 | `ai_usage` + `vow_ai_hit()`: per-user daily AI call counter |
+- HTML is built with template strings and `innerHTML`. Every user value goes through `esc()`; links through `esc(safeUrl(url))`.
+- The Content-Security-Policy `<meta>` of both pages forbids inline scripts and `on*=` attributes: events are bound in JS after rendering.
+- Inline `style=""` attributes are allowed (`style-src 'unsafe-inline'`).
 
-**Security rules:** every user table has RLS with `auth.uid() = user_id`. The leaderboard is readable by all members, but only the server functions write scores. Internal functions (`vow_xp`, `vow_regularity`, `vow_new_member`) cannot be called by users.
+## 5. Features and business rules
 
-The weekly planning is stored in `profiles.settings.planning` (one week of blocks per Monday).
+| Page | View | Main rules |
+|---|---|---|
+| Aujourd'hui | `today` | Tasks and habits of the day grouped by moment (matin, après-midi, soir); one "À faire maintenant" item; quick-add field parses a task ("Réunion 14h 1h") or money ("45 dh café", "+3000 salaire"); overdue tasks can be moved to today |
+| Planning | `planning` | Week grid. Green blocks are **occupations**. Free time = waking hours (onboarding wake/sleep, default 7:00–23:00) − occupations − timed tasks. A column runs 20:00 the evening before → 20:00. Tasks during an occupation are flagged. Stored in `profiles.settings.planning` |
+| Statistiques | `dashboard` | KPIs, charts (Chart.js), life wheel, badges, leaderboard |
+| Objectifs | `goals` | SMART goals with milestones; progress = share of milestones done; pace vs target date |
+| Habitudes | `habits` | Days of the week, moment of day, check-in, skip, streak and best streak, archive |
+| Journal | `journal` | Mood, energy, gratitude, text; AI analysis of the last 14 days |
+| Formations | `learn` | Programs → courses → lessons; weekly minutes target; pace; Coursera import via `ascend-sync` (dedup by `external_id`) |
+| Argent | `money` | Expenses, income, fixed charges; month balance, remaining budget, daily budget, savings |
+| Focus | `focus` | Pomodoro timer (focus/break), sessions saved to `focus_sessions`, optionally linked to a program |
+| Discipline | `nofap` | Urge logging (`urge_logs`) and streak |
+| Réglages | `settings` | Profile name, coach name and style, focus goal, theme, life wheel, JSON export, logout |
 
-## 5. Setting up a new environment
+### Points, ranks and leaderboard
+- XP is computed **on the server** by `vow_xp()` (migration v7), per day, with caps: habits 10 pts (max 5/day), tasks 15 (max 4/day, at least 15 min, done within ±1 day of their date), focus 1/min (max 120/day, 180 per session), urges 10 (max 3/day), journal 5 (1/day), milestones 20 (max 2/day), lessons 10 (max 3/day); 250 per day in total; +100 for a goal completed at least 7 days after creation (once per week).
+- Completion dates (`done_at`, `completed_at`, `created_at`) are stamped by triggers with the server clock, so they cannot be back-dated.
+- **Regularity** (`vow_regularity`) = commitments kept / commitments due this week (scheduled habits + planned tasks; today counts only what is done).
+- `refresh_my_score()` writes the user's own leaderboard row. Users can read all rows and delete their own (leave), but cannot write scores.
+- `progress.js` holds a client copy of the XP rules for instant display; the server value is the reference.
 
-1. **Supabase project**: run the SQL files (§4).
-2. **Auth → Providers → Email**: email + password on, "Confirm email" on.
-3. **Auth → Email Templates → Confirm signup**: subject `Ton code VOW : {{ .Token }}`, body = `emails/confirm-signup.html`. The `{{ .Token }}` placeholder is the 6-digit code.
-4. **Auth → SMTP** (Brevo): host `smtp-relay.brevo.com`, port `587`, username = the Brevo SMTP login (`…@smtp-brevo.com`, not your name), password = a Brevo SMTP key (`xsmtpsib-…`), sender = an address verified in Brevo.
-5. **Auth → URL Configuration**: Site URL `https://vow-unlf.onrender.com`, add `https://vow-unlf.onrender.com/app.html` to Redirect URLs.
-6. **Edge Function secrets** (Edge Functions → Secrets): `GROQ_API_KEY` = your Groq key; optional `COACH_DAILY_LIMIT` (default 150).
-7. **Deploy the function**, from the repository root (the folder that contains `supabase/`):
-   ```
-   npx supabase login
-   npx supabase functions deploy coach --no-verify-jwt --remote=ieuniombabjkoinwhroj
-   ```
-   `--no-verify-jwt` is intended: the function verifies the user itself with `auth.getUser()`.
-8. **Render** (Static Site): Publish Directory = `public`. Optional headers on `/*`: `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`.
+## 6. Database
 
-To run locally: `cd public && python -m http.server 8000`, then open http://localhost:8000/app.html.
+### 6.1 Tables
 
-## 6. Olivia, the AI coach
+| Table | Key columns | Added in |
+|---|---|---|
+| `profiles` | `id` (= auth user), `display_name`, `life_wheel`, `settings` (JSON: coach, focus goal, planning) | schema |
+| `goals` | `title`, `description`, `why`, `category`, `priority`, `target_date`, `progress`, `status`, `completed_at` | schema |
+| `milestones` | `goal_id`, `title`, `done`, `position`, `done_at` (v7) | schema |
+| `habits` | `name`, `category`, `color`, `archived`, `icon`, `time_of_day`, `days` (v2) | schema |
+| `habit_logs` | `habit_id`, `log_date`, `skipped` (v2) | schema |
+| `journal_entries` | `entry_date`, `mood`, `energy`, `gratitude`, `content` | schema |
+| `focus_sessions` | `minutes`, `label`, `program_id` (v3) | schema |
+| `ai_messages` | `role`, `content` | schema |
+| `tasks` | `title`, `task_date`, `start_time`, `duration`, `done`, `icon`, `color`, `done_at` (v7) | v2 |
+| `programs`, `courses`, `lessons` | certifications; `external_id` on courses and lessons (v4) | v3 |
+| `money_tx`, `money_recurring` | transactions, fixed charges | v5 |
+| `leaderboard` | `display_name`, `xp`, `week_xp`, `kept`, `commitments`, `regularity` | v6, v7 |
+| `urge_logs` | `created_at` | v7 |
+| `member_info` | `first_name`, `last_name`, `country` (ISO 2), `birth_date`, `gender` | v8 |
+| `onboarding` | `focus_areas`, `main_obstacle`, `discipline_level`, `wake_time`, `sleep_time`, `main_goal`, `heard_from`, `skipped` | v8 |
+| `ai_usage` | `(user_id, day)`, `calls` | v9 |
 
-**Flow:** the chat sends the conversation, a system prompt and a JSON snapshot of the user's data to the `coach` function, which forwards it to Groq. When the model calls a tool, the browser runs it with the user's own permissions and sends the result back, up to a few rounds.
+All user tables have `user_id` referencing `auth.users` with `on delete cascade` (`profiles` uses `id`).
 
-**Tools** (`TOOLS` / `TOOL_IMPL` in `coach-agent.js`):
+### 6.2 Server functions and triggers
+
+| Name | Type | Purpose | Callable by users |
+|---|---|---|---|
+| `vow_stamp_done`, `vow_stamp_goal`, `vow_stamp_created` | triggers (v7) | Server-side completion and creation dates | no |
+| `vow_xp`, `vow_regularity` | security definer (v7) | Scoring internals | no (execute revoked) |
+| `vow_my_stats(tz)` | security definer (v7) | The caller's XP and regularity | yes |
+| `refresh_my_score(tz, name)` | security definer (v7) | Upsert the caller's leaderboard row | yes |
+| `vow_new_member` | trigger on `auth.users` (v8) | Copies sign-up metadata into `member_info`; errors never block sign-up | no |
+| `vow_ai_hit()` | security definer (v9) | Increments and returns the caller's AI calls today (UTC) | yes (only affects own counter) |
+
+### 6.3 Row Level Security
+
+- Every user table: RLS on, policy `own_rows` (or `own_profile`) with `auth.uid() = user_id` for all operations, grants to `authenticated` only.
+- `leaderboard`: everyone signed in can read; only the server functions write; users can delete their own row.
+- `ai_usage`: users can read their own rows; only `vow_ai_hit()` writes.
+- `member_info`, `onboarding`: select, insert, update own rows (no delete grant).
+
+## 7. Authentication and onboarding workflow
+
+1. **Sign-up** (`auth.js`): first name, last name, country, birth date, gender, email, password (6 characters minimum) → `signUp` with this data as user metadata. An existing email is detected (empty `identities`).
+2. **Email code**: Supabase sends a 6-digit code through Brevo SMTP using `emails/confirm-signup.html` (`{{ .Token }}`). The user types it; `verifyOtp` with type `email`, falling back to `signup`. Resend allowed every 60 s.
+3. **Trigger** `vow_new_member` stores the metadata in `member_info`.
+4. **`start()`**: `obState()` makes sure `member_info` exists and the profile has a display name. If the `onboarding` row is missing, the questionnaire runs (steps: identity if incomplete, focus areas, obstacle, level, rhythm, goal, source; "Passer" saves `skipped`). The goal answer can create a `goals` row.
+5. **App**: `loadAll()`, shell, page render, timer resume.
+
+If the v8 tables are missing, `obState()` returns null and the app starts without onboarding.
+
+## 8. Olivia (AI coach)
+
+### 8.1 Request flow
+1. `coachSend()` (chat) → `runAgent()` builds: system prompt `coachPrompt()` + JSON `snapshot()` of the user's data, the last 8 chat messages, the new message.
+2. `groq()` posts `{ body }` to `https://<project>.supabase.co/functions/v1/coach` with the user's access token.
+3. The function: rejects non-POST, checks `GROQ_API_KEY`, verifies the user with `auth.getUser()`, rejects bodies over 300 KB, calls `vow_ai_hit()` and refuses above `COACH_DAILY_LIMIT` (default 150) with `429 daily_limit`, forwards only `model`, `messages`, `temperature` (0–1), `max_tokens` (≤ 1500), `tools`, `response_format` to Groq.
+4. If the model calls tools, the browser runs them with the user's own permissions and loops, up to 6 rounds.
+5. The user message and reply are saved in `ai_messages`; tool results appear as green confirmation lines.
+
+### 8.2 Tools
 
 | Area | Tools |
 |---|---|
@@ -119,52 +194,72 @@ To run locally: `cd public && python -m http.server 8000`, then open http://loca
 | Habits | `create_habit`, `log_habit` |
 | Other | `complete_lesson`, `add_transaction`, `add_journal_entry` |
 
-- Requests are executed immediately, without confirmation. Deletions show a toast with an **Annuler** button that restores the item.
-- The snapshot includes today's date, weekday and current time, tasks for today, the next 30 days and overdue ones (with ids), goals, habits, journal, certifications, money and the planning.
-- The prompt (`coachPrompt()`) covers: reply in the language of the last message, understand dictated corrections, short clean titles, relative dates and default durations, moving a task means editing it, recurring activity means a habit, never claim an action that did not run.
-- Not available to Olivia: deleting or editing habits, expenses and journal entries; tasks more than 30 days ahead.
+Requests are executed immediately; deletions show an undo toast. Olivia cannot edit or delete habits, money entries or journal entries, and only sees tasks from today, the next 30 days and overdue ones.
 
-**Models:** the default is `CONFIG.DEFAULT_MODEL`. If Groq retires a model, the app picks another one from the live model list and remembers it in the browser (`groq_model`). On a rate limit it tries a backup model, then waits and retries if the wait is under a minute.
+### 8.3 Prompt rules (in `coachPrompt()`)
+Reply in the language of the last message; act without asking; understand dictated corrections; short clean titles; relative dates from `date`, `weekday`, `now`; default durations (meeting 60 min, else 30); moving = editing; recurring activity = habit; never claim an action that did not run; money figures only from `money_this_month` with fixed definitions; planning semantics as in §5.
 
-**Daily limit:** each Groq call counts in `ai_usage`. Above `COACH_DAILY_LIMIT` the function answers `429 daily_limit` and the chat shows "limite du jour atteinte"; the app does not retry. One message can use 1 to 4 calls when tools run.
+### 8.4 Models
+Default `CONFIG.DEFAULT_MODEL` (`openai/gpt-oss-120b`). If Groq reports the model as missing or retired, the app fetches the model list through the function, picks a replacement by preference and remembers it in the browser. On a Groq rate limit it tries a backup model, then waits and retries if the wait is under 60 s. Daily-limit errors are shown without retrying.
 
-**Voice input:** the mic button uses the browser's speech recognition (Chrome, Edge, Safari; hidden in Firefox). Text fills the field as you speak, the send button hides while listening, and 6 seconds of silence sends the message. Tapping the mic stops without sending. A possible upgrade is Groq Whisper through the `coach` function (better with mixed French, Darija and English).
+### 8.5 Voice input
+The mic uses the browser's speech recognition (Chrome, Edge, Safari; hidden in Firefox). The text field grows while you speak, the send button hides, 6 s of silence sends the message, tapping the mic stops without sending.
 
-## 7. Planning model
+## 9. External services
 
-- Green blocks in Planning are **occupations** (work, classes…). Free time = waking hours − occupations − timed tasks.
-- Waking hours come from the onboarding (`wake_time`, `sleep_time`), 7:00–23:00 by default. Sleep is hatched in the grid.
-- A planning column runs from 20:00 the evening before to 20:00, so late evenings appear with the next day.
-- A task placed during an occupation is flagged "pendant une occupation".
+| Service | Use | Configuration location |
+|---|---|---|
+| Supabase | Auth, database, Edge Function | Supabase dashboard; URL and publishable key in `config.js` and `ascend-sync/background.js` |
+| Groq | Chat models | Secret `GROQ_API_KEY` on Supabase (not Render) |
+| Brevo | SMTP for sign-up codes | Supabase → Auth → SMTP |
+| jsDelivr | supabase-js, Chart.js | `public/app.html` (versions pinned, SRI) |
+| Google Fonts | Inter, Space Grotesk | `<link>` in both pages |
+| Render | Static hosting | Render dashboard (Publish Directory `public`) |
+| Coursera | Source for the `ascend-sync` extension | Extension host permissions |
 
-## 8. Security summary
+## 10. Deployment
 
-- No secrets in the repository or its history. The Supabase key in `config.js` is the public publishable key.
-- RLS on every table; the leaderboard is written only by server functions.
-- All user text is escaped before display (`esc`); links must be `http(s)` (`safeUrl`).
-- Content-Security-Policy in both pages: scripts only from the site and jsDelivr; the app may connect only to its Supabase project.
-- CDN scripts pinned with integrity hashes: supabase-js 2.120.0, Chart.js 4.4.1. To upgrade, change the version and recompute the `sha384` hash.
-- Login uses a bearer token, not cookies, so CSRF does not apply; queries go through the Supabase client, so SQL injection does not apply.
-- Still recommended: CAPTCHA and leaked-password protection in Supabase Auth, the Render headers (§5), a privacy page and account deletion (birth date, country and gender are stored).
+- **Site**: pushing to `main` on GitHub triggers a Render deploy of `public/` (1–2 minutes). Responses are cached by the CDN for up to 5 minutes; users may need Ctrl+F5.
+- **Edge Function**: from the repository root, `npx supabase login` once, then `npx supabase functions deploy coach --no-verify-jwt --remote=ieuniombabjkoinwhroj`. Secrets (`GROQ_API_KEY`, optional `COACH_DAILY_LIMIT`) are set in Supabase → Edge Functions → Secrets and apply without redeploy.
+- **Database**: migrations are run by hand (§11).
+- **Recommended Render headers** on `/*` (status **Unknown**, not verifiable from the repo): `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`.
 
-## 9. Troubleshooting
+## 11. Database migration procedure
 
-| Symptom | Cause and fix |
-|---|---|
-| "Anonymous sign-ins are disabled" | Sign-up sent with an empty email; the form now validates first |
-| "L'e-mail n'a pas pu partir" / SMTP `535` | Wrong Brevo SMTP login or key in Supabase → Auth → SMTP |
-| Email has a link instead of a code | The template still uses `{{ .ConfirmationURL }}`; paste `emails/confirm-signup.html` |
-| "GROQ_API_KEY manquante" | The secret is missing in Supabase Edge Functions → Secrets (Render env vars are not used) |
-| Deploy: "Entrypoint path does not exist" | Command run from the wrong folder; run it from the repository root |
-| New feature not visible | Browser cache: reload with Ctrl + F5 |
-| Olivia repeats an old answer | She rereads the chat history; click "Nouvelle conversation" |
-| Site 404 after a Render change | Publish Directory must be exactly `public` |
+- **New installation**: run `supabase_schema.sql` (contains everything up to v5), then `migration_v6.sql` to `migration_v9.sql` in order. Running v2–v5 again is harmless.
+- **Existing installation**: run only the migrations not yet applied, in order.
+- **Rules for new migrations**: a new file `migration_vN.sql`; additive only (`create … if not exists`, `add column if not exists`, `drop policy if exists` before `create policy`); never drop tables or delete rows; enable RLS and grants for every new table; revoke execute on internal functions; test the SQL before running it.
+- **Checking the live state without changing anything**: run `verify_migrations.sql` in the SQL Editor. It only reads the catalog and returns one row per expected object (`ok = true/false`), grouped by migration, plus the RLS status of every table. A `false` line tells you which migration is missing.
 
-## 10. Free-tier limits
+## 12. Security
 
-- **Supabase Free:** 50,000 monthly active users, 500 MB database, about 5 GB egress; the project pauses after 7 days without activity; no automatic backups.
-- **Brevo Free:** 300 emails per day, so at most about 300 sign-ups per day.
-- **Groq Free:** requests per minute and per day are shared by all users, since there is one key. Check https://console.groq.com/settings/limits.
-- **Render Static Site:** does not sleep; bandwidth is the only limit.
+- No secrets in the repository or its history (checked). The Supabase key in `config.js` is the publishable key, meant to be public.
+- RLS on every table; scores and completion dates are server-side.
+- Output escaping (`esc`), `http(s)`-only links (`safeUrl`), CSP on both pages, SRI on CDN scripts.
+- Login uses a bearer token in local storage, not cookies, so CSRF does not apply. Queries go through the Supabase client with typed parameters, so SQL injection does not apply.
+- The Groq key is a server secret; each user's AI use is capped per day.
+- **Unknown** (dashboard settings): CAPTCHA, password policy and leaked-password protection in Supabase Auth; Render headers; Brevo sender-domain authentication.
 
-Figures change over time; check each dashboard.
+## 13. Known limitations and technical debt
+
+- **Old files still served**: Render keeps serving files from deploys made when it published the repository root. Checked on 2026-12-13: `/supabase_schema.sql`, `/migration_v8.sql`, `/README.md`, `/DESIGN.md`, `/landing.html` and `/Ascend-devperso/devperso/index.html` return 200, while files added later (`/migration_v9.sql`, `/CLAUDE.md`) return 404. The app itself is served from `public/` correctly. Cause and fix: **Unknown**; a "Clear build cache & deploy" in Render, then re-checking, is the first thing to try.
+- No automated tests, linter or type checks. Verification is manual.
+- Global-scope scripts depend on load order.
+- `PRODUCT.md` and `.impeccable/surfaces/landing-html.md` still refer to `landing.html`, now `public/index.html`.
+- No privacy page and no account deletion, while birth date, country and gender are stored.
+- Users who entered a Groq key before v9 still have it in their browser storage (unused, not deleted).
+- Voice input depends on the browser (none in Firefox; weak with mixed French/Darija/English).
+- The AI daily cap counts days in UTC.
+- Olivia's limits listed in §8.2.
+- The project URL and key are hard-coded in two places (`config.js`, `ascend-sync/background.js`).
+
+## 14. Unknowns
+
+- Which migrations are applied in the live database (run `verify_migrations.sql`).
+- Supabase Auth settings (CAPTCHA, password rules, rate limits), Brevo domain authentication, Render headers.
+- The version of the `coach` function currently deployed (the repo has the latest; deploys are manual).
+- Free-tier quotas of Supabase, Brevo and Groq at the current date; check each dashboard.
+
+## 15. Maintaining this document
+
+Update the relevant section in the same commit as any change to: a table, policy or server function (§6, §11); a file's role or the script order (§4); a page's business rules (§5); Olivia's tools, prompt or limits (§8); deployment or secrets (§9, §10); a security rule (§12). Mark anything not implemented or not verified as such.

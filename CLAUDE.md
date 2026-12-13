@@ -14,8 +14,8 @@ Personal-discipline web app (French UI): tasks, weekly planning, habits, goals, 
 - `public/js/app/*.js` are classic `<script>` tags sharing one global scope (`S` state, `user`, `sb`, `$`, `$$`, `esc`, `ic`, `toast`, `openModal`, `ask`, `render`). **Load order in `app.html` matters**: a file can only use at load time what earlier files declared. Add new files in the right place.
 - One page = one file in `public/js/app/views/`, registered as `VIEWS.<name> = () => {...}`, which writes `#main`.
 - Olivia: `coach-agent.js` (tools `TOOLS`/`TOOL_IMPL`, data `snapshot()`, system prompt `coachPrompt()`), `coach-chat.js` (chat UI, voice input).
-- Database: `supabase_schema.sql` then `migration_v2.sql` … `migration_v9.sql`, run by hand in the Supabase SQL Editor.
-- Not online: repo root (SQL, `supabase/`, `ascend-sync/` Chrome extension, `emails/`, `design-demos/`). `Ascend-devperso/devperso/` is an old copy of the app: do not edit it.
+- Database: `supabase_schema.sql` (covers up to v5) then `migration_v6.sql` … `migration_v9.sql`, run by hand in the Supabase SQL Editor. `verify_migrations.sql` checks the live state read-only. Never assume a migration has been run.
+- Only `public/` is meant to be online. Files from deploys made before the switch to `public` are still served by Render (DOCUMENTATION.md §13). `Ascend-devperso/devperso/` is a snapshot of the original app, the root `index.html` an obsolete redirect, `landing.html` an empty untracked file: do not edit, move or delete them without the owner's decision.
 
 ## Commands
 - Run locally: `cd public && python -m http.server 8000`, then open http://localhost:8000/app.html (uses the real Supabase project).
@@ -46,4 +46,9 @@ Personal-discipline web app (French UI): tasks, weekly planning, habits, goals, 
 - No test suite exists, so verify changes yourself: `node --check`, then load the page (local server + browser) and check for console errors, in both themes for UI changes. Say plainly what was and was not tested.
 - Database changes: test the SQL before handing it over; the owner runs migrations by hand, so give the file path and the order.
 - Reply in the owner's language (usually French). Explain trade-offs briefly; ask only questions that change what you build.
-- Ask before pushing when a deploy depends on a dashboard setting (Render, Supabase), so the live site never breaks.
+- Pushing to `main` deploys the site: get the owner's permission before pushing, deploying the function or touching any dashboard. Never run migrations or write to the production database yourself.
+
+## Documentation
+- Read the relevant section of `DOCUMENTATION.md` before changing a feature.
+- In the same commit, update `DOCUMENTATION.md` when a change alters documented behaviour, schema, tools, deployment or security (its §15 lists the triggers). Update this file only when a permanent rule or constraint changes.
+- Document only what is implemented and verified; mark the rest as unknown. Never say a document was updated unless it was.
