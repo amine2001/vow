@@ -242,7 +242,9 @@ The mic uses the browser's speech recognition (Chrome, Edge, Safari; hidden in F
 
 ## 13. Known limitations and technical debt
 
-- **Old files still served**: Render keeps serving files from deploys made when it published the repository root. Checked on 2026-12-13: `/supabase_schema.sql`, `/migration_v8.sql`, `/README.md`, `/DESIGN.md`, `/landing.html` and `/Ascend-devperso/devperso/index.html` return 200, while files added later (`/migration_v9.sql`, `/CLAUDE.md`) return 404. The app itself is served from `public/` correctly. Cause and fix: **Unknown**; a "Clear build cache & deploy" in Render, then re-checking, is the first thing to try.
+- **Old files served by Render (resolved 2026-12-13)**: after the switch to `public/`, Render kept serving 134 files from earlier root-publish deploys (`.claude/`, `ascend-sync/`, SQL files, `README.md`, `DESIGN.md`, `landing.html`, `Ascend-devperso/devperso/`…). A secret scan of those copies found no secrets. Fixed by "Clear build cache & deploy" on 2026-12-13: all 134 paths now return 404; the 52 files of `public/` return 200, unchanged. If files outside `public/` ever reappear online, do the same and re-check.
+- **Live database security, checked 2026-12-13** with `verify_policies.sql` (read-only): RLS on, owner-only policies and expected function rights on all 19 tables, no REVIEW or MISSING row. Re-run it after each migration.
+- `landing.html`, the root `index.html`, `Ascend-devperso/supabase/` and `Ascend-devperso/devperso/` are no longer served; whether to keep them is the owner's decision.
 - No automated tests, linter or type checks. Verification is manual.
 - Global-scope scripts depend on load order.
 - `PRODUCT.md` and `.impeccable/surfaces/landing-html.md` still refer to `landing.html`, now `public/index.html`.
