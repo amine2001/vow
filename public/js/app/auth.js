@@ -6,7 +6,8 @@ let countryCache = null;
 function countryList(){
   if(countryCache) return countryCache;
   let dn; try { dn = new Intl.DisplayNames(['fr'], { type:'region', fallback:'none' }); } catch { return countryCache = COUNTRY_TOP.map(c => [c, c]); }
-  const skip = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AC', 'CP', 'DG', 'EA', 'IC', 'TA', 'CQ']), out = [];
+  // skip groupings and old codes that repeat a current country's name (FX = France, UK = Royaume-Uni, SU = Russie…)
+  const skip = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AC', 'CP', 'DG', 'EA', 'IC', 'TA', 'CQ', 'AN', 'BU', 'CS', 'DD', 'DY', 'FX', 'HV', 'NH', 'RH', 'SU', 'TP', 'UK', 'VD', 'YD', 'YU', 'ZR']), out = [];
   for(let i = 65; i < 91; i++) for(let j = 65; j < 91; j++){
     const c = String.fromCharCode(i, j); if(skip.has(c)) continue;
     let n; try { n = dn.of(c); } catch { n = null; }
@@ -167,6 +168,9 @@ function authSignup(){
   $('#seye').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true';
     b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); b.innerHTML = I19(on ? 'eye' : 'eyeoff'); $('#sp').type = on ? 'text' : 'password'; };
   $$('.soc').forEach(b => b.onclick = () => toast(`La connexion avec ${b.dataset.n} arrive bientôt. Utilise ton e-mail pour l'instant.`));
+  // Chrome opens the country list upward when the field sits low; scroll first so it opens below (CSS keeps it there).
+  const room = () => { const r = $('#sc').getBoundingClientRect(), need = 300 - (innerHeight - r.bottom); if(need > 0) scrollBy({ top:need, behavior:'instant' }); };
+  $('#sc').addEventListener('pointerdown', room); $('#sc').addEventListener('keydown', e => { if([' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) room(); });
   $('#sf').focus();
   const dateErr = msg => { openDate(true); return fieldErr('sbd', msg); };
   $('#asign').onsubmit = e => { e.preventDefault();

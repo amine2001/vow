@@ -499,6 +499,11 @@ body .auth.sky .appicon{background:#0E0F12;color:#F4F7EE;--accent:#C6F432}
   .sky .grow .lbl{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){.sky .box.glass,.sky .wpan{animation:none}}
+/* Country list: always open below the whole field, as wide as it, shrinking to the room left (no flip upward). */
+@supports (appearance:base-select){
+  .sky .fld:has(select){anchor-name:--vow-country}
+  .sky select::picker(select){position-anchor:--vow-country;position-area:none;position-try-fallbacks:none;inset:auto;top:calc(anchor(bottom) + 6px);left:anchor(left);bottom:8px;width:anchor-size(width);height:fit-content;max-height:340px;margin:0;background:#14200f;border-color:rgba(225,255,140,.2)}
+}
 .btn[aria-busy=true]{opacity:.6;cursor:progress}
 .otp-in{font-family:var(--head);font-size:28px!important;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.35em;text-align:center;padding:16px!important}
 .otp-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
