@@ -108,39 +108,75 @@ function bindWheels(){
     sync();
   });
 }
+/* Sign-up screen: green storm sky drawn in SVG (fractal noise, 3 masked cloud layers, low lime glow) behind a glass card. */
+const SKY_LAYERS = [
+  [1, '0 0 0 0 .043  0 0 0 0 .102  0 0 0 0 .031  2.4 0 0 0 -.75', 3, [[0, '#fff'], [.5, '#000']]],
+  [2, '0 0 0 0 .184  0 0 0 0 .290  0 0 0 0 .071  2.4 0 0 0 -.85', 11, [[.12, '#000'], [.5, '#fff'], [.85, '#000']]],
+  [3, '1.04 0 0 0 .166  .99 0 0 0 .307  .78 0 0 0 -.069  2.6 0 0 0 -.95', 23, [[.45, '#000'], [1, '#fff']]],
+];
+const SKY = `<svg class="sky-bg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071105"/><stop offset=".55" stop-color="#1b2d0b"/><stop offset="1" stop-color="#4f6c17"/></linearGradient>
+  <radialGradient id="skyR" cx=".5" cy=".92" r=".5"><stop offset="0" stop-color="#e4ff7a" stop-opacity=".5"/><stop offset="1" stop-color="#e4ff7a" stop-opacity="0"/></radialGradient>
+  ${SKY_LAYERS.map(([n, m, seed, stops]) => `<filter id="skyF${n}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.002 0.0055" numOctaves="6" seed="${seed}"/><feColorMatrix values="${m}"/></filter>
+  <linearGradient id="skyL${n}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>
+  <mask id="skyM${n}"><rect width="1600" height="1000" fill="url(#skyL${n})"/></mask>`).join('')}
+  </defs><rect width="1600" height="1000" fill="url(#skyG)"/>${SKY_LAYERS.map(([n]) => `<rect width="1600" height="1000" filter="url(#skyF${n})" mask="url(#skyM${n})"/>`).join('')}<rect width="1600" height="1000" fill="url(#skyR)"/></svg>`;
+const SOCIAL = {
+  Google:'<path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.19-1.79 4.13-1.15 1.15-2.93 2.4-6.05 2.4-4.83 0-8.6-3.89-8.6-8.72s3.77-8.72 8.6-8.72c2.6 0 4.51 1.03 5.91 2.35l2.31-2.31C18.75 1.44 16.13 0 12.48 0 5.87 0 .31 5.39.31 12s5.56 12 12.17 12c3.57 0 6.27-1.17 8.37-3.36 2.16-2.16 2.84-5.21 2.84-7.67 0-.76-.05-1.47-.17-2.05H12.48z"/>',
+  Facebook:'<path d="M9.1 23.69v-7.98H6.63v-3.67H9.1v-1.58c0-4.09 1.85-5.98 5.86-5.98.4 0 .96.04 1.47.1.41.05.81.11 1.14.2v3.32a8.6 8.6 0 0 0-.65-.03 26.8 26.8 0 0 0-.73-.01c-.71 0-1.26.1-1.68.31-.28.14-.51.35-.68.62-.26.42-.37 1-.37 1.75v1.3h3.92l-.39 2.1-.29 1.56h-3.24v8.25C19.4 23.24 24 18.18 24 12.04 24 5.42 18.63.04 12 .04S0 5.42 0 12.04c0 5.63 3.87 10.35 9.1 11.65z"/>',
+  Apple:'<path d="M12.15 6.9c-.95 0-2.41-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.21 3.09 3.79 3.04 1.52-.07 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.33 1.66-3.42-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.68 1.09-4.61 1.09zm3.38-3.07c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.81-3.53 1.82-.78.9-1.45 2.34-1.27 3.71 1.34.1 2.72-.69 3.56-1.7z"/>',
+};
 function authSignup(){
-  const d = signupDraft;
-  $('#root').innerHTML = `<div class="auth"><div class="box wide">
-    ${appIcon(56)}
-    <h2>Créer ton compte</h2>
-    <p>Quelques infos pour personnaliser VOW. Elles restent privées.</p>
+  const d = signupDraft, I19 = n => ic(n, 19, 1.7);
+  const fld = (id, icon, ph, attrs) => `<label class="fld">${icon ? I19(icon) : ''}<span class="sr">${ph}</span><input id="${id}" placeholder="${ph}" ${attrs}></label>`;
+  $('#root').innerHTML = `<div class="auth sky">${SKY}
+  <header class="sky-top"><span class="sky-brand">${appIcon(40)}<span>VOW</span></span><button type="button" class="sky-link" id="slog">J'ai déjà un compte</button></header>
+  <section class="box glass" aria-labelledby="sT">
+    ${appIcon(68)}
+    <h2 id="sT">Créer ton compte</h2>
+    <p>Organise ta journée, ton argent et ton sport, et garde le cap sur tes promesses.</p>
     <form id="asign" class="af" novalidate>
       <div class="row2">
-        <div><label for="sf">Prénom</label><input id="sf" autocomplete="given-name" maxlength="40" value="${esc(d.first_name || '')}" required></div>
-        <div><label for="sl">Nom <span class="opt">(facultatif)</span></label><input id="sl" autocomplete="family-name" maxlength="60" value="${esc(d.last_name || '')}"></div>
+        ${fld('sf', 'user', 'Prénom', `autocomplete="given-name" maxlength="40" required value="${esc(d.first_name || '')}"`)}
+        ${fld('sl', '', 'Nom (facultatif)', `autocomplete="family-name" maxlength="60" value="${esc(d.last_name || '')}"`)}
       </div>
-      <div><label for="sc">Pays</label><select id="sc" autocomplete="country" required>${countryOptions(d.country ?? guessCountry())}</select></div>
-      <div>${dateWheel('sbd', 'Date de naissance', d.birth_date)}</div>
-      <div><span class="lbl" id="sgl">Genre <span class="opt">(facultatif)</span></span><div class="gpick" role="group" aria-labelledby="sgl">${[['homme', 'male', 'Homme'], ['femme', 'female', 'Femme']].map(([v, i, t]) => `<button type="button" class="gbtn" data-g="${v}" aria-label="${t}" aria-pressed="${d.gender === v}">${ic(i, 22, 2)}</button>`).join('')}</div></div>
-      <div><label for="se">Adresse e-mail</label><input id="se" type="email" autocomplete="email" value="${esc(d.email || '')}" required></div>
-      <div><label for="sp">Mot de passe <span class="opt">(6 caractères minimum)</span></label><input id="sp" type="password" autocomplete="new-password" minlength="6" required></div>
-      <button class="btn" id="sgo" style="margin-top:6px">Recevoir mon code</button>
-      <button class="tlink" type="button" id="sback">J'ai déjà un compte</button>
+      <div class="row2">
+        <label class="fld">${I19('globe')}<span class="sr">Pays</span><select id="sc" autocomplete="country" required>${countryOptions(d.country ?? guessCountry())}</select></label>
+        <button type="button" class="fld fbtn" id="sbdb" aria-expanded="false" aria-controls="sbdp">${I19('calendar')}<span class="sr">Date de naissance :</span><span id="sbdt"></span></button>
+      </div>
+      <div class="wpan" id="sbdp" hidden>${dateWheel('sbd', 'Date de naissance', d.birth_date)}</div>
+      <div class="grow" role="group" aria-labelledby="sgl"><span class="lbl" id="sgl">Genre <span class="opt">(facultatif)</span></span>${[['homme', 'male', 'Homme'], ['femme', 'female', 'Femme']].map(([v, i, t]) => `<button type="button" class="gbtn" data-g="${v}" aria-pressed="${d.gender === v}">${ic(i, 18, 1.8)}<span>${t}</span></button>`).join('')}</div>
+      ${fld('se', 'mail', 'Adresse e-mail', `type="email" autocomplete="email" required value="${esc(d.email || '')}"`)}
+      <label class="fld">${I19('lock')}<span class="sr">Mot de passe</span><input id="sp" type="password" placeholder="Mot de passe (6+ caractères)" autocomplete="new-password" minlength="6" required><button type="button" class="eye" id="seye" aria-label="Afficher le mot de passe" aria-pressed="false">${I19('eyeoff')}</button></label>
+      <button class="btn cta" id="sgo">Recevoir mon code</button>
+      <p class="sky-or">ou continuer avec</p>
+      <div class="socials">${Object.entries(SOCIAL).map(([n, p]) => `<button type="button" class="soc" data-n="${n}" aria-label="Continuer avec ${n}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${p}</svg></button>`).join('')}</div>
+      <p class="sky-foot">Déjà membre ? <button type="button" class="sky-in" id="sback">J'ai déjà un compte</button></p>
     </form>
-  </div></div>`;
-  const read = () => Object.assign(signupDraft, { first_name:$('#sf').value.trim(), last_name:$('#sl').value.trim(), country:$('#sc').value, birth_date:$('#sbd').value, gender:$('.gbtn[aria-pressed=true]')?.dataset.g || '', email:$('#se').value.trim() });
-  $('#sback').onclick = () => { read(); authEmail = signupDraft.email; renderAuth('login'); };
-  bindWheels();
+  </section></div>`;
+  const w = $('#sbd'), pan = $('#sbdp'), db = $('#sbdb'), dt = $('#sbdt');
+  const bd = () => w.value ?? w.dataset.val;
+  const showDate = () => { const v = bd(); dt.textContent = v ? v.split('-').reverse().join('/') : 'jj/mm/aaaa'; dt.classList.toggle('ph', !v); };
+  let bound = false;
+  const openDate = (open = pan.hidden) => { pan.hidden = !open; db.setAttribute('aria-expanded', open); if(open && !bound){ bound = true; bindWheels(); } };
+  w.addEventListener('input', showDate); showDate();
+  db.onclick = () => openDate();
+  const read = () => Object.assign(signupDraft, { first_name:$('#sf').value.trim(), last_name:$('#sl').value.trim(), country:$('#sc').value, birth_date:bd(), gender:$('.gbtn[aria-pressed=true]')?.dataset.g || '', email:$('#se').value.trim() });
+  $('#sback').onclick = $('#slog').onclick = () => { read(); authEmail = signupDraft.email; renderAuth('login'); };
   $$('.gbtn').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('.gbtn').forEach(x => x.setAttribute('aria-pressed', x === b && on)); });
+  $('#seye').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Masquer le mot de passe' : 'Afficher le mot de passe'); b.innerHTML = I19(on ? 'eye' : 'eyeoff'); $('#sp').type = on ? 'text' : 'password'; };
+  $$('.soc').forEach(b => b.onclick = () => toast(`La connexion avec ${b.dataset.n} arrive bientôt. Utilise ton e-mail pour l'instant.`));
   $('#sf').focus();
+  const dateErr = msg => { openDate(true); return fieldErr('sbd', msg); };
   $('#asign').onsubmit = e => { e.preventDefault();
     const v = read(), password = $('#sp').value;
     if(!v.first_name) return fieldErr('sf', 'Entre ton prénom.');
     if(!v.country) return fieldErr('sc', 'Choisis ton pays.');
-    if(!v.birth_date) return fieldErr('sbd', 'Entre ta date de naissance.');
+    if(!v.birth_date) return dateErr('Entre ta date de naissance.');
     const age = ageOf(v.birth_date);
-    if(!(age >= 13)) return fieldErr('sbd', 'Il faut avoir au moins 13 ans pour utiliser VOW.');
-    if(age > 110) return fieldErr('sbd', 'Vérifie ta date de naissance.');
+    if(!(age >= 13)) return dateErr('Il faut avoir au moins 13 ans pour utiliser VOW.');
+    if(age > 110) return dateErr('Vérifie ta date de naissance.');
     if(!emailOk(v.email)) return fieldErr('se', 'Entre une adresse e-mail valide.');
     if(password.length < 6) return fieldErr('sp', 'Le mot de passe doit faire au moins 6 caractères.');
     busy($('#sgo'), async () => {

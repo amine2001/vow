@@ -423,6 +423,82 @@ body.light .modal{background:#f2f2f7}
 @media (hover:hover) and (pointer:fine){.tlink:hover{color:var(--text);text-decoration-color:currentColor}}
 .tlink:disabled{opacity:.5;cursor:default;text-decoration:none}
 .auth .af .tlink{justify-self:center}
+
+/* Sign-up: green storm sky + glass card. Fixed colours, identical in both themes. */
+.auth.sky{--text:#F4F7EE;--text2:#A3AD9C;--text3:rgba(244,247,238,.5);--fill:rgba(225,255,140,.13);--fill2:rgba(255,255,255,.06);--sep:rgba(225,255,140,.16);--accent:#C6F432;--red:#FF6B5E;
+  color-scheme:dark;position:relative;isolation:isolate;color:var(--text);font-family:Geist,Inter,system-ui,sans-serif;padding:120px 20px 64px;background:#071105}
+.sky ::selection{background:rgba(198,244,50,.35);color:#fff}
+.sky-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.sky-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:28px clamp(20px,6vw,96px)}
+.sky-brand{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.sky-brand .appicon{margin:0}
+body .auth.sky .appicon{background:#0E0F12;color:#F4F7EE;--accent:#C6F432}
+.sky-link,.sky-in,.sky .eye{background:none;border:0;box-shadow:none}
+.sky-link,.sky-in{font:inherit;color:var(--text);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .15s ease-out,color .15s ease-out;border-radius:6px}
+.sky-link{font-size:15px;font-weight:500;padding:8px 4px}
+.sky-in{color:#D8FF5C;text-decoration-color:currentColor;padding:2px}
+@media (hover:hover) and (pointer:fine){.sky-link:hover{text-decoration-color:currentColor}.sky-in:hover{color:#E4FF7A}}
+.sky :focus-visible{outline:2px solid #C6F432;outline-offset:2px}
+.sky .box.glass{width:min(520px,100%);padding:44px;border-radius:32px;text-align:center;
+  background:radial-gradient(90% 42% at 50% 0%,rgba(198,244,50,.15),transparent 72%),rgba(18,30,14,.5);
+  -webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);
+  border:1px solid rgba(225,255,140,.25);box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.25);
+  animation:skyIn .6s cubic-bezier(.23,1,.32,1) both}
+@keyframes skyIn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+.sky .box .appicon{margin:0 auto 24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 12px 28px -10px rgba(0,0,0,.6)}
+.auth.sky .box>h2{font-family:inherit;font-size:30px;font-weight:600;letter-spacing:-.025em;margin:0 0 10px}
+.auth.sky .box>p{color:var(--text2);font-size:16px;line-height:1.5;max-width:40ch;margin:0 auto 28px;text-wrap:balance}
+.sky .af{gap:14px}
+.sky .af .row2{grid-template-columns:1fr 1fr;gap:12px}
+.sky .fld,.sky .gbtn,.sky .soc{border-radius:14px;background:rgba(255,255,255,.055);border:1px solid rgba(225,255,140,.15);transition:border-color .15s ease-out,background-color .15s ease-out,box-shadow .15s ease-out,transform .12s ease-out}
+.sky .fld{position:relative;display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;color:var(--text2);text-align:left;min-width:0;cursor:text}
+.sky .fld .ic{flex:none}
+.sky .fld:focus-within{border-color:rgba(198,244,50,.7);box-shadow:0 0 0 3px rgba(198,244,50,.16)}
+.sky .fld input,.sky .fld select,.sky .fld input:focus,.sky .fld select:focus{flex:1;width:auto;min-width:0;height:100%;min-height:0;padding:0;border:0;border-radius:0;background-color:transparent;box-shadow:none;color:var(--text);font:inherit;font-size:16px;outline:none}
+.sky .fld input::placeholder{color:var(--text2);opacity:1}
+.sky .fld select{cursor:pointer;padding-right:20px;background-position:right 0 center}
+.sky .fld select option{background:#152211;color:#F4F7EE}
+.sky .fbtn{font:inherit;font-size:16px;cursor:pointer}
+.sky .fbtn #sbdt{color:var(--text);font-variant-numeric:tabular-nums}
+.sky .fbtn #sbdt.ph{color:var(--text2)}
+.sky .fbtn[aria-expanded=true]{border-color:rgba(198,244,50,.7)}
+.sky .fld:has([aria-invalid=true]){border-color:var(--red);box-shadow:0 0 0 3px rgba(255,107,94,.16)}
+.sky .eye{margin-right:-8px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--text2);flex:none;cursor:pointer;transition:color .15s ease-out,background-color .15s ease-out}
+.sky .wpan{animation:wpIn .22s cubic-bezier(.23,1,.32,1)}
+@keyframes wpIn{from{opacity:0;transform:translateY(-6px)}}
+.sky .wpan .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sky .wheel{border:1px solid rgba(225,255,140,.15);border-radius:14px;background:rgba(255,255,255,.055)}
+.sky .grow{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:12px}
+.sky .grow .lbl{margin:0 4px 0 2px;color:var(--text2);font-size:15px;font-weight:500}
+.sky .af .grow .opt{color:rgba(163,173,156,.75)}
+.sky .gbtn{min-height:50px;display:flex;align-items:center;justify-content:center;gap:9px;color:var(--text);font:inherit;font-size:16px;box-shadow:none}
+.sky .gbtn[aria-pressed=true]{color:#D8FF5C;background:rgba(198,244,50,.1);border-color:#C6F432;box-shadow:none}
+.auth.sky .btn.cta{height:54px;margin-top:10px;border-radius:14px;background:linear-gradient(180deg,#D8FF5C,#B4E01F);color:#0E0F12;font-family:inherit;font-size:17px;font-weight:600;
+  box-shadow:0 14px 34px -12px rgba(198,244,50,.65),inset 0 1px 0 rgba(255,255,255,.45)}
+.auth.sky .sky-or{display:flex;align-items:center;gap:14px;margin:6px 0 0;color:var(--text2);font-size:14px}
+.sky-or::before,.sky-or::after{content:"";flex:1;border-top:1px dashed rgba(225,255,140,.24)}
+.socials{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sky .soc{height:50px;display:grid;place-items:center;color:#fff;cursor:pointer}
+.auth.sky .sky-foot{margin:8px 0 0;text-align:center;color:var(--text2);font-size:15px}
+.sky .gbtn:active,.sky .soc:active,.auth.sky .btn.cta:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){
+  .sky .fld:hover,.sky .gbtn:hover,.sky .soc:hover{background:rgba(255,255,255,.09)}
+  .sky .gbtn[aria-pressed=true]:hover{background:rgba(198,244,50,.14)}
+  .sky .eye:hover{color:var(--text);background:rgba(255,255,255,.07)}
+  .auth.sky .btn.cta:hover{filter:brightness(1.05)}
+}
+@media (max-width:560px){
+  .auth.sky{padding:92px 12px 28px}
+  .sky-top{padding:22px 16px}
+  .sky-brand{font-size:21px;gap:10px}
+  .sky .box.glass{padding:30px 18px;border-radius:26px}
+  .auth.sky .box>h2{font-size:26px}
+  .sky .af .row2{gap:10px}
+  .sky .fld{padding:0 12px;gap:8px}
+  .sky .grow{grid-template-columns:1fr 1fr;gap:10px}
+  .sky .grow .lbl{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.sky .box.glass,.sky .wpan{animation:none}}
 .btn[aria-busy=true]{opacity:.6;cursor:progress}
 .otp-in{font-family:var(--head);font-size:28px!important;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.35em;text-align:center;padding:16px!important}
 .otp-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
