@@ -77,8 +77,39 @@ function renderAuth(mode = authMode){
   };
 }
 
+/* Birth-date wheel: three swipeable columns (day, month, year). The .wheel element's .value is 'YYYY-MM-DD', or '' until all three are chosen. */
+const MONTHS_S = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], WH = 40;
+function dateWheel(id, label, val){
+  const yMax = new Date().getFullYear() - 13, [Y, M, D] = (val || '').split('-').map(Number);
+  const col = (name, items, cur) => `<div class="wcol" role="spinbutton" tabindex="0" aria-label="${name}" data-cur="${cur || ''}"><div class="wit ph" data-v="" aria-hidden="true">${name}</div>${items.map(([v, t]) => `<div class="wit" data-v="${v}" aria-hidden="true">${t}</div>`).join('')}</div>`;
+  return `<span class="lbl" id="${id}-l">${label}</span><div class="wheel" id="${id}" role="group" aria-labelledby="${id}-l" tabindex="-1" data-val="${esc(val || '')}">
+    ${col('Jour', Array.from({ length:31 }, (_, i) => [i + 1, i + 1]), D)}${col('Mois', MONTHS_S.map((t, i) => [i + 1, t]), M)}${col('Année', Array.from({ length:98 }, (_, i) => [yMax - i, yMax - i]), Y)}</div>`;
+}
+function bindWheels(){
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $$('.wheel').forEach(w => {
+    const cols = [...w.querySelectorAll('.wcol')], at = c => Math.max(0, Math.min(c.children.length - 1, Math.round(c.scrollTop / WH)));
+    const go = (c, i, anim) => c.scrollTo({ top:Math.max(0, Math.min(c.children.length - 1, i)) * WH, behavior:anim && smooth ? 'smooth' : 'instant' });
+    const sync = () => {
+      cols.forEach(c => { const i = at(c); [...c.children].forEach((x, j) => x.classList.toggle('on', j === i)); c.setAttribute('aria-valuetext', i ? c.children[i].textContent : 'non choisi'); });
+      const [d, m, y] = cols.map(c => +c.children[at(c)].dataset.v || 0);
+      if(d && m && y && d > new Date(y, m, 0).getDate()) return go(cols[0], new Date(y, m, 0).getDate(), true);
+      const v = d && m && y ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '';
+      if(v !== w.value){ w.value = v; w.dispatchEvent(new Event('input')); }
+    };
+    w.value = w.dataset.val;
+    cols.forEach(c => {
+      go(c, [...c.children].findIndex(x => x.dataset.v === c.dataset.cur), false);
+      let t; c.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(sync, 70); }, { passive:true });
+      c.addEventListener('click', e => { const it = e.target.closest('.wit'); if(it) go(c, [...c.children].indexOf(it), true); });
+      c.addEventListener('keydown', e => { const n = { ArrowDown:1, ArrowUp:-1, PageDown:5, PageUp:-5, Home:-999, End:999 }[e.key];
+        if(n){ e.preventDefault(); go(c, at(c) + n, true); } });
+    });
+    sync();
+  });
+}
 function authSignup(){
-  const d = signupDraft, max = addDays(localDate(), -13 * 365.25 | 0), min = addDays(localDate(), -110 * 365.25 | 0);
+  const d = signupDraft;
   $('#root').innerHTML = `<div class="auth"><div class="box wide">
     ${appIcon(56)}
     <h2>Créer ton compte</h2>
@@ -89,10 +120,8 @@ function authSignup(){
         <div><label for="sl">Nom <span class="opt">(facultatif)</span></label><input id="sl" autocomplete="family-name" maxlength="60" value="${esc(d.last_name || '')}"></div>
       </div>
       <div><label for="sc">Pays</label><select id="sc" autocomplete="country" required>${countryOptions(d.country ?? guessCountry())}</select></div>
-      <div class="row2">
-        <div><label for="sbd">Date de naissance</label><input id="sbd" type="date" min="${min}" max="${max}" value="${esc(d.birth_date || '')}" required></div>
-        <div><span class="lbl" id="sgl">Genre <span class="opt">(facultatif)</span></span><div class="gpick" role="group" aria-labelledby="sgl">${[['homme', 'male', 'Homme'], ['femme', 'female', 'Femme']].map(([v, i, t]) => `<button type="button" class="gbtn" data-g="${v}" aria-label="${t}" aria-pressed="${d.gender === v}">${ic(i, 22, 2)}</button>`).join('')}</div></div>
-      </div>
+      <div>${dateWheel('sbd', 'Date de naissance', d.birth_date)}</div>
+      <div><span class="lbl" id="sgl">Genre <span class="opt">(facultatif)</span></span><div class="gpick" role="group" aria-labelledby="sgl">${[['homme', 'male', 'Homme'], ['femme', 'female', 'Femme']].map(([v, i, t]) => `<button type="button" class="gbtn" data-g="${v}" aria-label="${t}" aria-pressed="${d.gender === v}">${ic(i, 22, 2)}</button>`).join('')}</div></div>
       <div><label for="se">Adresse e-mail</label><input id="se" type="email" autocomplete="email" value="${esc(d.email || '')}" required></div>
       <div><label for="sp">Mot de passe <span class="opt">(6 caractères minimum)</span></label><input id="sp" type="password" autocomplete="new-password" minlength="6" required></div>
       <button class="btn" id="sgo" style="margin-top:6px">Recevoir mon code</button>
@@ -101,6 +130,7 @@ function authSignup(){
   </div></div>`;
   const read = () => Object.assign(signupDraft, { first_name:$('#sf').value.trim(), last_name:$('#sl').value.trim(), country:$('#sc').value, birth_date:$('#sbd').value, gender:$('.gbtn[aria-pressed=true]')?.dataset.g || '', email:$('#se').value.trim() });
   $('#sback').onclick = () => { read(); authEmail = signupDraft.email; renderAuth('login'); };
+  bindWheels();
   $$('.gbtn').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('.gbtn').forEach(x => x.setAttribute('aria-pressed', x === b && on)); });
   $('#sf').focus();
   $('#asign').onsubmit = e => { e.preventDefault();

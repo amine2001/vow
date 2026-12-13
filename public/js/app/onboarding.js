@@ -48,8 +48,8 @@ function renderOnboarding(info, done){
       <div class="row2"><div><label for="of">Prénom</label><input id="of" maxlength="40" autocomplete="given-name" value="${esc(me.first_name || dispName() || '')}"></div>
       <div><label for="ol">Nom <span class="opt">(facultatif)</span></label><input id="ol" maxlength="60" autocomplete="family-name" value="${esc(me.last_name || '')}"></div></div>
       <div><label for="oco">Pays</label><select id="oco">${countryOptions(me.country || guessCountry())}</select></div>
-      <div class="row2"><div><label for="ob">Date de naissance</label><input id="ob" type="date" max="${addDays(localDate(), -13 * 365.25 | 0)}" value="${esc(me.birth_date || '')}"></div>
-      <div><label for="og">Genre <span class="opt">(facultatif)</span></label><select id="og"><option value="">—</option>${GENDERS.map(g => `<option value="${g[0]}"${me.gender === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></div></div></div>`,
+      <div>${dateWheel('ob', 'Date de naissance', me.birth_date)}</div>
+      <div><div><label for="og">Genre <span class="opt">(facultatif)</span></label><select id="og"><option value="">—</option>${GENDERS.map(g => `<option value="${g[0]}"${me.gender === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></div></div></div>`,
       read: () => Object.assign(me, { first_name:$('#of').value.trim(), last_name:$('#ol').value.trim(), country:$('#oco').value, birth_date:$('#ob').value, gender:$('#og').value }),
       ok: () => !me.first_name ? fieldErr('of', 'Entre ton prénom.') : !me.country ? fieldErr('oco', 'Choisis ton pays.') : !me.birth_date ? fieldErr('ob', 'Entre ta date de naissance.') : !(ageOf(me.birth_date) >= 13 && ageOf(me.birth_date) <= 110) ? fieldErr('ob', 'Vérifie ta date de naissance (13 ans minimum).') : true }),
     focus: () => ({ t:`${name() ? name() + ', q' : 'Q'}u'est-ce que tu veux améliorer ?`, s:'Choisis tout ce qui compte pour toi en ce moment.', h:`<div class="ob-opts" role="group" aria-label="Domaines à améliorer">${OB_FOCUS.map(([v, l, i]) => opt(v, l, A.focus.includes(v), obIc(i))).join('')}</div>`,
@@ -103,6 +103,7 @@ function renderOnboarding(info, done){
       </form>
     </div>`;
     requestAnimationFrame(() => requestAnimationFrame(() => { const bar = $('.ob-bar i'); if(bar) bar.style.width = pct + '%'; }));
+    bindWheels();
     $('#obt').focus({ preventScroll:true });
     $$('.ob-opt').forEach(b => b.onclick = () => { st.pick(b.dataset.v); const multi = id === 'focus';
       $$('.ob-opt').forEach(x => x.setAttribute('aria-pressed', multi ? A.focus.includes(x.dataset.v) : x === b)); });
