@@ -244,7 +244,8 @@ The mic uses the browser's speech recognition (Chrome, Edge, Safari; hidden in F
 ## 13. Known limitations and technical debt
 
 - **Old files served by Render (resolved 2026-12-13)**: after the switch to `public/`, Render kept serving 134 files from earlier root-publish deploys (`.claude/`, `ascend-sync/`, SQL files, `README.md`, `DESIGN.md`, `landing.html`, `Ascend-devperso/devperso/`…). A secret scan of those copies found no secrets. Fixed by "Clear build cache & deploy" on 2026-12-13: all 134 paths now return 404; the 52 files of `public/` return 200, unchanged. Re-checked after the next deploy (commit 7bb169b, live 2026-12-13 02:32 UTC): still 134 × 404, `public/` files byte-identical, no JS or CSP error on `app.html`. If files outside `public/` ever reappear online, do the same and re-check.
-- `landing.html` (empty, untracked), the root `index.html`, `Ascend-devperso/supabase/` (untracked Supabase CLI cache) and `Ascend-devperso/devperso/` are not served; whether to keep them is the owner's decision.
+- **Live database verified 2026-12-13** (owner ran both read-only checks in the SQL Editor): `verify_migrations.sql` returned `true` for every item from the base schema to v9 and RLS on for all 19 public tables, with no other table; `verify_policies.sql` returned no `REVIEW` or `MISSING` row (only the three `vow_stamp_*` trigger functions as `INFO`). Owner-only policies are the `own_rows`/`own_profile` "for all" policies on `auth.uid() = user_id` (or `id`); `leaderboard` has `lb_read` (all signed-in users) and `lb_delete` (own row) and no insert or update policy; `ai_usage` has `own_read` only. `refresh_my_score`, `vow_my_stats` and `vow_ai_hit` are executable by `authenticated` only; `vow_xp`, `vow_regularity` and `vow_new_member` by neither `anon` nor `authenticated`. Re-run both after each migration.
+- The root `index.html` and `Ascend-devperso/devperso/` are not served; whether to keep them is the owner's decision. The empty untracked `landing.html` and the `Ascend-devperso/supabase/` CLI cache were deleted locally on 2026-12-13 with the owner's approval.
 - No automated tests, linter or type checks. Verification is manual.
 - Global-scope scripts depend on load order.
 - `PRODUCT.md` and `.impeccable/surfaces/landing-html.md` still refer to `landing.html`, now `public/index.html`.
@@ -257,8 +258,6 @@ The mic uses the browser's speech recognition (Chrome, Edge, Safari; hidden in F
 
 ## 14. Unknowns
 
-- Which migrations are applied in the live database (run `verify_migrations.sql`; output not yet recorded).
-- Whether the live RLS policies and function rights match the expected configuration (run `verify_policies.sql`; output not yet recorded).
 - Supabase Auth settings (CAPTCHA, password rules, rate limits), Brevo domain authentication, Render headers.
 - The version of the `coach` function currently deployed (the repo has the latest; deploys are manual).
 - Free-tier quotas of Supabase, Brevo and Groq at the current date; check each dashboard.
