@@ -91,7 +91,7 @@ function authSignup(){
       <div><label for="sc">Pays</label><select id="sc" autocomplete="country" required>${countryOptions(d.country ?? guessCountry())}</select></div>
       <div class="row2">
         <div><label for="sbd">Date de naissance</label><input id="sbd" type="date" min="${min}" max="${max}" value="${esc(d.birth_date || '')}" required></div>
-        <div><label for="sg">Genre <span class="opt">(facultatif)</span></label><select id="sg"><option value="">—</option>${GENDERS.map(g => `<option value="${g[0]}"${d.gender === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></div>
+        <div><span class="lbl" id="sgl">Genre <span class="opt">(facultatif)</span></span><div class="gpick" role="group" aria-labelledby="sgl">${[['homme', 'male', 'Homme'], ['femme', 'female', 'Femme']].map(([v, i, t]) => `<button type="button" class="gbtn" data-g="${v}" aria-label="${t}" aria-pressed="${d.gender === v}">${ic(i, 22, 2)}</button>`).join('')}</div></div>
       </div>
       <div><label for="se">Adresse e-mail</label><input id="se" type="email" autocomplete="email" value="${esc(d.email || '')}" required></div>
       <div><label for="sp">Mot de passe <span class="opt">(6 caractères minimum)</span></label><input id="sp" type="password" autocomplete="new-password" minlength="6" required></div>
@@ -99,8 +99,9 @@ function authSignup(){
       <button class="tlink" type="button" id="sback">J'ai déjà un compte</button>
     </form>
   </div></div>`;
-  const read = () => Object.assign(signupDraft, { first_name:$('#sf').value.trim(), last_name:$('#sl').value.trim(), country:$('#sc').value, birth_date:$('#sbd').value, gender:$('#sg').value, email:$('#se').value.trim() });
+  const read = () => Object.assign(signupDraft, { first_name:$('#sf').value.trim(), last_name:$('#sl').value.trim(), country:$('#sc').value, birth_date:$('#sbd').value, gender:$('.gbtn[aria-pressed=true]')?.dataset.g || '', email:$('#se').value.trim() });
   $('#sback').onclick = () => { read(); authEmail = signupDraft.email; renderAuth('login'); };
+  $$('.gbtn').forEach(b => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('.gbtn').forEach(x => x.setAttribute('aria-pressed', x === b && on)); });
   $('#sf').focus();
   $('#asign').onsubmit = e => { e.preventDefault();
     const v = read(), password = $('#sp').value;

@@ -167,7 +167,7 @@ All user tables have `user_id` referencing `auth.users` with `on delete cascade`
 
 ## 7. Authentication and onboarding workflow
 
-1. **Sign-up** (`auth.js`): first name, last name, country, birth date, gender, email, password (6 characters minimum) → `signUp` with this data as user metadata. An existing email is detected (empty `identities`).
+1. **Sign-up** (`auth.js`): first name, last name, country, birth date, gender (optional: two toggle buttons ♂ `homme` / ♀ `femme`; the onboarding step still offers the full list), email, password (6 characters minimum) → `signUp` with this data as user metadata. An existing email is detected (empty `identities`).
 2. **Email code**: Supabase sends a 6-digit code through Brevo SMTP using `emails/confirm-signup.html` (`{{ .Token }}`). The user types it; `verifyOtp` with type `email`, falling back to `signup`. Resend allowed every 60 s.
 3. **Trigger** `vow_new_member` stores the metadata in `member_info`.
 4. **`start()`**: `obState()` makes sure `member_info` exists and the profile has a display name. If the `onboarding` row is missing, the questionnaire runs (steps: identity if incomplete, focus areas, obstacle, level, rhythm, goal, source; "Passer" saves `skipped`). The goal answer can create a `goals` row.

@@ -1,5 +1,7 @@
 /* ---------- Icons (line icons, 24px grid) ---------- */
 const I = {
+  male:'<circle cx="10" cy="14" r="6"/><path d="M14.5 9.5 20 4M15 4h5v5"/>',
+  female:'<circle cx="12" cy="9" r="6"/><path d="M12 15v7M9 19h6"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/>',
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   today:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',

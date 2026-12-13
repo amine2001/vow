@@ -399,9 +399,16 @@ body.light .modal{background:#f2f2f7}
 .af{display:grid;gap:14px;text-align:left}
 .af .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:420px){.af .row2{grid-template-columns:1fr}}
-.af label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 6px}
+.af label,.af .lbl{display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 6px}
 .af .opt{font-weight:400;color:var(--text3)}
 .af input,.af select{padding:11px 13px;border-radius:10px;min-height:46px}
+.gpick{display:flex;gap:10px}
+.gbtn{flex:1;min-height:46px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--fill2);color:var(--text);cursor:pointer;transition:color .15s ease-out,background .15s ease-out,box-shadow .15s ease-out,transform .12s ease-out}
+.gbtn[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.gbtn:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.gbtn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.gbtn:hover{background:var(--fill)}}
+@media (prefers-reduced-motion:reduce){.gbtn{transition:none}.gbtn:active{transform:none}}
 .af [aria-invalid=true]{box-shadow:0 0 0 2px var(--red)}
 .tlink{background:none;border:0;padding:6px 2px;font:inherit;font-size:14px;font-weight:500;color:var(--text2);text-decoration:underline;text-decoration-color:var(--sep);text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer;transition:color .15s ease,text-decoration-color .15s ease}
 @media (hover:hover) and (pointer:fine){.tlink:hover{color:var(--text);text-decoration-color:currentColor}}
