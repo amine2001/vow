@@ -46,6 +46,32 @@ section{padding-block:clamp(96px,12vw,168px)}
 .tlink{color:var(--text2);font-weight:500;text-decoration:underline;text-decoration-color:var(--sep);transition:color 200ms ease,text-decoration-color 200ms ease}
 @media (hover:hover){.tlink:hover{color:var(--text);text-decoration-color:var(--text3)}}
 
+/* Join dialog */
+.join{margin:auto;width:min(400px,100% - 32px);padding:30px 28px 26px;border:1px solid var(--sep);border-radius:22px;background:var(--bg2);color:var(--text);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.join[open]{animation:jin 220ms var(--ease-out)}
+.join::backdrop{background:rgba(0,0,0,.62)}
+@keyframes jin{from{opacity:0;transform:scale(.96)}}
+.join h2{font-size:30px}
+.jsub{color:var(--text2);font-size:15px;margin:6px 0 8px}
+.join label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin:14px 0 6px}
+.join input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--bg);color:var(--text);font:inherit;font-size:16px;transition:border-color 150ms ease,box-shadow 150ms ease}
+.join input:focus-visible{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 25%,transparent)}
+.join input[aria-invalid=true]{border-color:var(--red)}
+.join .btn{width:100%}
+.jmsg{min-height:20px;margin:10px 0 8px;font-size:14px;color:var(--text2)}
+.jmsg.err{color:var(--red)}
+.jor{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--text3);font-size:13px}
+.jor::before,.jor::after{content:"";flex:1;height:1px;background:var(--sep)}
+.btn.gg{background:#fff;color:#1F1F1F;gap:10px}
+.btn.gg svg{width:19px;height:19px}
+.btn:disabled{opacity:.6;cursor:default}
+.jnew{margin-top:20px;text-align:center;font-size:14px;color:var(--text2)}
+.jnew a{color:var(--lime);font-weight:600;text-decoration:none}
+.jx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--text2);transition:background-color 150ms ease,color 150ms ease}
+.jx svg{width:18px;height:18px}
+@media (hover:hover) and (pointer:fine){.btn.gg:hover{background:#E9E9E6}.jx:hover{background:var(--fill2);color:var(--text)}.jnew a:hover{text-decoration:underline}}
+@media (prefers-reduced-motion:reduce){.join[open]{animation:none}}
+
 /* Nav */
 .top{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid transparent;transition:border-color 200ms ease}
 .top.edge{border-color:var(--sep)}

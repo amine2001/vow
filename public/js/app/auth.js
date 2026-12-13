@@ -1,5 +1,5 @@
 /* ---------- Auth: login, detailed signup, email code (OTP) ---------- */
-let authMode = 'login', authEmail = '', resendAt = 0, resendTick = null;
+let authMode = location.hash === '#signup' ? 'signup' : 'login', authEmail = '', resendAt = 0, resendTick = null;
 const signupDraft = {};
 const COUNTRY_TOP = ['MA', 'FR', 'DZ', 'TN', 'BE', 'CH', 'CA', 'SN', 'CI'];
 let countryCache = null;

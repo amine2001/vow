@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ieuniombabjkoinwhroj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title data-fr="VOW — Tiens tes vœux">VOW — Keep your vows</title>
@@ -46,7 +46,7 @@
       <button type="button" data-l="en" aria-pressed="true" lang="en">EN</button>
       <button type="button" data-l="fr" aria-pressed="false" lang="fr">FR</button>
     </div>
-    <a class="btn pri" href="/vow" data-fr="Ouvrir VOW">Open VOW</a>
+    <button type="button" class="btn pri join-open" aria-haspopup="dialog" data-fr="Nous rejoindre">Join us</button>
   </div>
 </header>
 
@@ -59,8 +59,8 @@
       <div class="hero-side">
         <p class="lede" data-fr="VOW réunit ta journée, tes habitudes, ton planning, tes objectifs et un coach IA. Chaque engagement tenu compte, et le classement récompense ceux qui tiennent, pas ceux qui en font trop un seul jour.">VOW brings your day, habits, planning, goals and an AI coach together. Every commitment you keep counts, and the leaderboard rewards the people who keep going, not the ones who overdo it for a single day.</p>
         <div class="acts">
-          <a class="btn pri lg" href="/vow"><span data-fr="Ouvrir VOW">Open VOW</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <button type="button" class="btn pri lg join-open" aria-haspopup="dialog"><span data-fr="Nous rejoindre">Join us</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           <a class="tlink" href="#principe" data-fr="Pourquoi le plus régulier gagne">Why the most consistent wins</a>
         </div>
         <p class="acct" data-fr="Il te faut un compte : un e-mail et un mot de passe.">You need an account: an email and a password.</p>
@@ -302,8 +302,8 @@
     <h2 id="cT" data-fr="Demain commence<span>ce soir à 20h.</span>">Tomorrow starts<span>tonight at 8pm.</span></h2>
     <p class="lede" data-fr="Écris un objectif, choisis trois habitudes, planifie ta première journée. Sur téléphone, ajoute VOW à ton écran d'accueil.">Write a goal, pick three habits, plan your first day. On your phone, add VOW to your home screen.</p>
     <div class="acts">
-      <a class="btn pri lg" href="/vow"><span data-fr="Ouvrir VOW">Open VOW</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button type="button" class="btn pri lg join-open" aria-haspopup="dialog"><span data-fr="Nous rejoindre">Join us</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
     <p class="acct" data-fr="Il te faut un compte : un e-mail et un mot de passe.">You need an account: an email and a password.</p>
     <p class="clock num" id="clock"><i aria-hidden="true"></i><span></span></p>
@@ -318,6 +318,24 @@
   </div>
 </footer>
 
+<dialog class="join" id="join" aria-labelledby="jT">
+  <button type="button" class="jx" id="jx" aria-label="Close" data-fr-aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="jT" data-fr="Nous rejoindre">Join us</h2>
+  <p class="jsub" data-fr="Connecte-toi pour retrouver tes vœux.">Sign in to get back to your vows.</p>
+  <form id="jform" novalidate>
+    <label for="je" data-fr="Adresse e-mail">Email address</label>
+    <input id="je" type="email" autocomplete="email" required autofocus />
+    <label for="jp" data-fr="Mot de passe">Password</label>
+    <input id="jp" type="password" autocomplete="current-password" required />
+    <p class="jmsg" id="jmsg" role="status" aria-live="polite"></p>
+    <button class="btn pri" id="jgo" data-fr="Se connecter">Sign in</button>
+  </form>
+  <p class="jor"><span data-fr="ou">or</span></p>
+  <button type="button" class="btn gg" id="jg"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-fr="Se connecter avec Google">Sign in with Google</span></button>
+  <p class="jnew"><span data-fr="Pas encore de compte ?">No account yet?</span> <a href="/vow#signup" data-fr="Créer un compte">Create an account</a></p>
+</dialog>
+
+<script src="js/app/config.js"></script>
 <script src="js/landing.js"></script>
 </body>
 </html>

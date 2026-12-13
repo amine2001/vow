@@ -219,7 +219,7 @@ The mic uses the browser's speech recognition (Chrome, Edge, Safari; hidden in F
 ## 10. Deployment
 
 - **Site**: pushing to `main` on GitHub triggers a Render deploy of `public/` (1–2 minutes). Responses are cached by the CDN for up to 5 minutes; users may need Ctrl+F5.
-- **App address**: Render rewrite rule `/vow` → `/app.html` (Settings → Redirects/Rewrites, type Rewrite). The landing links point to `/vow`. `/vow` must also be listed in Supabase Auth → URL Configuration → Redirect URLs, since sign-up sends the current page as the e-mail return link.
+- **App address**: Render rewrite rule `/vow` → `/app.html` (Settings → Redirects/Rewrites, type Rewrite). The landing "Join us" buttons open a sign-in dialog (e-mail + password through supabase-js, loaded with SRI on first open; same session as the app, then `/vow`). Its "Sign in with Google" button only shows a "coming soon" note: the Google provider is not configured in Supabase. "Create an account" links to `/vow#signup`, which opens the app on the sign-up form. `/vow` must also be listed in Supabase Auth → URL Configuration → Redirect URLs, since sign-up sends the current page as the e-mail return link.
 - **Edge Function**: from the repository root, `npx supabase login` once, then `npx supabase functions deploy coach --no-verify-jwt --remote=ieuniombabjkoinwhroj`. Secrets (`GROQ_API_KEY`, optional `COACH_DAILY_LIMIT`) are set in Supabase → Edge Functions → Secrets and apply without redeploy.
 - **Database**: migrations are run by hand (§11).
 - **Recommended Render headers** on `/*` (status **Unknown**, not verifiable from the repo): `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`.

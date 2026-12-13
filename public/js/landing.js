@@ -322,6 +322,42 @@ $('#ladder').addEventListener('click', e => {
   days.value = Math.min(365, Math.max(1, Math.ceil(need / d))); sim();
 });
 
+/* ---------- Join dialog: sign in here (same Supabase session as the app), then open /vow ---------- */
+const join = $('#join'), jmsg = $('#jmsg');
+let sbP = null;
+const sbLoad = () => sbP ||= new Promise((ok, ko) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+  s.integrity = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV'; s.crossOrigin = 'anonymous';
+  s.onload = () => ok(supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY));
+  s.onerror = () => { sbP = null; s.remove(); ko(); };
+  document.head.append(s);
+});
+function say(msg, err = true, field){
+  jmsg.textContent = msg; jmsg.classList.toggle('err', err);
+  if(field){ field.setAttribute('aria-invalid', 'true'); field.focus(); field.addEventListener('input', () => field.removeAttribute('aria-invalid'), { once:true }); }
+}
+$$('.join-open').forEach(b => b.addEventListener('click', () => { say(''); join.showModal(); sbLoad().catch(() => {}); }));
+$('#jx').addEventListener('click', () => join.close());
+join.addEventListener('click', e => { const r = join.getBoundingClientRect();
+  if(e.target === join && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) join.close(); });
+$('#jg').addEventListener('click', () => say(L('Google sign-in is coming soon. Use your email for now.', 'La connexion avec Google arrive bientôt. Utilise ton e-mail pour l\'instant.'), false));
+$('#jform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const em = $('#je'), pw = $('#jp'), go = $('#jgo'), email = em.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(L('Enter a valid email address.', 'Entre une adresse e-mail valide.'), true, em);
+  if(!pw.value) return say(L('Enter your password.', 'Entre ton mot de passe.'), true, pw);
+  go.disabled = true; say(L('Signing in…', 'Connexion…'), false);
+  try {
+    const { error } = await (await sbLoad()).auth.signInWithPassword({ email, password:pw.value });
+    if(!error) return location.assign('/vow');
+    say(error.code === 'invalid_credentials' || error.message === 'Invalid login credentials' ? L('Wrong email or password.', 'E-mail ou mot de passe incorrect.')
+      : error.code === 'email_not_confirmed' || error.message === 'Email not confirmed' ? L('Your account is not confirmed yet. Open VOW and sign in to get a new code.', 'Ton compte n\'est pas encore confirmé. Ouvre VOW et connecte-toi pour recevoir un nouveau code.')
+      : L('Sign-in failed. Try again in a moment.', 'Connexion impossible. Réessaie dans un instant.'));
+  } catch { say(L('Network problem. Check your connection and try again.', 'Problème de réseau. Vérifie ta connexion et réessaie.')); }
+  go.disabled = false;
+});
+
 /* ---------- Language: English in the markup, French in data-fr attributes ---------- */
 const ORIG = new Map();
 const orig = (el, k, v) => { const o = ORIG.get(el) || {}; if(!(k in o)) o[k] = v; ORIG.set(el, o); return o[k]; };
