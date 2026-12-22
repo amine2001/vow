@@ -101,6 +101,32 @@ function gymWeightBind(){
   gymWeightChart();
 }
 
+/* Edit one day in a sheet (the week list only shows the result). */
+function gymEdit(i){
+  const d = gymPlan()[i], day = GYM_DAYS[i].toLowerCase();
+  openModal(GYM_DAYS[i], `
+    <label class="f" id="gmL">Groupes musculaires</label>
+    <div class="gchips" role="group" aria-labelledby="gmL">${GYM_GROUPS.map(([k, l]) => `<button type="button" class="gchip" data-k="${k}" aria-pressed="${d.g.includes(k)}">${l}</button>`).join('')}</div>
+    <div class="gm-time" ${d.g.includes('repos') ? 'hidden' : ''}>
+      <div><label class="f" for="gmS">Heure</label><select id="gmS" name="s"><option value="">Sans heure</option>${GYM_TIMES.map(t => `<option value="${t}"${t === d.s ? ' selected' : ''}>${t.replace(':', 'h')}</option>`).join('')}</select></div>
+      <div><label class="f" for="gmD">Durée</label><select id="gmD" name="d">${GYM_DUR.map(m => `<option value="${m}"${m === d.d ? ' selected' : ''}>${gymDur(m)}</option>`).join('')}</select></div>
+    </div>
+    <label class="f" for="gmN">Exercices</label>
+    <textarea id="gmN" name="n" maxlength="600" rows="4" placeholder="Développé couché 4 × 8, tractions 3 × 10…">${esc(d.n)}</textarea>`,
+    async f => {
+      const g = [...document.querySelectorAll('#mform .gchip[aria-pressed=true]')].map(b => b.dataset.k), p = gymPlan();
+      p[i] = { g, n:(f.n || '').slice(0, 600), s:g.includes('repos') ? '' : f.s || '', d:+f.d || 60 };
+      gymSave(p);
+    }, 'OK');
+  const chips = [...document.querySelectorAll('#mform .gchip')];
+  chips.forEach(b => b.onclick = () => {
+    const k = b.dataset.k, on = b.getAttribute('aria-pressed') !== 'true';
+    chips.forEach(x => { if(x === b) x.setAttribute('aria-pressed', on); else if(on && (k === 'repos' || x.dataset.k === 'repos')) x.setAttribute('aria-pressed', false); });
+    $('#mform .gm-time').hidden = $('#mform .gchip[data-k=repos]').getAttribute('aria-pressed') === 'true';
+  });
+  setTimeout(() => chips[0]?.focus(), 70);
+}
+
 VIEWS.gym = () => {
   const plan = gymPlan(), today = (new Date().getDay() + 6) % 7;
   const train = plan.filter(d => d.g.length && !d.g.includes('repos')).length, rest = plan.filter(d => d.g.includes('repos')).length;
@@ -108,23 +134,14 @@ VIEWS.gym = () => {
   $('#main').innerHTML = `${head('Gym', sub, '<span class="muted small" id="gstat" role="status"></span>')}
   ${gymWeightCard()}
   <h2 class="gsec">Programme de la semaine</h2>
-  <div class="gym">${plan.map((d, i) => { const off = d.g.includes('repos'), day = GYM_DAYS[i].toLowerCase();
-    return `<section class="gday${i === today ? ' today' : ''}${off ? ' off' : ''}" aria-labelledby="gd${i}">
-      <div class="gtop"><h3 id="gd${i}">${GYM_DAYS[i]}</h3>${i === today ? `<span class="gnow">Aujourd'hui</span>` : ''}</div>
-      <div class="gchips" role="group" aria-label="À travailler le ${day}">${GYM_GROUPS.map(([k, l]) => `<button type="button" class="gchip" data-d="${i}" data-k="${k}" aria-pressed="${d.g.includes(k)}">${l}</button>`).join('')}</div>
-      ${d.g.length && !off ? `<div class="gtime"><label for="gs${i}">${ic('clock', 15, 2)}<span class="sr">Heure de la séance du ${day}</span></label><select id="gs${i}" class="gsel" data-d="${i}" data-f="s"><option value="">Heure</option>${GYM_TIMES.map(t => `<option value="${t}"${t === d.s ? ' selected' : ''}>${t.replace(':', 'h')}</option>`).join('')}</select>
-        <label class="sr" for="gdu${i}">Durée de la séance du ${day}</label><select id="gdu${i}" class="gsel" data-d="${i}" data-f="d" ${d.s ? '' : 'disabled'}>${GYM_DUR.map(m => `<option value="${m}"${m === d.d ? ' selected' : ''}>${gymDur(m)}</option>`).join('')}</select></div>` : ''}
-      <label class="sr" for="gn${i}">Exercices du ${day}</label>
-      <textarea id="gn${i}" class="gnote" data-d="${i}" maxlength="600" rows="3" placeholder="${off ? 'Repos : marche, étirements…' : 'Exercices, séries × répétitions…'}">${esc(d.n)}</textarea>
-    </section>`; }).join('')}</div>`;
+  <div class="group gweek">${plan.map((d, i) => {
+    const off = d.g.includes('repos'), empty = !d.g.length, title = empty ? 'Ajouter une séance' : gymLabel(d);
+    const meta = [d.s && !off ? `${d.s.replace(':', 'h')} · ${gymDur(d.d)}` : '', d.n.split('\n')[0].trim()].filter(Boolean).join(' · ');
+    return `<button type="button" class="cell gwk${i === today ? ' today' : ''}${off || empty ? ' quiet' : ''}" data-gd="${i}" aria-label="${GYM_DAYS[i]}${i === today ? ", aujourd'hui" : ''} : ${esc(title)}${meta ? ', ' + esc(meta) : ''}. Modifier">
+      <span class="gwk-day"><b>${PL_DAYS[i]}</b>${i === today ? '<i aria-hidden="true"></i>' : ''}</span>
+      <span class="lab"><span class="gwk-t">${esc(title)}</span>${meta ? `<small>${esc(meta)}</small>` : ''}</span>
+      ${ic('chevR', 16, 2)}
+    </button>`; }).join('')}</div>`;
   gymWeightBind();
-  $$('.gchip').forEach(b => b.onclick = () => {
-    const p = gymPlan(), d = p[+b.dataset.d], k = b.dataset.k;
-    d.g = d.g.includes(k) ? d.g.filter(x => x !== k) : k === 'repos' ? ['repos'] : [...d.g.filter(x => x !== 'repos'), k];
-    gymSave(p); VIEWS.gym();
-    $(`.gchip[data-d="${b.dataset.d}"][data-k="${k}"]`)?.focus();
-  });
-  $$('.gsel').forEach(s => s.onchange = () => { const p = gymPlan(), d = p[+s.dataset.d]; if(s.dataset.f === 's') d.s = s.value; else d.d = +s.value;
-    gymSave(p); const du = $(`#gdu${s.dataset.d}`); if(du) du.disabled = !d.s; });
-  $$('.gnote').forEach(t => t.oninput = () => { const p = gymPlan(); p[+t.dataset.d].n = t.value.slice(0, 600); gymSave(p, true); });
+  $$('[data-gd]').forEach(b => b.onclick = () => gymEdit(+b.dataset.gd));
 };
