@@ -134,14 +134,20 @@ VIEWS.gym = () => {
   $('#main').innerHTML = `${head('Gym', sub, '<span class="muted small" id="gstat" role="status"></span>')}
   ${gymWeightCard()}
   <h2 class="gsec">Programme de la semaine</h2>
-  <div class="group gweek">${plan.map((d, i) => {
-    const off = d.g.includes('repos'), empty = !d.g.length, title = empty ? 'Ajouter une séance' : gymLabel(d);
-    const meta = [d.s && !off ? `${d.s.replace(':', 'h')} · ${gymDur(d.d)}` : '', d.n.split('\n')[0].trim()].filter(Boolean).join(' · ');
-    return `<button type="button" class="cell gwk${i === today ? ' today' : ''}${off || empty ? ' quiet' : ''}" data-gd="${i}" aria-label="${GYM_DAYS[i]}${i === today ? ", aujourd'hui" : ''} : ${esc(title)}${meta ? ', ' + esc(meta) : ''}. Modifier">
-      <span class="gwk-day"><b>${PL_DAYS[i]}</b>${i === today ? '<i aria-hidden="true"></i>' : ''}</span>
-      <span class="lab"><span class="gwk-t">${esc(title)}</span>${meta ? `<small>${esc(meta)}</small>` : ''}</span>
-      ${ic('chevR', 16, 2)}
-    </button>`; }).join('')}</div>`;
+  <div class="card gtab-wrap"><table class="gtab">
+    <thead><tr><th scope="col">Jour</th><th scope="col">Séance</th><th scope="col">Heure</th><th scope="col" class="gt-dur">Durée</th><th scope="col" class="gt-ex">Exercices</th><th scope="col"><span class="sr">Modifier</span></th></tr></thead>
+    <tbody>${plan.map((d, i) => {
+      const off = d.g.includes('repos'), empty = !d.g.length, timed = d.s && !off, dash = '<span class="gt-none" aria-label="aucune">—</span>';
+      return `<tr class="${i === today ? 'today' : ''}${off || empty ? ' quiet' : ''}" data-gd="${i}">
+        <th scope="row">${GYM_DAYS[i]}${i === today ? `<i aria-hidden="true"></i><span class="sr"> (aujourd'hui)</span>` : ''}</th>
+        <td class="gt-s">${empty ? dash : esc(gymLabel(d))}</td>
+        <td class="num">${timed ? d.s.replace(':', 'h') : dash}</td>
+        <td class="num gt-dur">${timed ? gymDur(d.d) : dash}</td>
+        <td class="gt-ex">${d.n.trim() ? esc(d.n.trim()) : dash}</td>
+        <td class="gt-ed"><button type="button" class="btn sm gray icon" data-gde="${i}" aria-label="Modifier ${GYM_DAYS[i].toLowerCase()}">${ic('pencil', 14, 2)}</button></td>
+      </tr>`; }).join('')}</tbody>
+  </table></div>`;
   gymWeightBind();
-  $$('[data-gd]').forEach(b => b.onclick = () => gymEdit(+b.dataset.gd));
+  $$('tr[data-gd]').forEach(r => r.onclick = () => gymEdit(+r.dataset.gd));
+  $$('[data-gde]').forEach(b => b.onclick = e => { e.stopPropagation(); gymEdit(+b.dataset.gde); });
 };
