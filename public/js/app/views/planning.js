@@ -85,6 +85,17 @@ function plTasks(m){
   S.tasks.forEach(t => { if(!t.start_time) return; let st = toMin(t.start_time), i = daysBetween(m, t.task_date); if(st >= PL_END){ st -= 1440; i++; } if(i < 0 || i > 6) return; out[i].push({ t, s:st, e:st + (+t.duration || 30) }); });
   return out;
 }
+/* Gym sessions with a time (same every week) as read-only blocks, column i = Monday + i. From 20:00 a session belongs to the next column. */
+function plGym(){
+  const out = [[],[],[],[],[],[],[]];
+  gymPlan().forEach((d, j) => { if(!d.s || !d.g.length || d.g.includes('repos')) return;
+    let s = toMin(d.s), e = s + d.d, i = j; const lab = gymLabel(d);
+    if(s >= PL_END){ s -= 1440; e -= 1440; i = (j + 1) % 7; }
+    out[i].push({ s, e:Math.min(e, PL_END), lab, j });
+    if(e > PL_END) out[(i + 1) % 7].push({ s:PL_START, e:e - 1440, lab, j });
+  });
+  return out;
+}
 /* Green blocks are OCCUPATIONS (work, classes…). Free time = awake hours − occupations − timed tasks (− the past, today).
    Awake hours come from the onboarding rhythm (wake/sleep), 7:00–23:00 by default. */
 const plOverlaps = (blocks, s, e) => blocks.some(b => b.s < e && b.e > s);
@@ -96,6 +107,7 @@ function plFree(date, keepPast = false){
   const n = new Date(), nowRel = keepPast ? -Infinity : Math.ceil((daysBetween(date, localDate())*1440 + n.getHours()*60 + n.getMinutes()) / PL_STEP) * PL_STEP;
   let free = plAwake().map(a => ({ s:Math.max(a.s, nowRel), e:a.e })).filter(f => f.e > f.s);
   blocks.forEach(b => { free = plCut(free, b); });
+  plGym()[(dow(date) + 6) % 7].forEach(g => { free = plCut(free, g); });
   S.tasks.filter(t => t.start_time && (t.task_date === date || t.task_date === addDays(date, -1))).forEach(t => {
     let st = toMin(t.start_time); if(t.task_date !== date) st -= 1440; free = plCut(free, { s:st, e:st + (+t.duration || 30) }); });
   return free.filter(f => f.e - f.s >= PL_STEP);
@@ -121,16 +133,16 @@ function plCoachView(){
   const today = localDate();
   return [...Array(7)].map((_, k) => { const d = addDays(today, k), m = mondayOf(d), blocks = plWeek(m)[daysBetween(m, d)] || [];
     const span = (x, y) => { const a = plReal(d, x), z = plReal(d, y); return `${a.date === d ? '' : a.date + ' '}${a.time} → ${z.date === d ? '' : z.date + ' '}${z.time}`; };
-    return { date:d, jour:PL_DAYS_LONG[(dow(d)+6)%7], journee:'de 20:00 la veille à 20:00', occupe:blocks.map(b => span(b.s, b.e) + (b.n ? ` (${b.n})` : '')), libre:plFree(d).map(f => span(f.s, f.e)) }; });
+    return { date:d, jour:PL_DAYS_LONG[(dow(d)+6)%7], journee:'de 20:00 la veille à 20:00', occupe:[...blocks.map(b => span(b.s, b.e) + (b.n ? ` (${b.n})` : '')), ...plGym()[daysBetween(m, d)].map(g => span(g.s, g.e) + ` (Gym : ${g.lab})`)], libre:plFree(d).map(f => span(f.s, f.e)) }; });
 }
 
 VIEWS.planning = () => {
   const m = plMonday, week = plWeek(m), today = localDate(), tasks = plTasks(m), H = (PL_END - PL_START) * PL_PX, sun = addDays(m, 6);
   const label = `${+m.slice(8)} ${fmtDate(m,{month:'short'})} – ${+sun.slice(8)} ${fmtDate(sun,{month:'short'})}`;
   let total = 0, out = 0;
-  const gym = gymPlan();
+  const gym = gymPlan(), gyms = plGym();
   const heads = week.map((b, i) => { const d = addDays(m, i), free = plSum(plFree(d, true)), g = gymLabel(gym[i]); total += free;
-    const gb = g ? `<button type="button" class="pl-gym ${gym[i].g.includes('repos') ? 'off' : ''}" title="Gym : ${g}" aria-label="Séance gym du ${PL_DAYS_LONG[i]} : ${g}. Ouvrir la page Gym">${ic('dumbbell',12,2.2)}<span>${g}</span></button>` : '';
+    const gb = g && (!gym[i].s || gym[i].g.includes('repos')) ? `<button type="button" class="pl-gym ${gym[i].g.includes('repos') ? 'off' : ''}" title="Gym : ${g}" aria-label="Séance gym du ${PL_DAYS_LONG[i]} : ${g}. Ouvrir la page Gym">${ic('dumbbell',12,2.2)}<span>${g}</span></button>` : '';
     return `<div class="pl-head ${d===today?'today':''}"><div class="dn">${PL_DAYS[i]}</div><div class="dd">${+d.slice(8)}</div><div class="tot ${free?'has':''}" title="Temps libre">${free ? plDur(free) : 'Complet'}</div>${gb}</div>`; }).join('');
   const awake = plAwake(), sleep = [], ss = [PL_START, ...awake.flatMap(a => [a.s, a.e]), PL_END];
   for(let k = 0; k < ss.length; k += 2) if(ss[k+1] > ss[k]) sleep.push(`<div class="pl-sleep" aria-hidden="true" style="top:${(ss[k]-PL_START)*PL_PX}px;height:${(ss[k+1]-ss[k])*PL_PX}px"></div>`);
@@ -142,9 +154,10 @@ VIEWS.planning = () => {
       if(x.e <= PL_START || x.s >= PL_END) return '';
       const s0 = Math.max(x.s, PL_START), e0 = Math.min(x.e, PL_END);
       return `<button type="button" class="pl-task ${ok?'':'out'} ${x.t.done?'done':''}" data-plt="${x.t.id}" style="top:${(s0-PL_START)*PL_PX}px;height:${Math.max(20,(e0-s0)*PL_PX)}px" title="${esc(x.t.title)}${ok?'':' · pendant une occupation'} — modifier ou supprimer" aria-label="${esc(x.t.title)}, ${plFmt(x.s)} : modifier ou supprimer">${plFmt(x.s)} · ${esc(x.t.title)}</button>`; }).join('');
+    const gk = gyms[i].map(x => `<button type="button" class="pl-gblk" style="top:${(x.s-PL_START)*PL_PX}px;height:${Math.max(22,(x.e-x.s)*PL_PX)}px" title="Gym : ${x.lab}" aria-label="Séance gym du ${PL_DAYS_LONG[x.j]}, ${plFmt(x.s)} – ${plFmt(x.e)} : ${x.lab}. Ouvrir la page Gym">${ic('dumbbell',12,2.2)}<span class="pl-name">${x.lab}</span><span class="pl-time">${plFmt(x.s)} – ${plFmt(x.e)}</span></button>`).join('');
     let now = '';
     { const n = new Date(), mm = daysBetween(d, today)*1440 + n.getHours()*60 + n.getMinutes(); if(mm >= PL_START && mm < PL_END) now = `<div class="pl-now" style="top:${(mm-PL_START)*PL_PX}px"></div>`; }
-    return `<div class="pl-col" data-col="${i}" style="height:${H}px"><div class="pl-mid" style="top:${-PL_START*PL_PX}px" aria-hidden="true"></div>${sleep.join('')}${blocks.length ? '' : '<div class="pl-rest">Libre · glisse pour ajouter une occupation</div>'}${bl}${tk}${now}</div>`;
+    return `<div class="pl-col" data-col="${i}" style="height:${H}px"><div class="pl-mid" style="top:${-PL_START*PL_PX}px" aria-hidden="true"></div>${sleep.join('')}${blocks.length ? '' : '<div class="pl-rest">Libre · glisse pour ajouter une occupation</div>'}${bl}${gk}${tk}${now}</div>`;
   }).join('');
   const times = [...Array((PL_END - PL_START) / 60 - 1)].map((_, k) => { const mm = PL_START + 60*(k+1); return `<span style="top:${(mm-PL_START)*PL_PX}px">${plFmt(mm)}</span>`; }).join('');
   const sub = `<b>${total ? plDur(total) : '0 h'}</b> ${total >= 120 ? 'libres' : 'libre'} cette semaine<span class="muted"> · vert = occupé, hors sommeil (${plFmt(plRhythm().z)} – ${plFmt(plRhythm().w)})</span>${out ? ` · <span class="pl-warn">${out} tâche${out>1?'s':''} pendant une occupation</span>` : ''}`;
@@ -154,7 +167,7 @@ VIEWS.planning = () => {
   $('#plPrev').onclick = () => { plMonday = addDays(plMonday, -7); plSel = null; render(); };
   $('#plNext').onclick = () => { plMonday = addDays(plMonday, 7); plSel = null; render(); };
   $('#plToday').onclick = () => { plMonday = mondayOf(localDate()); plSel = null; render(); };
-  $$('.pl-gym').forEach(b => b.onclick = () => go('gym'));
+  $$('.pl-gym,.pl-gblk').forEach(b => { b.addEventListener('pointerdown', e => e.stopPropagation()); b.onclick = () => go('gym'); });
   $('#plMore').onclick = e => { e.stopPropagation(); $('.pl-menu') ? plMenuClose() : plMenuOpen(); };
 
   // tasks on the grid open their form (edit, postpone, delete)
@@ -165,7 +178,7 @@ VIEWS.planning = () => {
     const at = e => PL_START + (e.clientY - col.getBoundingClientRect().top) / PL_PX;
     const place = (el, a, b) => { el.style.top = (a-PL_START)*PL_PX + 'px'; el.style.height = (b-a)*PL_PX + 'px'; };
     col.addEventListener('pointerdown', e => {
-      if(e.button !== 0 || e.target.closest('.pl-blk,.pl-task')) return;
+      if(e.button !== 0 || e.target.closest('.pl-blk,.pl-task,.pl-gblk')) return;
       plMenuClose(); touch = e.pointerType === 'touch'; y0 = e.clientY;
       start = plSnap(at(e) - PL_STEP/2);
       if(touch) return;
