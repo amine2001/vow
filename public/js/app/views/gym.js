@@ -1,4 +1,5 @@
-/* ---------- Gym: a fixed 7-day training plan (Monday → Sunday), saved in profiles.settings.gym ---------- */
+/* ---------- Gym: weight tracker + a fixed 7-day training plan (Monday → Sunday).
+   Saved in profiles.settings: gym = [7 × { g, n, s, d }], weight = [{ d:'YYYY-MM-DD', kg }] sorted by date. ---------- */
 const GYM_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const GYM_GROUPS = [['pecs', 'Pectoraux'], ['dos', 'Dos'], ['epaules', 'Épaules'], ['bras', 'Bras'], ['jambes', 'Jambes'], ['abdos', 'Abdos'], ['cardio', 'Cardio'], ['full', 'Full body'], ['repos', 'Repos']];
 const GYM_DUR = [30, 45, 60, 75, 90, 105, 120, 150, 180];
@@ -12,9 +13,21 @@ const gymPlan = () => {
 };
 /* Text of a day's session ('' if nothing chosen), used by the Planning page. */
 const gymLabel = d => d.g.includes('repos') ? 'Repos' : d.g.map(k => GYM_GROUPS.find(x => x[0] === k)[1]).join(' · ');
+
+/* Weight entries, cleaned: one per date, 20–400 kg, oldest first. */
+const W_MIN = 20, W_MAX = 400;
+const gymWeights = () => {
+  const w = S.profile.settings?.weight, seen = new Map();
+  (Array.isArray(w) ? w : []).forEach(x => { const kg = Math.round(+x?.kg * 10) / 10; if(isDate(x?.d) && kg >= W_MIN && kg <= W_MAX) seen.set(x.d, kg); });
+  return [...seen].map(([d, kg]) => ({ d, kg })).sort((a, b) => a.d.localeCompare(b.d));
+};
+const kgFmt = (n, sign) => (sign && n > 0 ? '+' : sign && n < 0 ? '−' : '') + Math.abs(n).toLocaleString('fr-FR', { minimumFractionDigits:1, maximumFractionDigits:1 });
+const W_RANGES = [['1m', '1 mois', 30], ['3m', '3 mois', 91], ['1a', '1 an', 365], ['all', 'Tout', 0]];
+let gymRange = '3m';
+
 let gymTimer = null, gymChain = Promise.resolve();
-function gymSave(plan, later){
-  S.profile.settings = { ...(S.profile.settings || {}), gym:plan };
+function gymPersist(patch, later){
+  S.profile.settings = { ...(S.profile.settings || {}), ...patch };
   clearTimeout(gymTimer);
   const st = $('#gstat'); if(st) st.textContent = 'Enregistrement…';
   const run = () => { gymChain = gymChain.then(async () => {
@@ -23,20 +36,88 @@ function gymSave(plan, later){
   }); };
   if(later) gymTimer = setTimeout(run, 700); else run();
 }
+const gymSave = (plan, later) => gymPersist({ gym:plan }, later);
+
+function gymWeightCard(){
+  const all = gymWeights(), today = localDate(), last = all.at(-1), prev = all.at(-2);
+  const days = (W_RANGES.find(r => r[0] === gymRange) || W_RANGES[1])[2];
+  const pts = days ? all.filter(x => x.d > addDays(today, -days)) : all;
+  const trend = (a, b) => b > a ? 'up' : b < a ? 'down' : 'flat';
+  const delta = last && prev ? Math.round((last.kg - prev.kg) * 10) / 10 : null;
+  const span = pts.length > 1 ? Math.round((pts.at(-1).kg - pts[0].kg) * 10) / 10 : null;
+  const arrow = t => t === 'flat' ? '' : ic(t === 'up' ? 'trendUp' : 'trendDown', 16, 2.4);
+  const dateOpts = Array.from({ length:30 }, (_, k) => { const d = addDays(today, -k);
+    return `<option value="${d}">${k === 0 ? "Aujourd'hui" : k === 1 ? 'Hier' : cap(fmtDate(d, { weekday:'short', day:'numeric', month:'short' }))}</option>`; }).join('');
+  const recent = all.slice(-4).reverse();
+  return `<section class="card gw" aria-labelledby="gwT">
+    <div class="gw-top">
+      <div class="gw-now">
+        <h2 id="gwT">Poids</h2>
+        ${last ? `<div class="gw-kg num">${kgFmt(last.kg)}<small>kg</small></div>
+        ${delta !== null ? `<div class="gw-delta ${trend(prev.kg, last.kg)}">${arrow(trend(prev.kg, last.kg))}<span class="num">${kgFmt(delta, true)} kg · ${kgFmt(delta / prev.kg * 100, true)} %</span><span class="gw-since">depuis le ${fmtDate(prev.d, { day:'numeric', month:'short' })}</span></div>` : `<div class="gw-delta flat"><span class="gw-since">Ajoute une 2ᵉ pesée pour voir l'évolution</span></div>`}` : `<p class="gw-empty">Ajoute ta première pesée pour voir ta courbe.</p>`}
+      </div>
+      ${all.length > 1 ? `<div class="seg gw-rng" role="group" aria-label="Période de la courbe">${W_RANGES.map(([k, l]) => `<button type="button" data-wr="${k}" class="${k === gymRange ? 'on' : ''}" aria-pressed="${k === gymRange}">${l}</button>`).join('')}</div>` : ''}
+    </div>
+    <div class="gw-body">
+      <div class="gw-chart">${pts.length > 1 ? `<canvas id="cWeight" role="img" aria-label="Courbe du poids, ${pts.length} pesées${span !== null ? `, ${kgFmt(span, true)} kg sur la période` : ''}"></canvas>${span !== null ? `<p class="gw-span ${trend(0, span)}">${arrow(trend(0, span))}<span class="num">${kgFmt(span, true)} kg</span> sur la période</p>` : ''}`
+        : `<div class="gw-ph">${ic('trendUp', 22, 1.8)}<span>${all.length ? 'Pas assez de pesées sur cette période' : 'Ta courbe apparaîtra ici'}</span></div>`}</div>
+      <div class="gw-side">
+        <form id="gwForm" class="gw-form" novalidate>
+          <label class="sr" for="gwD">Date de la pesée</label><select id="gwD">${dateOpts}</select>
+          <div class="gw-in"><label class="sr" for="gwK">Poids en kilos</label><input id="gwK" type="text" inputmode="decimal" autocomplete="off" placeholder="${last ? kgFmt(last.kg) : '75,0'}"><span aria-hidden="true">kg</span></div>
+          <button class="btn" id="gwGo">Ajouter</button>
+        </form>
+        ${recent.length ? `<ul class="gw-list" aria-label="Dernières pesées">${recent.map(x => `<li><span>${x.d === today ? "Aujourd'hui" : cap(fmtDate(x.d, { weekday:'short', day:'numeric', month:'short' }))}</span><b class="num">${kgFmt(x.kg)} kg</b><button type="button" class="gw-x" data-wd="${x.d}" aria-label="Supprimer la pesée du ${fmtDate(x.d, { day:'numeric', month:'long' })}">${ic('x', 14, 2.4)}</button></li>`).join('')}</ul>` : ''}
+      </div>
+    </div>
+  </section>`;
+}
+function gymWeightChart(){
+  const el = $('#cWeight'); if(!el) return;
+  const all = gymWeights(), days = (W_RANGES.find(r => r[0] === gymRange) || W_RANGES[1])[2];
+  const pts = days ? all.filter(x => x.d > addDays(localDate(), -days)) : all;
+  const col = cv(pts.at(-1).kg >= pts[0].kg ? '--green' : '--red');
+  charts.wt?.destroy();
+  charts.wt = new Chart(el, { type:'line',
+    data:{ labels:pts.map(x => fmtDate(x.d, { day:'numeric', month:'short' })), datasets:[{ data:pts.map(x => x.kg), borderColor:col, backgroundColor:hexA(col, .12), fill:true, tension:.3, borderWidth:2.5, pointRadius:pts.length > 40 ? 0 : 3, pointHoverRadius:5, pointBackgroundColor:col }] },
+    options:{ animation:matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration:400 }, plugins:{ legend:{ display:false }, tooltip:{ displayColors:false, callbacks:{ label:c => `${kgFmt(c.parsed.y)} kg` } } },
+      scales:{ y:{ grace:'10%', border:{ display:false }, ticks:{ maxTicksLimit:5, callback:v => `${kgFmt(v)} kg` } }, x:{ grid:{ display:false }, border:{ display:false }, ticks:{ maxRotation:0, autoSkipPadding:14 } } } } });
+}
+function gymWeightBind(){
+  $$('[data-wr]').forEach(b => b.onclick = () => { gymRange = b.dataset.wr; VIEWS.gym(); $(`[data-wr="${gymRange}"]`)?.focus(); });
+  $('#gwForm').onsubmit = e => { e.preventDefault();
+    const inp = $('#gwK'), kg = Math.round(parseFloat(inp.value.replace(',', '.')) * 10) / 10, d = $('#gwD').value;
+    if(!(kg >= W_MIN && kg <= W_MAX)) return fieldErr('gwK', `Entre un poids entre ${W_MIN} et ${W_MAX} kg, par exemple 72,5.`);
+    if(!isDate(d)) return;
+    const had = gymWeights().find(x => x.d === d);
+    gymPersist({ weight:[...gymWeights().filter(x => x.d !== d), { d, kg }].sort((a, b) => a.d.localeCompare(b.d)) });
+    VIEWS.gym(); toast(had ? `Pesée du ${fmtDate(d, { day:'numeric', month:'short' })} mise à jour` : 'Pesée ajoutée'); $('#gwK')?.focus();
+  };
+  $$('[data-wd]').forEach(b => b.onclick = () => {
+    const before = gymWeights(), d = b.dataset.wd;
+    gymPersist({ weight:before.filter(x => x.d !== d) }); VIEWS.gym();
+    toast('Pesée supprimée', '', { label:'Annuler', fn:() => { gymPersist({ weight:before }); if(view === 'gym') VIEWS.gym(); } });
+  });
+  gymWeightChart();
+}
+
 VIEWS.gym = () => {
   const plan = gymPlan(), today = (new Date().getDay() + 6) % 7;
   const train = plan.filter(d => d.g.length && !d.g.includes('repos')).length, rest = plan.filter(d => d.g.includes('repos')).length;
   const sub = `${train} séance${train > 1 ? 's' : ''} · ${rest} jour${rest > 1 ? 's' : ''} de repos`;
   $('#main').innerHTML = `${head('Gym', sub, '<span class="muted small" id="gstat" role="status"></span>')}
+  ${gymWeightCard()}
+  <h2 class="gsec">Programme de la semaine</h2>
   <div class="gym">${plan.map((d, i) => { const off = d.g.includes('repos'), day = GYM_DAYS[i].toLowerCase();
     return `<section class="gday${i === today ? ' today' : ''}${off ? ' off' : ''}" aria-labelledby="gd${i}">
-      <div class="gtop"><h2 id="gd${i}">${GYM_DAYS[i]}</h2>${i === today ? `<span class="gnow">Aujourd'hui</span>` : ''}</div>
+      <div class="gtop"><h3 id="gd${i}">${GYM_DAYS[i]}</h3>${i === today ? `<span class="gnow">Aujourd'hui</span>` : ''}</div>
       <div class="gchips" role="group" aria-label="À travailler le ${day}">${GYM_GROUPS.map(([k, l]) => `<button type="button" class="gchip" data-d="${i}" data-k="${k}" aria-pressed="${d.g.includes(k)}">${l}</button>`).join('')}</div>
       ${d.g.length && !off ? `<div class="gtime"><label for="gs${i}">${ic('clock', 15, 2)}<span class="sr">Heure de la séance du ${day}</span></label><select id="gs${i}" class="gsel" data-d="${i}" data-f="s"><option value="">Heure</option>${GYM_TIMES.map(t => `<option value="${t}"${t === d.s ? ' selected' : ''}>${t.replace(':', 'h')}</option>`).join('')}</select>
         <label class="sr" for="gdu${i}">Durée de la séance du ${day}</label><select id="gdu${i}" class="gsel" data-d="${i}" data-f="d" ${d.s ? '' : 'disabled'}>${GYM_DUR.map(m => `<option value="${m}"${m === d.d ? ' selected' : ''}>${gymDur(m)}</option>`).join('')}</select></div>` : ''}
       <label class="sr" for="gn${i}">Exercices du ${day}</label>
       <textarea id="gn${i}" class="gnote" data-d="${i}" maxlength="600" rows="3" placeholder="${off ? 'Repos : marche, étirements…' : 'Exercices, séries × répétitions…'}">${esc(d.n)}</textarea>
     </section>`; }).join('')}</div>`;
+  gymWeightBind();
   $$('.gchip').forEach(b => b.onclick = () => {
     const p = gymPlan(), d = p[+b.dataset.d], k = b.dataset.k;
     d.g = d.g.includes(k) ? d.g.filter(x => x !== k) : k === 'repos' ? ['repos'] : [...d.g.filter(x => x !== 'repos'), k];

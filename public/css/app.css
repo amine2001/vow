@@ -315,12 +315,45 @@ body:not(.light) .seg>button.on,body:not(.light) .seg>label>input:checked+span{b
 .chips{display:flex;gap:7px;overflow-x:auto;padding:0 18px 12px}
 .chip{border:0;background:var(--fill2);color:var(--text);border-radius:99px;padding:7px 13px;font-size:13px;white-space:nowrap;transition:background .15s}
 .chip:hover{background:var(--fill)}
+/* Gym: weight tracker */
+.gw{display:flex;flex-direction:column;gap:18px;margin-bottom:34px}
+.gw-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.gw-now h2{font-size:15px;font-weight:600;color:var(--text2);margin:0 0 4px;letter-spacing:0}
+.gw-kg{font-family:var(--head);font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.gw-kg small{font-size:18px;font-weight:600;color:var(--text2);margin-left:6px;letter-spacing:0}
+.gw-delta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px;font-weight:600}
+.gw-delta.up,.gw-span.up{color:var(--green)}
+.gw-delta.down,.gw-span.down{color:var(--red)}
+.gw-delta.flat{color:var(--text2)}
+.gw-since{color:var(--text3);font-weight:500}
+.gw-empty{margin:6px 0 0;color:var(--text2);font-size:15px}
+.gw-body{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start}
+.gw-chart{position:relative;height:262px;min-width:0}
+.gw-chart canvas{height:232px!important}
+.gw-span{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;font-weight:600}
+.gw-span:not(.up):not(.down){color:var(--text2)}
+.gw-ph{height:100%;display:grid;place-content:center;justify-items:center;gap:8px;border-radius:14px;background:var(--fill2);color:var(--text3);font-size:14px;text-align:center;padding:16px}
+.gw-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.gw-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gw-form select{grid-column:1/-1}
+.gw-in{position:relative}
+.gw-in input{padding-right:36px;font-variant-numeric:tabular-nums}
+.gw-in span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.gw-form .btn{min-height:42px}
+.gw-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.gw-list li{display:grid;grid-template-columns:1fr auto 28px;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--sep);font-size:14px;color:var(--text2)}
+.gw-list b{color:var(--text);font-weight:600}
+.gw-x{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--text3);cursor:pointer;transition:background .15s ease-out,color .15s ease-out}
+@media (hover:hover) and (pointer:fine){.gw-x:hover{background:var(--fill2);color:var(--red)}}
+.gsec{font-size:20px;margin:0 0 14px;letter-spacing:-.01em}
+@media (max-width:820px){.gw-body{grid-template-columns:1fr}.gw-chart{height:200px}.gw-chart canvas{height:170px!important}}
+
 /* Gym: 7-day plan */
 .gym{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .gday{background:var(--bg2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);min-width:0}
 .gday.today{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 .gtop{display:flex;align-items:center;gap:8px;min-height:24px}
-.gday h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.gday h3{font-size:18px;margin:0;letter-spacing:-.01em}
 .gnow{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent)}
 .gchips{display:flex;flex-wrap:wrap;gap:6px}
 .gchip{border:0;border-radius:99px;padding:6px 11px;background:var(--fill2);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:background .15s ease-out,color .15s ease-out,box-shadow .15s ease-out,transform .12s ease-out}
