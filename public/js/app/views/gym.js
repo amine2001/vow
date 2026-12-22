@@ -6,6 +6,8 @@ const gymPlan = () => {
   return GYM_DAYS.map((_, i) => { const d = Array.isArray(g) ? g[i] || {} : {};
     return { g:(Array.isArray(d.g) ? d.g : []).filter(k => GYM_GROUPS.some(x => x[0] === k)), n:typeof d.n === 'string' ? d.n.slice(0, 600) : '' }; });
 };
+/* Text of a day's session ('' if nothing chosen), used by the Planning page. */
+const gymLabel = d => d.g.includes('repos') ? 'Repos' : d.g.map(k => GYM_GROUPS.find(x => x[0] === k)[1]).join(' · ');
 let gymTimer = null, gymChain = Promise.resolve();
 function gymSave(plan, later){
   S.profile.settings = { ...(S.profile.settings || {}), gym:plan };

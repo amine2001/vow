@@ -128,8 +128,10 @@ VIEWS.planning = () => {
   const m = plMonday, week = plWeek(m), today = localDate(), tasks = plTasks(m), H = (PL_END - PL_START) * PL_PX, sun = addDays(m, 6);
   const label = `${+m.slice(8)} ${fmtDate(m,{month:'short'})} – ${+sun.slice(8)} ${fmtDate(sun,{month:'short'})}`;
   let total = 0, out = 0;
-  const heads = week.map((b, i) => { const d = addDays(m, i), free = plSum(plFree(d, true)); total += free;
-    return `<div class="pl-head ${d===today?'today':''}"><div class="dn">${PL_DAYS[i]}</div><div class="dd">${+d.slice(8)}</div><div class="tot ${free?'has':''}" title="Temps libre">${free ? plDur(free) : 'Complet'}</div></div>`; }).join('');
+  const gym = gymPlan();
+  const heads = week.map((b, i) => { const d = addDays(m, i), free = plSum(plFree(d, true)), g = gymLabel(gym[i]); total += free;
+    const gb = g ? `<button type="button" class="pl-gym ${gym[i].g.includes('repos') ? 'off' : ''}" title="Gym : ${g}" aria-label="Séance gym du ${PL_DAYS_LONG[i]} : ${g}. Ouvrir la page Gym">${ic('dumbbell',12,2.2)}<span>${g}</span></button>` : '';
+    return `<div class="pl-head ${d===today?'today':''}"><div class="dn">${PL_DAYS[i]}</div><div class="dd">${+d.slice(8)}</div><div class="tot ${free?'has':''}" title="Temps libre">${free ? plDur(free) : 'Complet'}</div>${gb}</div>`; }).join('');
   const awake = plAwake(), sleep = [], ss = [PL_START, ...awake.flatMap(a => [a.s, a.e]), PL_END];
   for(let k = 0; k < ss.length; k += 2) if(ss[k+1] > ss[k]) sleep.push(`<div class="pl-sleep" aria-hidden="true" style="top:${(ss[k]-PL_START)*PL_PX}px;height:${(ss[k+1]-ss[k])*PL_PX}px"></div>`);
   const cols = week.map((blocks, i) => {
@@ -152,6 +154,7 @@ VIEWS.planning = () => {
   $('#plPrev').onclick = () => { plMonday = addDays(plMonday, -7); plSel = null; render(); };
   $('#plNext').onclick = () => { plMonday = addDays(plMonday, 7); plSel = null; render(); };
   $('#plToday').onclick = () => { plMonday = mondayOf(localDate()); plSel = null; render(); };
+  $$('.pl-gym').forEach(b => b.onclick = () => go('gym'));
   $('#plMore').onclick = e => { e.stopPropagation(); $('.pl-menu') ? plMenuClose() : plMenuOpen(); };
 
   // tasks on the grid open their form (edit, postpone, delete)

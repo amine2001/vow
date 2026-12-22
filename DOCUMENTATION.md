@@ -113,7 +113,7 @@ They are classic scripts sharing **one global scope**. A function declared in a 
 | Argent | `money` | Expenses, income, fixed charges; month balance, remaining budget, daily budget, savings |
 | Focus | `focus` | Pomodoro timer (focus/break), sessions saved to `focus_sessions`, optionally linked to a program |
 | Discipline | `nofap` | Urge logging (`urge_logs`) and streak |
-| Gym | `gym` | Fixed 7-day plan, Monday → Sunday: muscle groups per day (Pectoraux, Dos, Épaules, Bras, Jambes, Abdos, Cardio, Full body, or Repos, which excludes the others) and a free note (600 characters max) for exercises; today's card is outlined. Saved in `profiles.settings.gym` (array of 7 `{ g, n }`), no migration. Not sent to Olivia (`snapshot()`) |
+| Gym | `gym` | Fixed 7-day plan, Monday → Sunday: muscle groups per day (Pectoraux, Dos, Épaules, Bras, Jambes, Abdos, Cardio, Full body, or Repos, which excludes the others) and a free note (600 characters max) for exercises; today's card is outlined. Saved in `profiles.settings.gym` (array of 7 `{ g, n }`), no migration. Each day's session also shows under that day's header on the Planning page (every week; click opens Gym). Not sent to Olivia (`snapshot()`) |
 | Réglages | `settings` | Profile name, coach name and style, focus goal, theme, life wheel, JSON export, logout |
 
 ### Points, ranks and leaderboard
