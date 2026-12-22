@@ -8,6 +8,7 @@ const NAV = [
   ['money','Argent','wallet','#30D158'],
   ['journal','Journal','book','#BF5AF2'],
   ['focus','Focus','timer','#40C8E0'],
+  ['gym','Gym','dumbbell','#FF9F0A'],
   ['settings','Réglages','gear','#8E8E93'],
 ];
 const TABS = ['today','progress','learn','money'];
@@ -16,7 +17,7 @@ const PROG = [['goals','objectifs','Objectifs','target'],['habits','habitudes','
 const isProg = v => PROG.some(t => t[0]===v);
 let progLast = 'goals';
 /* URLs (hash, so a reload works with a plain file server). Old URLs redirect. */
-const ROUTES = { today:'aujourdhui', planning:'planning', dashboard:'statistiques', learn:'formations', money:'argent', journal:'journal', focus:'focus', settings:'reglages',
+const ROUTES = { today:'aujourdhui', planning:'planning', dashboard:'statistiques', learn:'formations', money:'argent', journal:'journal', focus:'focus', gym:'gym', settings:'reglages',
   goals:'progresser/objectifs', habits:'progresser/habitudes', nofap:'progresser/discipline' };
 const ROUTE_ALIASES = { '':'today', 'progresser':'goals', 'goals':'goals', 'objectifs':'goals', 'habits':'habits', 'habitudes':'habits', 'nofap':'nofap', 'discipline':'nofap', 'dashboard':'dashboard', 'stats':'dashboard', 'settings':'settings', 'money':'money', 'learn':'learn', 'today':'today', 'coach':'coach' };
 function viewFromHash(){
